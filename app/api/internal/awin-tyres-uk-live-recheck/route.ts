@@ -8,10 +8,12 @@ import {csvRowsFromChunks} from "../../../../lib/feed-imports/stream-csv";
 import {verifiedTyresUkRow} from "../../../../lib/awin/tyres-uk-current-row.mjs";
 import {recordPrivateCronAttempt} from "../../../../lib/awin/private-cron-recorder";
 import {redactedTyreRecheckFailure} from "../../../../lib/awin/tyre-recheck-failure.mjs";
+import {TYRE_BATCH_SIZE,TYRE_BATCHES_PER_RUN,tyreRecheckWindow} from "../../../../lib/awin/tyre-recheck-window.mjs";
 
 export const maxDuration=300;
 const ADVERTISER="12715",FEED="93988",MAX_BYTES=36*1024*1024,
- MAX_EXPANDED=195*1024*1024,MAX_ROWS=100000,COHORT=1200,WINDOW=1200;
+ MAX_EXPANDED=195*1024*1024,MAX_ROWS=100000,COHORT=TYRE_BATCH_SIZE*TYRE_BATCHES_PER_RUN;
+const BATCH_DEADLINE_MS=235000;
 const answer=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 const digest=(bytes:Uint8Array)=>createHash("sha256").update(bytes).digest("hex");
 async function fetchBytes(response:Response,max:number){
@@ -114,9 +116,7 @@ async function recheck(){
    .select("row_count").eq("advertiser_id",ADVERTISER).eq("feed_id",FEED)
    .order("observed_at",{ascending:false}).limit(1).maybeSingle();
   const expected=Number(last?.row_count??31227);
-  const windowCount=Math.max(1,Math.ceil((Number.isSafeInteger(expected)&&expected>0?expected:31227)/WINDOW));
-  const windowIndex=Math.floor(Date.now()/(15*60000))%windowCount;
-  const start=windowIndex*WINDOW,end=start+WINDOW;
+  const {group:windowIndex,start,end}=tyreRecheckWindow(expected,Date.now());
   for await(const values of rows){
    if(!header){
     header=values.map(x=>x.trim());
@@ -149,16 +149,21 @@ async function recheck(){
     {onConflict:"advertiser_id,feed_id,snapshot_sha256"});
   if(recordError)throw Error("private_batch_unavailable");
   stage="batch";
-  let checked=0;
-  if(sourceRows.length){
+  let checked=0,submitted=0,batches=0;
+  for(let offset=0;offset<sourceRows.length;offset+=TYRE_BATCH_SIZE){
+   if(Date.now()-started>BATCH_DEADLINE_MS||!await sourceReady(db))
+    return answer({status:"tyre_live_source_cohort_incomplete",source_rows:count,source_candidates:eligible,
+     live_verified:checked,submitted,batches,window_index:windowIndex,private_only:true,no_publication:true},503);
+   const batch=sourceRows.slice(offset,offset+TYRE_BATCH_SIZE);
    const {data,error}=await db.rpc("recheck_tyres_uk_exact_private_batch",
-    {p_digest:sha,p_products:sourceRows});
-   if(error)throw Error("private_batch_unavailable");
-   checked=Array.isArray(data)?data.length:0;
+    {p_digest:sha,p_products:batch});
+   if(error||!Array.isArray(data))return answer({status:"tyre_live_source_cohort_incomplete",source_rows:count,
+    source_candidates:eligible,live_verified:checked,submitted,batches,window_index:windowIndex,private_only:true},503);
+   checked+=data.length;submitted+=batch.length;batches++;
   }
   return answer({status:"tyre_live_source_cohort_checked",advertiser_id:ADVERTISER,
    feed_id:FEED,source_rows:count,source_candidates:eligible,
-   live_verified:checked,window_index:windowIndex,
+   live_verified:checked,submitted,batches,window_index:windowIndex,
    duration_ms:Date.now()-started,private_only:true,
    public_listings_auto_eligible:true,no_scored_deal_publication:true});
  }catch(error){
