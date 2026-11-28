@@ -1,0 +1,2 @@
+-- Production index built concurrently before registering this idempotent migration.
+create index if not exists feed_import_records_tyres_current_digest_idx on public.feed_import_records ((metadata->>'live_feed_digest'),title,merchant_product_id) where merchant_id='12715' and status='review' and reviewed_at is null and metadata->>'feed_id'='93988' and metadata->>'live_feed_verification'='exact_authenticated_feed_digest_rechecked';
