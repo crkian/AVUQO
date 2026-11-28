@@ -1,4 +1,8 @@
 {
+  "tyre_bounded_multi_cohort_20261128": {
+    "summary": "28 November: tyre full-feed download formerly checked one 1,200-row window every 15 minutes. Candidate checks up to four consecutive 1,200-row exact batches (4,800 source positions) per existing invocation, groups rotate over stable inventory, 235s soft deadline and per-batch source controls, same exact SKU/title/GBP price and digest RPC, explicit partial failure counts. No new cron or public evidence rule change. At 31,742 source positions theoretical traversal is seven runs rather than 27, not equivalent to current public coverage; changed prices and missing private records remain held. Tests authored, CI and runtime pending. PR357 production index independently verified; frontend release pending.",
+    "status": "candidate_pending_ci"
+  },
   "development_register": {
     "observed_at_utc": "2026-11-24 21:02:38.627529+00",
     "branch_snapshot": {
