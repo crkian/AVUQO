@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {safePrivateCronOutcome} from "../lib/awin/private-cron-outcome.ts";
+import {safePrivateCronOutcome,safeTyreCronMetrics} from "../lib/awin/private-cron-outcome.ts";
 const read=p=>readFileSync(p,"utf8");
 const sql=read("supabase/migrations/20261116190000_awin_private_cron_attempts.sql");
 const grants=read("supabase/migrations/20261116191500_awin_private_cron_minimal_service_grants.sql");
@@ -126,4 +126,18 @@ test("bounded Tyres UK CSV parser reason codes remain categorical in the private
  assert.deepEqual(safePrivateCronOutcome(503,{
   status:"tyre_csv_field_limit?token=not-a-loggable-secret",diagnostic_stage:"parse"}),
   {state:"rejected",code:"http_503"});
+});
+
+test("tyre journal preserves zero, exact count and partial failure without provider data",()=>{
+ const ok={status:"tyre_live_source_cohort_checked",live_verified:251,submitted:4800,secret:"never persist"};
+ assert.deepEqual(safeTyreCronMetrics("tyres_uk_recheck",200,ok),{live_verified_rows:251});
+ assert.deepEqual(safeTyreCronMetrics("tyres_uk_recheck",200,{...ok,live_verified:0}),{live_verified_rows:0});
+ const partial={status:"tyre_live_source_cohort_incomplete",live_verified:3,submitted:1200};
+ assert.deepEqual(safeTyreCronMetrics("tyres_uk_recheck",503,partial),{live_verified_rows:3});
+ assert.deepEqual(safePrivateCronOutcome(503,partial),{state:"rejected",code:"tyre_live_source_cohort_incomplete"});
+ for(const invalid of [{...ok,live_verified:-1},{...ok,live_verified:4801},{...ok,live_verified:"251"},{...ok,submitted:4801},{...ok,live_verified:1.5},{...ok,submitted:undefined},null])
+  assert.deepEqual(safeTyreCronMetrics("tyres_uk_recheck",200,invalid),{live_verified_rows:null});
+ assert.deepEqual(safeTyreCronMetrics("portfolio_rotation",200,ok),{live_verified_rows:null});
+ assert.deepEqual(safeTyreCronMetrics("tyres_uk_recheck",503,ok),{live_verified_rows:null});
+ assert.match(record,/safeTyreCronMetrics\(job,httpStatus,body\)/);
 });
