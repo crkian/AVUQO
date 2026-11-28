@@ -42,6 +42,7 @@ export default async function DepartmentPage({params}:Params){
       <p className={styles.intro}>{item.intro}</p>
       <p className={styles.important}><ShieldCheck size={20}/> {item.advice}</p>
       <Link className={styles.directory} href={productHref(item)}>Browse {item.name} products <ArrowRight size={16}/></Link>
+      {!["home-services","connectivity-utilities","insurance-finance","learning-education","experiences","travel"].includes(item.slug)&&<Link className={styles.directory} href={"/shop/retail?department="+encodeURIComponent(item.slug)}>Browse verified retail offers <ArrowRight size={16}/></Link>}
      </div>
      <div className={styles.art} style={{backgroundImage:`url("${blueprint.visual}")`}} aria-hidden="true"/>
     </div>
