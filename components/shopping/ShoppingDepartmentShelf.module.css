@@ -31,3 +31,5 @@
 .compact .card{border-radius:20px}
 @media(max-width:700px){.compact{padding:38px 0}.compact .heading h2{font-size:32px}.compact .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.compact .photo{aspect-ratio:1.15}.compact .copy{padding:13px}.compact .copy h3{font-size:18px}.compact .copy p{font-size:12px}}
 @media(max-width:480px){.compact .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.compact .photo{aspect-ratio:1.1}.compact .copy h3{font-size:17px}.compact .copy p{margin-bottom:8px}.compact .copy strong{font-size:11px}.compact .ownerLink{padding:11px;font-size:11px}}
+
+.headingLinks{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:none}.headingLinks a,.shopLink{display:inline-flex;align-items:center;gap:7px;color:#60448d;font-weight:850;font-size:13px}.shopLink{padding:13px 18px;min-height:45px;border-top:1px solid #ebe4e1;justify-content:space-between;text-decoration:none}.shopLink:focus-visible,.headingLinks a:focus-visible{outline:3px solid #6e4baf;outline-offset:-3px}
