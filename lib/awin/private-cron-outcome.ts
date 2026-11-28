@@ -61,7 +61,7 @@ const SAFE_COHORT_FAILURES=new Set([
  "accepted_tyre_feed_not_found","authenticated_feed_unavailable","feed_too_large",
  "empty_feed","invalid_feed_schema","invalid_feed_row","bad_feed_row_count",
  "private_batch_unavailable","source_control_blocked","credentials_unavailable",
- "tyre_feed_recheck_failed",
+ "tyre_feed_recheck_failed","tyre_live_source_cohort_incomplete",
  "tyre_source_controls_failed","tyre_inventory_failed","tyre_download_failed",
  "tyre_decode_failed","tyre_parse_failed","tyre_receipt_failed",
  "tyre_batch_failed","tyre_unexpected_failed",
@@ -148,4 +148,16 @@ export function safePrivateCronOutcome(httpStatus:number,responseBody:unknown):{
  if(status==="blocked")return {state:"rejected",code:"source_gate_blocked"};
  if(status==="disabled")return {state:"disabled",code:"disabled"};
  return {state:"completed",code:SUCCESS_CODES.has(status)?status:"ok"};
+}
+
+/** Persist only bounded counts from the fixed authenticated tyre job. */
+export function safeTyreCronMetrics(job:string,httpStatus:number,body:unknown):{live_verified_rows:number|null}{
+ const data=record(body);
+ const validOutcome=(httpStatus===200&&data?.status==="tyre_live_source_cohort_checked")||
+  (httpStatus===503&&data?.status==="tyre_live_source_cohort_incomplete");
+ const verified=data?.live_verified,submitted=data?.submitted;
+ if(job!=="tyres_uk_recheck"||!validOutcome||typeof verified!=="number"||typeof submitted!=="number"||
+  !Number.isInteger(verified)||!Number.isInteger(submitted)||verified<0||submitted<verified||submitted>4800)
+  return {live_verified_rows:null};
+ return {live_verified_rows:verified};
 }

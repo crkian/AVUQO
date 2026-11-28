@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {createAdminClient} from "../supabase/admin";
-import {safePrivateCronOutcome} from "./private-cron-outcome";
+import {safePrivateCronOutcome,safeTyreCronMetrics} from "./private-cron-outcome";
 
 export type PrivateCronJob=
  "pilot_petlibro"|"pilot_mozillion"|"pilot_cadbury"|"pilot_craftbuddy"|
@@ -27,10 +27,11 @@ export async function recordPrivateCronAttempt(
  if(insertError||!attempt?.id)return problem("Private cron attempt journal unavailable");
  const attemptId=attempt.id;
 
- async function finish(state:"completed"|"disabled"|"rejected"|"exception",code:string,httpStatus:number){
+ async function finish(state:"completed"|"disabled"|"rejected"|"exception",code:string,httpStatus:number,body:unknown=null){
   const {error}=await db.from("awin_private_cron_attempts")
    .update({
     state,outcome_code:code,http_status:httpStatus,
+    ...(job==="tyres_uk_recheck"?safeTyreCronMetrics(job,httpStatus,body):{}),
     duration_ms:Math.min(3600000,Math.max(0,Date.now()-start)),
     finished_at:new Date().toISOString()
    }).eq("id",attemptId).eq("state","started");
@@ -47,7 +48,7 @@ export async function recordPrivateCronAttempt(
  let body:unknown=null;
  try{body=await response.clone().json();}catch{}
  const classification=safePrivateCronOutcome(response.status,body);
- if(!(await finish(classification.state,classification.code,response.status)))
+ if(!(await finish(classification.state,classification.code,response.status,body)))
   return problem("Private cron audit completion unavailable");
  return response;
 }
