@@ -117,6 +117,8 @@ jobs:
         run: bash -n scripts/test-ebay-native-queue-lease-race.sh && node --test tests/ebay-native-lease-race.test.mjs
       - name: Native PostgreSQL hosted runner contracts
         run: bash -n scripts/test-ebay-tombstone-race.sh scripts/test-ebay-reverse-lock-witness.sh scripts/test-ebay-committed-link-first-race.sh scripts/ebay-native-postgres-tests.sh && node --test tests/ebay-local-free-postgres.test.mjs
+      - name: eBay committed multi-identity tombstone regression contracts
+        run: node --test tests/ebay-committed-multi-identity-tombstone.test.mjs
       - name: eBay durable erasure work journal and no-completion safety tests
         run: node --test tests/ebay-erasure-work-journal.test.mjs
       - name: eBay erasure readiness preflight read-only contract tests (not compliance proof)
