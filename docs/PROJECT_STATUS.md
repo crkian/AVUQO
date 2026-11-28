@@ -1721,3 +1721,8 @@ PR352 and PR353 production READY (076118d4 and f2943516). Read-only exact import
 ## 28 November 2026 | Production tyre catalogue performance repair
 
 28 November: PR356 merged 44b2f894, production READY dpl_6VE2ZvB1yBaUyP8RQnkUq8VFR37E. Public shopping page confirms new direct retail department links. Unfiltered tyre reader exceeded authenticator 8s timeout (8.538s); targeted partial exact-feed digest/title/SKU index created concurrently and registered as migration 20261128182222; valid/ready, 248KB, measured query 1.029s (49 rows), size facets 0.280s (132 combinations). Production HTTP200 retest: unfiltered page 48 tyre product links and GBP prices, page 2 48 links, exact 205/55 R16 four links and GBP prices. No evidence predicate or freshness change. Candidate UI distinguishes retrieval failure from valid empty results. All six handovers and register updated. CI/deployment for UI change pending; complete feed coverage, Pneus GBP and independent equivalence remain outstanding.
+
+
+## 28 November 2026 | Bounded multi-cohort tyre verification
+
+28 November: PR357 merged 26a2fe5c and production READY dpl_CMMXzdbaTjk9KDZHVPLr8QpyPeSG. Bounded multi-cohort candidate checks up to four consecutive 1,200-row exact batches (4,800 source positions) per existing 15-minute invocation, 235s soft deadline and per-batch source controls. Stable 31,742 positions traverse seven runs rather than 27; not equivalent to verified inventory. Same exact SKU/title/GBP price/digest RPC and explicit partial outcomes. Branch reconciled with main preserving PR357 migration and failure-state UI. CI and runtime pending.
