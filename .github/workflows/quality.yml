@@ -95,6 +95,8 @@ jobs:
         run: bash -n scripts/test-ebay-nine-only-migration-replay.sh && node --test tests/ebay-nine-only-migration-replay.test.mjs
       - name: Real-order eBay privacy migration replay safety contracts
         run: bash -n scripts/test-ebay-ordered-migration-replay.sh && node --test tests/ebay-ordered-migration-replay.test.mjs
+      - name: Recovered shopping taxonomy and private feed classification contracts
+        run: node --experimental-strip-types --test tests/universal-categories.test.mjs tests/feed-category-suggestions.test.mjs
       - name: eBay consolidated production release gate contracts
         run: node --test tests/ebay-production-release-gate.test.mjs
       - name: Read-only full-schema eBay release preflight and locked provider NO-GO
