@@ -8167,11 +8167,11 @@
     "status": "production_index_verified_ui_candidate_pending_ci"
   },
   "tyre_bounded_multi_cohort_20261128": {
-    "summary": "28 November: PR357 merged 26a2fe5c and production READY dpl_CMMXzdbaTjk9KDZHVPLr8QpyPeSG. Bounded multi-cohort candidate checks up to four consecutive 1,200-row exact batches (4,800 source positions) per existing 15-minute invocation, 235s soft deadline and per-batch source controls. Stable 31,742 positions traverse seven runs rather than 27; not equivalent to verified inventory. Same exact SKU/title/GBP price/digest RPC and explicit partial outcomes. Branch reconciled with main preserving PR357 migration and failure-state UI. PR358 quality and secret checks passed, preview passed, merged 4172a22342779e66a8d790ac32ba9613b6972c4c; production READY dpl_CTsTVdUDwUDqjhJe8iUUYCqTmM6g. Latest source observation 31,888 rows at 18:52:19 UTC (before deployment); eight latest recorded tyre cron attempts through 18:52 completed HTTP 200, latest 13,371ms, but verified-row metrics are null. No post-deployment worker throughput or additional public inventory confirmed. Next: verify new worker attempt and exact price reconciliation; Pneus currency and cross-retailer fitment gates remain. PR359 handover synchronisation merged 459c8450646a83faee9fa7062a9b5fd7112ac949 after successful checks; production READY dpl_puGFymtmZeuYgWwRMnKKwZZkPsfR. Post-PR358 cron at 19:07 UTC completed HTTP200 in 15,303ms, count still null under old recorder; no throughput or public inventory claim. Standing owner requirement (28 November): at every development turn reconcile all six handovers and Development Register against verified commit, tests, deployment, runtime, blockers and next priorities; preserve historic evidence, explicitly distinguish pending from live, and include updates in the same development PR where possible. Telemetry repair candidate: recorder now persists bounded actual tyre live_verified counts to existing live_verified_rows, preserves zero versus missing, and categorises incomplete HTTP503 cohorts while retaining completed batch counts. Regression cases added to existing cron journal suite. No database migration, publication change or historical backfill. PR360 quality and secret checks and preview passed; merged 11005c40334d3d693a442c5502be635cd5ae77a8; production READY dpl_6Y84TShEWwFZfwoL9cksSie1oTpi. Latest journal 19:07 UTC predates PR360, so new metrics runtime pending. Read-only database audit: 28,990 distinct unreviewed GBP review SKUs for advertiser 12715/feed 93988, 1,952 ever rechecked, 144 latest receipt digest matches; these are not public counts. Existing recheck_tyres_uk_exact_private_batch requires exact historical SKU/title/price and does not update changed prices. Next implement evidence-preserving price reconciliation without bypassing rights, currency, stock, identity or freshness; no changed-price count measured or database writes performed. Branch consolidation, 28 November 2026: owner directs main-only development. Inventory 40 branches including main, 39 compared, 15 open PRs at audit. Recover 20 concept-only design assets and three dated historical records (eBay foundation, eBay/Awin gates, Petlibro pilot) by original Git blobs, without overwriting current files. Historical records are not current production permission or deployment evidence. No runtime code, database changes or branch deletions in this checkpoint. Remaining: compare divergent files for missing functionality, preserve source SHAs, reconcile open PRs, retire only verified redundant branches. Branch deletion is not exposed by current GitHub connector. Tyre price reconciliation remains outstanding. 28 November branch consolidation: recovery commit 9e6b0143b94cc02ae8c832aafd5d6603a27230ab verified on main, all 23 original blobs identical, no removals or application changes. Further inspection confirms current 25-department browse tree covers crafts, chocolate gifts and keyboard topics, current deal-links.ts supersedes old item-destination module for Saved and Watches, and preview-departments.ts provides newer advisory classification. Do not restore obsolete implementations wholesale; legacy standalone route redirects and granular taxonomy gaps remain candidates for testing. Recover two dated documents (30 October master delivery plan and 16 November eBay completion decision) as historical evidence, not current approvals. 14 of 39 non-main branches file-compared; remaining functional and security branches pending, no branch deletions, no database changes. Owner directs main-only work. Production verification pending; tyre price reconciliation outstanding. 28 November consolidation: 21 of 39 non-main branches file-compared. Awin feed monitor migration, category preview regression test, Tooled Up private discovery migration and test already present. Current source-gated authenticated tyre recheck supersedes paused-source V2 worker for live rechecks; do not restore old cron or replay historical SQL. Lease/enrichment capabilities not certified equivalent. Preserve two dated tyre review specifications by original blobs as historical draft evidence; migration and lease tests remain subject to review. Older photo-led categories have newer LifestyleLanding implementation; visual parity not yet certified. No branch deletions or production DB changes; owner directs main-only development. Prior recovery commit a45071309c56da335d63d327bc25cf67d5516769 is baseline. Production verification and automatic price reconciliation outstanding.",
+    "summary": "28 November: PR357 merged 26a2fe5c and production READY dpl_CMMXzdbaTjk9KDZHVPLr8QpyPeSG. Bounded multi-cohort candidate checks up to four consecutive 1,200-row exact batches (4,800 source positions) per existing 15-minute invocation, 235s soft deadline and per-batch source controls. Stable 31,742 positions traverse seven runs rather than 27; not equivalent to verified inventory. Same exact SKU/title/GBP price/digest RPC and explicit partial outcomes. Branch reconciled with main preserving PR357 migration and failure-state UI. PR358 quality and secret checks passed, preview passed, merged 4172a22342779e66a8d790ac32ba9613b6972c4c; production READY dpl_CTsTVdUDwUDqjhJe8iUUYCqTmM6g. Latest source observation 31,888 rows at 18:52:19 UTC (before deployment); eight latest recorded tyre cron attempts through 18:52 completed HTTP 200, latest 13,371ms, but verified-row metrics are null. No post-deployment worker throughput or additional public inventory confirmed. Next: verify new worker attempt and exact price reconciliation; Pneus currency and cross-retailer fitment gates remain. PR359 handover synchronisation merged 459c8450646a83faee9fa7062a9b5fd7112ac949 after successful checks; production READY dpl_puGFymtmZeuYgWwRMnKKwZZkPsfR. Post-PR358 cron at 19:07 UTC completed HTTP200 in 15,303ms, count still null under old recorder; no throughput or public inventory claim. Standing owner requirement (28 November): at every development turn reconcile all six handovers and Development Register against verified commit, tests, deployment, runtime, blockers and next priorities; preserve historic evidence, explicitly distinguish pending from live, and include updates in the same development PR where possible. Telemetry repair candidate: recorder now persists bounded actual tyre live_verified counts to existing live_verified_rows, preserves zero versus missing, and categorises incomplete HTTP503 cohorts while retaining completed batch counts. Regression cases added to existing cron journal suite. No database migration, publication change or historical backfill. PR360 quality and secret checks and preview passed; merged 11005c40334d3d693a442c5502be635cd5ae77a8; production READY dpl_6Y84TShEWwFZfwoL9cksSie1oTpi. Latest journal 19:07 UTC predates PR360, so new metrics runtime pending. Read-only database audit: 28,990 distinct unreviewed GBP review SKUs for advertiser 12715/feed 93988, 1,952 ever rechecked, 144 latest receipt digest matches; these are not public counts. Existing recheck_tyres_uk_exact_private_batch requires exact historical SKU/title/price and does not update changed prices. Next implement evidence-preserving price reconciliation without bypassing rights, currency, stock, identity or freshness; no changed-price count measured or database writes performed. Branch consolidation, 28 November 2026: owner directs main-only development. Inventory 40 branches including main, 39 compared, 15 open PRs at audit. Recover 20 concept-only design assets and three dated historical records (eBay foundation, eBay/Awin gates, Petlibro pilot) by original Git blobs, without overwriting current files. Historical records are not current production permission or deployment evidence. No runtime code, database changes or branch deletions in this checkpoint. Remaining: compare divergent files for missing functionality, preserve source SHAs, reconcile open PRs, retire only verified redundant branches. Branch deletion is not exposed by current GitHub connector. Tyre price reconciliation remains outstanding. 28 November branch consolidation: recovery commit 9e6b0143b94cc02ae8c832aafd5d6603a27230ab verified on main, all 23 original blobs identical, no removals or application changes. Further inspection confirms current 25-department browse tree covers crafts, chocolate gifts and keyboard topics, current deal-links.ts supersedes old item-destination module for Saved and Watches, and preview-departments.ts provides newer advisory classification. Do not restore obsolete implementations wholesale; legacy standalone route redirects and granular taxonomy gaps remain candidates for testing. Recover two dated documents (30 October master delivery plan and 16 November eBay completion decision) as historical evidence, not current approvals. 14 of 39 non-main branches file-compared; remaining functional and security branches pending, no branch deletions, no database changes. Owner directs main-only work. Production verification pending; tyre price reconciliation outstanding. 28 November consolidation: 21 of 39 non-main branches file-compared. Awin feed monitor migration, category preview regression test, Tooled Up private discovery migration and test already present. Current source-gated authenticated tyre recheck supersedes paused-source V2 worker for live rechecks; do not restore old cron or replay historical SQL. Lease/enrichment capabilities not certified equivalent. Preserve two dated tyre review specifications by original blobs as historical draft evidence; migration and lease tests remain subject to review. Older photo-led categories have newer LifestyleLanding implementation; visual parity not yet certified. No branch deletions or production DB changes; owner directs main-only development. Prior recovery commit a45071309c56da335d63d327bc25cf67d5516769 is baseline. Production verification and automatic price reconciliation outstanding. 28 November consolidation: all 39 non-main branches file-compared; 40 total refs at inventory. Five dated design, HTTP404 and eBay/affiliate release documents recovered as historical evidence only. Secret scanner and exposed archive removal changes already reflected in main; eBay bounded purge, readiness preflight and mapped executor migrations or tests present; differing journal and missing test fixtures require semantic review. Do not replay migrations, recover exposed archive, or activate eBay from historical evidence. Old universal taxonomy and branding references remain to preserve separately; functional equivalence and deletion not certified. Owner directs main-only development; no new branch, no database change. Prior baseline cc0ffccd987aa0c69c699d4a9b5c51115ee86102. Production deployment and tyre price reconciliation outstanding.",
     "status": "production_ready_runtime_pending"
   },
   "branch_consolidation_20261128": {
-    "status": "functional_reconciliation_pending",
+    "status": "all_branch_file_comparisons_complete_retirement_pending",
     "summary": "Branch consolidation, 28 November 2026: owner directs main-only development. Inventory 40 branches including main, 39 compared, 15 open PRs at audit. Recover 20 concept-only design assets and three dated historical records (eBay foundation, eBay/Awin gates, Petlibro pilot) by original Git blobs, without overwriting current files. Historical records are not current production permission or deployment evidence. No runtime code, database changes or branch deletions in this checkpoint. Remaining: compare divergent files for missing functionality, preserve source SHAs, reconcile open PRs, retire only verified redundant branches. Branch deletion is not exposed by current GitHub connector. Tyre price reconciliation remains outstanding.",
     "baseline": "207c8e6b9b5bbbc8a412dcf0134d6d5c0ca9afc9",
     "source_branches": [
@@ -8217,7 +8217,169 @@
       "docs/AVUQO_EBAY_AWIN_LIVE_RELEASE_GATE_2026-11-16.md",
       "docs/PETLIBRO_LIVE_IMPORT_PILOT_2026-11-14.md"
     ],
-    "latest_summary": "28 November consolidation: 21 of 39 non-main branches file-compared. Awin feed monitor migration, category preview regression test, Tooled Up private discovery migration and test already present. Current source-gated authenticated tyre recheck supersedes paused-source V2 worker for live rechecks; do not restore old cron or replay historical SQL. Lease/enrichment capabilities not certified equivalent. Preserve two dated tyre review specifications by original blobs as historical draft evidence; migration and lease tests remain subject to review. Older photo-led categories have newer LifestyleLanding implementation; visual parity not yet certified. No branch deletions or production DB changes; owner directs main-only development. Prior recovery commit a45071309c56da335d63d327bc25cf67d5516769 is baseline. Production verification and automatic price reconciliation outstanding.",
-    "verified_recovery_commit": "9e6b0143b94cc02ae8c832aafd5d6603a27230ab"
+    "latest_summary": "28 November consolidation: all 39 non-main branches file-compared; 40 total refs at inventory. Five dated design, HTTP404 and eBay/affiliate release documents recovered as historical evidence only. Secret scanner and exposed archive removal changes already reflected in main; eBay bounded purge, readiness preflight and mapped executor migrations or tests present; differing journal and missing test fixtures require semantic review. Do not replay migrations, recover exposed archive, or activate eBay from historical evidence. Old universal taxonomy and branding references remain to preserve separately; functional equivalence and deletion not certified. Owner directs main-only development; no new branch, no database change. Prior baseline cc0ffccd987aa0c69c699d4a9b5c51115ee86102. Production deployment and tyre price reconciliation outstanding.",
+    "verified_recovery_commit": "9e6b0143b94cc02ae8c832aafd5d6603a27230ab",
+    "branch_inventory": [
+      {
+        "name": "audit/ebay-four-foundation-reconciliation-20261117",
+        "sha": "f5f2c3c5b4d5403a2704b0a616cf6cffe2b63cc9"
+      },
+      {
+        "name": "build/tyre-price-reconciliation-20261128",
+        "sha": "207c8e6b9b5bbbc8a412dcf0134d6d5c0ca9afc9"
+      },
+      {
+        "name": "design/warm-premium-visual-system-20261105",
+        "sha": "3d06ef862931548369b4a8b4ee207f77989d48cc"
+      },
+      {
+        "name": "docs/ebay-awin-production-gates-20261116",
+        "sha": "b84feda50f9935f3048c17a22e1796c3ff10822f"
+      },
+      {
+        "name": "docs/p0-03-verified-rollout-20261104",
+        "sha": "9873f5f77d336b0c25e6cc8a3db07fb8089d4586"
+      },
+      {
+        "name": "docs/petlibro-live-import-pilot-20261114",
+        "sha": "6f83328267ee5eae286c439a579672188155a564"
+      },
+      {
+        "name": "docs/verified-supplier-readiness-release-20261120",
+        "sha": "5547ce4f8fef344af404fb963f679cdaedca04e1"
+      },
+      {
+        "name": "docs/verify-pr330-release-and-affiliate-handover-20261120",
+        "sha": "a860fa38da1ab48491b3319eaad7bf6d60243a65"
+      },
+      {
+        "name": "feat/ebay-compliance-decision-no-persist-20261116",
+        "sha": "9c1fd238591c21f7f3ebabb9b4d7a40ca8e9bd22"
+      },
+      {
+        "name": "feature/awin-auto-import-clean-rebase-20261105",
+        "sha": "8ef676e5c656132f8cacd0f7f0953d33d47b58e0"
+      },
+      {
+        "name": "feature/awin-canonical-private-taxonomy-20261030",
+        "sha": "006bed340d648b34661937a24b53279c62cd8e72"
+      },
+      {
+        "name": "feature/awin-departments-crafts-20261030",
+        "sha": "d0e91571ea46c83047dfa50cbf406c554de8a1ff"
+      },
+      {
+        "name": "feature/awin-feed-catalogue-safety-20261104",
+        "sha": "aa4734ebe2b3d118a56f0c91aa38b7789431ce71"
+      },
+      {
+        "name": "feature/awin-readonly-diagnostics-20261104",
+        "sha": "330fd4401f6501e5812817b75bef9fa74d09073c"
+      },
+      {
+        "name": "feature/awin-safe-feed-change-monitor-20261104",
+        "sha": "0825b36f49ed0f82a1c42d3214e5bd8ad0d968df"
+      },
+      {
+        "name": "feature/category-specific-product-previews-20261104",
+        "sha": "613c97939fb9f9cc946d6ba182229588f3786564"
+      },
+      {
+        "name": "feature/photo-led-category-pages-2026",
+        "sha": "158cc6bb91bc02a64189e6128abce937e39075e7"
+      },
+      {
+        "name": "feature/tooled-up-awin-programme-currency-proof-20261105",
+        "sha": "2bba72d4a014204948465ef5431d69401dbbb983"
+      },
+      {
+        "name": "feature/tooled-up-private-catalogue-filters-20261104",
+        "sha": "e9ff0f598670c403d39953e3c6b56d696a816673"
+      },
+      {
+        "name": "feature/tyres-uk-private-lease-primitives-review-20261113",
+        "sha": "226a8030800998dde1cc964b73e842b88c7b68c0"
+      },
+      {
+        "name": "feature/tyres-uk-server-auto-enrichment-v2-20261109",
+        "sha": "01ec568c28e27844e5524554279271d68a613246"
+      },
+      {
+        "name": "feature/universal-categories-inactive-20261030",
+        "sha": "c43d227b0c62756947b44e8f510ac6b4b3b6badd"
+      },
+      {
+        "name": "feature/warm-premium-experience-v1-20261105",
+        "sha": "9a90b4b76279cf650919c9d252653fb69104768a"
+      },
+      {
+        "name": "fix/customer-item-links-and-roadmap-20261030",
+        "sha": "8057ce176a16aecbd550cc9d3e48d28a8b72e32b"
+      },
+      {
+        "name": "fix/numbered-feed-filenames-20261104",
+        "sha": "ea6a5305b601e1e2ba0108e7a89b1201413f5344"
+      },
+      {
+        "name": "fix/phase1-saved-watches-routing-20261030",
+        "sha": "e0a5ef7997ea46c7b667c31c2358e50818f8219e"
+      },
+      {
+        "name": "fix/product-pilot-soft-404-and-release-proof-20261114",
+        "sha": "63b8b2c479bc80943b1c1f5f0c0b1ff2c6435395"
+      },
+      {
+        "name": "fix/products-request-bound-true-404-20261114",
+        "sha": "cc152190b9e4e460070185112b0d6883ace4ba3f"
+      },
+      {
+        "name": "launch/awin-ebay-readiness-gates-20261117",
+        "sha": "c83f11a5daf2e1ef2e8b4ac8ac018429cc07b8dd"
+      },
+      {
+        "name": "main",
+        "sha": "cc0ffccd987aa0c69c699d4a9b5c51115ee86102"
+      },
+      {
+        "name": "plan/avuqo-commerce-ebay-ack-reconciliation-20261117",
+        "sha": "b3166e9f94e258f078606dfb550d5f52b3bddb77"
+      },
+      {
+        "name": "privacy/ebay-minimal-affiliate-nonpersistent-pilot-20261116",
+        "sha": "c7715d47d3ee22ea112a93fad0dbb3349ec095c8"
+      },
+      {
+        "name": "privacy/ebay-production-release-gate-20261117",
+        "sha": "38a7b6f1c1ee2b8e8bca9b675ecb8477557c11cb"
+      },
+      {
+        "name": "security/block-future-secret-commits",
+        "sha": "a2b8a4dba69ad7d01f0cf34e4ebf4526a777e81c"
+      },
+      {
+        "name": "security/ebay-dba-bounded-purge-runner-20261116",
+        "sha": "35d1905d1dc26114c3053d1e250bd3619f9c39bb"
+      },
+      {
+        "name": "security/ebay-erasure-readiness-preflight-20261116",
+        "sha": "a7d41aec51cf1daab0133cf6124274b1ada322ba"
+      },
+      {
+        "name": "security/ebay-erasure-work-journal-20261116",
+        "sha": "7233e9a371789ecb1d40f0f3a38060f860f946bb"
+      },
+      {
+        "name": "security/ebay-mapped-catalogue-executor-20261116",
+        "sha": "8946838627f3576b6132aaf0a0490de377ea0f5b"
+      },
+      {
+        "name": "security/remove-exposed-build-archive",
+        "sha": "9f018decaf92935f4a972e871c4fae80a2293052"
+      },
+      {
+        "name": "test/ebay-committed-link-tombstone-20261116",
+        "sha": "82e69d5a4119db6015f444c1585a8377f978f72d"
+      }
+    ]
   }
 }
