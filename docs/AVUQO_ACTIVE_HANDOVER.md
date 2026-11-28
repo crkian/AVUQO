@@ -1534,3 +1534,8 @@ Release reconciliation: PR353 passed quality and secret checks and Vercel previe
 ## 25 November 2026 | Cross-retailer tyre candidate evidence
 
 PR352 and PR353 production READY (076118d4 and f2943516). Read-only exact import audit: Pneus 19,723 rows, 19,598 checksum-valid GTINs, no explicit title sizes; 11,433 unique exact identifier overlaps with Tyres UK, 11,289 manufacturer agreements, zero verified size agreements. New owner-only aggregate comparison checks exact feed/import counts, GTIN checksum and conflicting duplicate identities, manufacturer agreement and bounded unverified size candidates; historical Tyres UK import date visible. No public offer, currency, fitment, archive or DB mutations. CI and authenticated full-scan runtime pending.
+
+
+## 28 November 2026 | Exact draft shopping admission
+
+28 November: PR354 merged 67766a60 and production READY. Shopping draft admission bottleneck: 35,597 recent unreviewed Tooled Up offers attached to draft products; 4,215 preliminary exact private SKU/price/image/digest candidates at audit. Candidate SQL scripts/tooled-up-exact-draft-shopping-admission.sql extends existing bounded automatic first shopping review to exact historical Tooled Up 496:89987 SKU-scoped draft products only, locks product and source evidence, atomically approves and activates, preserves original renewal, owner grant, commercial evidence and deal independence. Rollback-only production rehearsal checked 60, activated 56, renewed 4, failed 0; function and changes rolled back. Not installed; CI and production deployment/admission verification pending. Pneus latest completed 20,004 rows all missing explicit currency; public tyre comparison incomplete.
