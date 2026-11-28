@@ -48,4 +48,6 @@ bash scripts/test-ebay-native-queue-lease-race.sh
 bash scripts/test-ebay-full-schema-readonly-preflight.sh
 bash scripts/test-ebay-ordered-migration-replay.sh
 bash scripts/test-ebay-nine-only-migration-replay.sh
+# Final committed lifecycle: intentionally leaves synthetic rows in disposable CI database.
+psql_local -f tests/fixtures/ebay-committed-multi-identity-tombstone.sql
 echo 'NATIVE_POSTGRES_CONCURRENCY_AND_QUEUE_LEASE_PASS (synthetic subset only; no production approval)'
