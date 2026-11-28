@@ -1,10 +1,5 @@
 ## 25 November 2026 | First original archive full parity verified (14:54 UTC)
 
-## 28 November 2026 | Bounded multi-cohort tyre verification
-
-28 November: tyre full-feed download formerly checked one 1,200-row window every 15 minutes. Candidate checks up to four consecutive 1,200-row exact batches (4,800 source positions) per existing invocation, groups rotate over stable inventory, 235s soft deadline and per-batch source controls, same exact SKU/title/GBP price and digest RPC, explicit partial failure counts. No new cron or public evidence rule change. At 31,742 source positions theoretical traversal is seven runs rather than 27, not equivalent to current public coverage; changed prices and missing private records remain held. Tests authored, CI and runtime pending. PR357 production index independently verified; frontend release pending.
-
-
 - Actual production archive audit persisted exact_normalized_parity: 19,715 checked and matched, zero mismatches, missing and duplicate rows; decompressed digest verified, archive 7,645,856 bytes, all 19,715 excluded under currency gate. Unique content 19,715, observations 12,381. Journal uniquely bound by observed_at and count. No retention authorization. Zero compact snapshots at 14:55 UTC; next restricted persistent pilot must verify canonical fingerprints and current rights.
 - Prior 92154763 compact/ordinary product tests, native PostgreSQL and build passed. Full lint now fails handover schedule length (22 vs 25); machine handover now reconciles exact vercel.json schedules without claiming every cron executed. New CI pending. 85,033 product records, 14,685 active offer records, database contents 2,012.1 MiB at 14:55:15 UTC. Not public counts. No catalogue writes or deletes.
 
@@ -1735,3 +1730,13 @@ PR352 and PR353 production READY (076118d4 and f2943516). Read-only exact import
 ## 28 November 2026 | Production shopping admission and navigation
 
 28 November: PR355 merged 0d5849ba, Vercel production READY dpl_81iMVStVEA8aQ4WnkR3Me7EhZKgh, exact draft admission migration 20261128174201 installed and registered; service role execute allowed, anon/authenticated denied on both worker and wrapper. First committed live batch checked 60, approved 60, failed 0. Read-only follow-up: six real retailers 4,203 active-product offers, 2,758 active approved, 2,165 matching price/digest and 48h observation (not public counts). Production HTTP200 checks for Tooled Up retail shelf, categories, retailer studio, DIY department, shopping, filtered Bosch/Tooled Up/DIY shelf (36 offer links), and sampled Bosch product detail with GBP price and /go link (redirect not followed). New navigation candidate connects shared editorial department shelf to ordinary retail and tyre finder; adds physical department retail links; retains editorial navigation. Applied SQL copied to exact registered repository migration; no second DB installation. CI and runtime for navigation pending; complete inventory, Pneus GBP, exact tyres and promotions outstanding.
+
+
+## 28 November 2026 | Production tyre catalogue performance repair
+
+28 November: PR356 merged 44b2f894, production READY dpl_6VE2ZvB1yBaUyP8RQnkUq8VFR37E. Public shopping page confirms new direct retail department links. Unfiltered tyre reader exceeded authenticator 8s timeout (8.538s); targeted partial exact-feed digest/title/SKU index created concurrently and registered as migration 20261128182222; valid/ready, 248KB, measured query 1.029s (49 rows), size facets 0.280s (132 combinations). Production HTTP200 retest: unfiltered page 48 tyre product links and GBP prices, page 2 48 links, exact 205/55 R16 four links and GBP prices. No evidence predicate or freshness change. Candidate UI distinguishes retrieval failure from valid empty results. All six handovers and register updated. CI/deployment for UI change pending; complete feed coverage, Pneus GBP and independent equivalence remain outstanding.
+
+
+## 28 November 2026 | Bounded multi-cohort tyre verification
+
+28 November: PR357 merged 26a2fe5c and production READY dpl_CMMXzdbaTjk9KDZHVPLr8QpyPeSG. Bounded multi-cohort candidate checks up to four consecutive 1,200-row exact batches (4,800 source positions) per existing 15-minute invocation, 235s soft deadline and per-batch source controls. Stable 31,742 positions traverse seven runs rather than 27; not equivalent to verified inventory. Same exact SKU/title/GBP price/digest RPC and explicit partial outcomes. Branch reconciled with main preserving PR357 migration and failure-state UI. CI and runtime pending.

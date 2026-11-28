@@ -49,20 +49,21 @@ function queryParams(q:Filters){
  const page=Number.isSafeInteger(rawPage)&&rawPage>=1&&rawPage<=2000?rawPage:1;
  return {w,p,r,page,valid};
 }
-async function products(w:number|null,p:number|null,r:number|null,page:number):Promise<Tyre[]>{
+async function products(w:number|null,p:number|null,r:number|null,page:number):Promise<{entries:Tyre[];available:boolean}>{
  try{
   const {data,error}=await createAdminClient().rpc("get_verified_tyres_uk_shop",{
    p_width:w,p_profile:p,p_rim:r,p_limit:49,p_offset:(page-1)*48
   });
-  if(error||!Array.isArray(data))return [];
-  return data.filter((x:Tyre)=>typeof x.sku==="string"&&x.sku.length>0&&
-   Number(x.price)>0&&validImage(x.image_url)&&validAffiliate(x.affiliate_url));
- }catch{return [];}
+  if(error||!Array.isArray(data))return {entries:[],available:false};
+  return {entries:data.filter((x:Tyre)=>typeof x.sku==="string"&&x.sku.length>0&&
+   Number(x.price)>0&&validImage(x.image_url)&&validAffiliate(x.affiliate_url)),available:true};
+ }catch{return {entries:[],available:false};}
 }
 export default async function TyreShop({searchParams}:{searchParams:Promise<Filters>}){
  await connection();
  const raw=await searchParams,params=queryParams(raw);
- const [entries,facets]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page):Promise.resolve([]),sizeFacets()]);
+ const [result,facets]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page):Promise.resolve({entries:[],available:true}),sizeFacets()]);
+ const entries=result.entries;
  const sizes={width:[...new Set(facets.map(f=>f.width))],profile:[...new Set(facets.map(f=>f.profile))],rim:[...new Set(facets.map(f=>f.rim))]};
  const selected={width:params.w,profile:params.p,rim:params.r};
  for(const key of ["width","profile","rim"] as const){
@@ -98,7 +99,7 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
    </form>
    {!params.valid&&<p role="alert" className={styles.notice}>Select all three dimensions, or clear all filters. A partial size is not a complete tyre match.</p>}
    <p className={styles.notice}><strong>Important:</strong> Supplier product prices exclude delivery, fitting, balancing, valves and disposal unless the retailer confirms those charges. A matching tyre size alone does not certify vehicle fitment, load or speed requirements. Products shown here are retailer listings, not AVUQO-scored deals.</p>
-   <p className={styles.count}>{shown.length} currently source-verified products on this page</p>
+   {result.available&&<p className={styles.count}>{shown.length} currently source-verified products on this page</p>}
    {shown.length?<section className={styles.grid}>
     {shown.map(t=><article key={t.sku} className={styles.card}>
      <Link href={"/tyres/shop/"+encodeURIComponent(t.sku)} className={styles.photo}>
@@ -115,8 +116,8 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
       <a className={styles.retailer} target="_blank" rel="sponsored nofollow noopener noreferrer" href={t.affiliate_url}>View at Tyres.net</a>
      </div>
     </article>)}
-   </section>:<div className={styles.empty}>No currently verified retailer products match that size. The authenticated supplier feed is rechecked regularly. Check again after the next source cycle.</div>}
-   {params.valid&&<nav className={styles.pagination} aria-label="Tyre product pages">
+   </section>:<div className={styles.empty}>{!params.valid?"Choose a complete size or clear the filters.":!result.available?"The current retailer price check is temporarily unavailable. No unverified prices are shown. Please try again.":"No currently verified retailer products match this selection. The authenticated supplier feed is rechecked regularly."}</div>}
+   {params.valid&&result.available&&<nav className={styles.pagination} aria-label="Tyre product pages">
     {params.page>1&&<Link href={href(params.page-1)}>Previous</Link>}
     <span>Page {params.page}</span>
     {next&&<Link href={href(params.page+1)}>Next</Link>}
