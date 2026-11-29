@@ -1,3 +1,7 @@
+## 29 November 2026 | Shared retail shelf repair and tyre continuity
+
+Shared storefront repair candidate: bounded absolute image inside independently sized clipped media container, normal-flow text, equal cards, responsive grid and visible View product action. All 21 partner routes share the template; actual visual acceptance outstanding. Tyres UK production evidence: 9,049 distinct digest-bound technical candidate SKUs, zero positive nested fitment flags, latest observation 2026-11-29 21:07:20 UTC; Vercel READY dpl_EGioVFg8fgvAJTUjnwnu8jM5DyTH at 5941427d6be44e0ec5549a001ba79b9dde2d5dfe at prior check. Not public tyre inventory. Keep P0 tyre read timeout recovery, Pneus authenticated GBP evidence, cross-retailer matching, AUTO-CAT-01–07, job monitoring and all original requirements in queue. No changes to publication permissions or cron.
+
 ## 29 November 2026 | Candidate shopping security and verification checkpoint
 
 Next.js and matching ESLint config pinned to 16.4.6 with lockfile after initial build stopped on a dependency security advisory. Production dependency audit: 0 vulnerabilities. Fresh CI-configured local production build passed. Targeted shopping regressions 21/21; broad tests 809/822, same 13 failures as exact baseline 808/821. No new failing tests; legacy suite failures remain tracked and are not represented as green. Application version 0.5.4 candidate; production verification and GitHub CI pending.
