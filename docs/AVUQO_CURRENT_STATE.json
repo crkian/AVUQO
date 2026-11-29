@@ -863,5 +863,73 @@
     "review_limit": 60,
     "prior_ci": 46276152605,
     "prior_deployed_sha": "f14529166975d34760e54327246bd2b99dc41700"
+  },
+  "next_chat_operational_handover_20261129": {
+    "date": "2026-11-29",
+    "status": "handover",
+    "last_verified_application_sha": "f142eabd3a60f37e1e6f040c3b74d5d9b2256839",
+    "quality_run": 46279474366,
+    "quality": "success",
+    "deployment_status": "success",
+    "public_browser_acceptance": "outstanding",
+    "handover_path": "docs/AVUQO_NEXT_CHAT_HANDOVER_2026-11-29.md",
+    "tooled_up_draft_offers": 71400,
+    "tooled_up_recent_raw": 31688,
+    "tooled_up_draft_scoped_image": 71400,
+    "tooled_up_older_or_missing": 39712,
+    "other_drafts": {
+      "cadbury": {
+        "total": 10,
+        "recent": 2
+      },
+      "craft_buddy": {
+        "total": 10,
+        "recent": 8
+      },
+      "mozillion": {
+        "total": 5,
+        "recent": 4
+      }
+    },
+    "active_product_offer_observations": {
+      "tooled_up": [
+        4284,
+        2268,
+        787
+      ],
+      "cadbury": [
+        368,
+        177,
+        157
+      ],
+      "mozillion": [
+        242,
+        156,
+        93
+      ],
+      "craft_buddy": [
+        127,
+        74,
+        0
+      ],
+      "petlibro": [
+        49,
+        44,
+        21
+      ],
+      "playpress": [
+        39,
+        39,
+        39
+      ]
+    },
+    "observation_columns": [
+      "active_product_offers",
+      "approved_reviews",
+      "current_matching_reviews"
+    ],
+    "public_inventory_verified": false,
+    "next": "Measure actual public catalogue and navigation; quantify admission rejection cohorts; implement and test measured fresh-evidence or exact draft admission improvement, prioritising Tooled Up and Craft Buddy; expand all approved retailers; resolve Pneus explicit GBP and technical variant evidence. No blanket activation or approval bypass.",
+    "limitations": "No further application commit or production activation after f142eab in this chat; the handover itself is docs-only. Master product build PDF unavailable to indexed parsing."
   }
 }
