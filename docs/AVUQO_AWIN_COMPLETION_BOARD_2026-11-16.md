@@ -1,3 +1,7 @@
+## 29 November 2026 | Production tyre reconciliation installation
+
+29 November 2026 | Production Tyres UK audited price reconciliation installed at 14:48 UTC. Repository migration 20261129120000_tyres_uk_audited_price_reconciliation.sql registered by Supabase as 20261129144815; do not reapply. Exact old function body matched 20261117225500_verified_tyres_uk_shop.sql before installation; exact new body verified after installation. Native PostgreSQL concurrency and acceptance passed on 7bd97152, workflow 46271223032 job 141372357312; build and lint passed. Audit ledger RLS enabled; anon/authenticated cannot execute or read, service_role can execute and read but cannot directly insert. Private evidence: 28,990 distinct staged GBP SKUs, 1,961 ever verified, 934 latest digest matches; eight pre-install cron runs HTTP 200. No post-install worker result yet; zero audited changes at observation. No new public inventory or deployment claimed. Preserve prior evidence. Next: verify genuine post-install worker and price-change audit, reconcile migration history without replay, complete Pneus currency/identity and wider eligible retailer shopping/navigation.
+
 ## 25 November 2026 | Storage efficiency and rich content runtime
 
 - Rich supplier content commit 8fdf4e9ee156aac5f0b4eadaecfe7c6c2a251232 READY (dpl_6Fm1P6f1mzt8CVRtJZcCmGMy5Dyb). Sweet Shop Playset and Savannah Animals Playset HTTP 200 show exact supplier description and PLAY10. Tooled Up new capture and wider supplier content still require runtime verification; CI was running at last check.
