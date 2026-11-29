@@ -1,3 +1,7 @@
+## 29 November 2026 | Authenticated tyre technical enrichment candidate
+
+PR #362: shared Tyres UK technical extractor and live payload implemented; candidate SQL corrected and native rollback tests passed for persistence, digest binding, legacy payload clearing and RPC grants. Previous CI build, snapshot recovery, native PostgreSQL and secret protection passed; retail outage assertion corrected in eb49756. Candidate SQL is not installed, full CI and conflict tests outstanding, no new public inventory or cron changes.
+
 ## 29 November 2026 | Shopping candidate selection performance
 
 Added candidate partial index `offers_shopping_fresh_source_idx` on active, positive-price, in-stock GBP offers by source and last-seen time. Existing scheduler rehearsal timed out at 30 seconds. Index candidate does not change eligibility or permissions. Production installation, representative execution plan and full rollback rehearsal remain outstanding; no measured performance improvement or public product increase claimed.
