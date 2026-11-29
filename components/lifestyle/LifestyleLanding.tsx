@@ -15,6 +15,7 @@ const links = [
   {href:"/home",label:"Home"},{href:"/tech",label:"Tech"},
   {href:"/beauty",label:"Beauty"},{href:"/gifts",label:"Gifts"},
   {href:"/toys",label:"Toys"},{href:"/pets",label:"Pets"},
+  {href:"/crafts",label:"Crafts"},{href:"/chocolate-gifts",label:"Chocolate & Gifts"},{href:"/keyboards",label:"Keyboards"},
   {href:"/christmas",label:"Christmas"}
 ];
 export default function LifestyleLanding({config,afterTrust}: {config:Landing;afterTrust?:ReactNode}) {
