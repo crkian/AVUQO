@@ -26,6 +26,12 @@ async function sizeFacets():Promise<SizeFacet[]>{
   return error||!Array.isArray(data)?[]:(data as SizeFacet[]).filter(f=>bounds.width.includes(f.width)&&bounds.profile.includes(f.profile)&&bounds.rim.includes(f.rim)&&Number(f.listing_count)>0);
  }catch{return [];}
 }
+async function brandFacets(w:number|null,p:number|null,r:number|null):Promise<string[]>{
+ try{
+  const {data,error}=await createAdminClient().rpc("get_verified_tyres_uk_brand_facets",{p_width:w,p_profile:p,p_rim:r});
+  return error||!Array.isArray(data)?[]:data.filter(x=>typeof x.brand==="string"&&x.brand.length>0&&x.brand.length<=80&&Number(x.listing_count)>0).map(x=>x.brand as string);
+ }catch{return [];}
+}
 const money=(n:number)=>new Intl.NumberFormat("en-GB",{currency:"GBP",style:"currency"}).format(n);
 const validImage=(s:unknown):s is string=>typeof s==="string"&&s.length<2049&&
  /^https:\/\/(static[.]tyres[.]net|images2[.]productserve[.]com)\//.test(s);
@@ -65,7 +71,7 @@ async function products(w:number|null,p:number|null,r:number|null,page:number,br
 export default async function TyreShop({searchParams}:{searchParams:Promise<Filters>}){
  await connection();
  const raw=await searchParams,params=queryParams(raw);
- const [result,facets]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page,params.brand,params.sort):Promise.resolve({entries:[],available:true,hasNext:false}),sizeFacets()]);
+ const [result,facets,brands]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page,params.brand,params.sort):Promise.resolve({entries:[],available:true,hasNext:false}),sizeFacets(),brandFacets(null,null,null)]);
  const entries=result.entries;
  const matchingFacets=facets.filter(f=>(!params.w||f.width===params.w)&&(!params.p||f.profile===params.p)&&(!params.r||f.rim===params.r));
  const matchingCount=matchingFacets.reduce((sum,f)=>sum+Number(f.listing_count),0);
@@ -89,7 +95,7 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
    <p className={styles.count}>{facets.length?facets.length+" current supplier size combinations":"Current size inventory unavailable; use an exact size link or try again."}</p>
    <form method="get" action="/tyres/shop" className={styles.filters}>
     <SizeSelectors key={JSON.stringify([params.w,params.p,params.r])} facets={facets.map(({width,profile,rim})=>({width,profile,rim}))} initial={{width:params.w,profile:params.p,rim:params.r}}/>
-    <label>Manufacturer<input name="brand" type="search" defaultValue={params.brand} placeholder="All manufacturers" maxLength={80}/></label>
+    <label>Manufacturer<input name="brand" type="search" list="verified-tyre-brands" defaultValue={params.brand} placeholder="All manufacturers" maxLength={80}/><datalist id="verified-tyre-brands">{brands.map(brand=><option key={brand} value={brand}/>)}</datalist></label>
     <label>Sort by<select name="sort" defaultValue={params.sort}><option value="name">Product name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
     <button type="submit">Find tyres</button>
     <Link href="/tyres/shop">All available sizes</Link>
