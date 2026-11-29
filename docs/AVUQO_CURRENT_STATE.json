@@ -853,5 +853,15 @@
     "prior_ci": 46275789923,
     "prior_deployed_sha": "ffc5f5bee427cbb8a452d9243b33b0596c78289e",
     "public_comparison_authorised": false
+  },
+  "catalogue_scale_history_recovery_20261129": {
+    "summary": "29 November 2026 | CI 46276152605 passed and Vercel deployment f145291 succeeded. Production scale migration 20261125171948 recovered verbatim from Supabase history (16,545 characters, recorded MD5 d44fd41afa0c77387754a37f68700c15); added versioned historical SQL, not replayed. Subsequent Tooled Up draft admission remains separate. Live limits 50 conversion and 60 shopping review; prior 24h journal: 19,033 canonical acceptance events across 395 successful conversion runs, 277 no-current-row runs, 8 HTTP 503 failures; 964 portfolio acceptance events. Not unique products or public inventory. Candidate regression tests cover scale and worker now distinguishes queue and staging errors. CI/deployment pending; verify public inventory, Pneus explicit currency and broader retailer admission.",
+    "status": "candidate",
+    "production_version": "20261125171948",
+    "production_sql_md5": "d44fd41afa0c77387754a37f68700c15",
+    "conversion_limit": 50,
+    "review_limit": 60,
+    "prior_ci": 46276152605,
+    "prior_deployed_sha": "f14529166975d34760e54327246bd2b99dc41700"
   }
 }

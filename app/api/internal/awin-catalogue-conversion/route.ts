@@ -22,17 +22,18 @@ export async function GET(request:NextRequest){
  let status="conversion_failed",http=503;
  try{
   const {data,error}=await db.rpc("next_awin_catalogue_conversion",{p_slot:Math.floor(Date.now()/60000)%6,p_limit:batch});
-  if(error)throw Error("queue unavailable");
+  if(error){status="conversion_queue_unavailable";throw Error("queue unavailable");}
   cohort=(data as Cohort[]|null)?.[0];
   if(!cohort){status="no_current_unconverted_rows";http=200;}
   else{
    selected=cohort.merchant_product_ids.length;
+   status="conversion_stage_failed";
    const result=await stageLiveAwinCanonicalCandidates(db,{importId:cohort.import_id,advertiser:cohort.advertiser,feed:cohort.feed,digest:cohort.digest,merchantProductIds:cohort.merchant_product_ids,limit:batch});
    accepted=result.canonicalAccepted;
    status=result.status==="canonical_held"?"canonical_held":result.status==="no_fresh_exact_feed_rows"?"no_fresh_exact_feed_rows":"canonical_conversion_rejected";
    http=status==="canonical_conversion_rejected"?503:200;
   }
- }catch{status="conversion_failed";http=503;}
+ }catch{http=503;}
  const {error:finishError}=await db.from("awin_private_cron_attempts").update({
   state:http===200?"completed":"rejected",outcome_code:status,http_status:http,
   finished_at:new Date().toISOString(),duration_ms:Math.min(3600000,Date.now()-start),

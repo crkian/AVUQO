@@ -1,3 +1,7 @@
+## 29 November 2026 | Scale history recovery
+
+29 November 2026 | Exact historical production scale SQL recovered under 20261125171948, no production replay. Conversion diagnostics and scale regression coverage updated as candidate. Existing live limits 50 conversion and 60 review; previous corrective CI passed. No new public listings claimed.
+
 ## 29 November 2026 | Showroom regression and Pneus matching candidate
 
 29 November 2026 | Navigation release build and Vercel deployment succeeded; showroom CI regression identified and candidate restores educational default plus separate shopping action. Private Pneus matching candidate distinguishes independent size agreement, conflict and missing evidence; no public comparison or GBP assumption. CI and deployment pending.
