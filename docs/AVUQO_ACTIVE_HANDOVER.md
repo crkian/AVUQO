@@ -1,3 +1,17 @@
+## 29 November 2026 | Owner-approved autonomous shopping expansion
+
+**Status: agreed requirements; implementation and live acceptance outstanding.** All 21 supplier programme entries and future approved suppliers are in scope, subject to actual permissions, credentials and evidence. Ordinary shopping is independent of deals. Continue substantive consolidated implementation on main; NEXT means implement, test, commit and synchronise, not repeat audits.
+
+- **AUTO-CAT-01 — Full eligible catalogue admission and supplier operation:** Activate every approved supplier where credentials, rights and evidence permit; import complete ranges and variants, renew fresh evidence automatically, recover Craft Buddy and finish Tooled Up admission. Measure distinct public products and storefront coverage, not staged records or events.
+- **AUTO-CAT-02 — Automatic taxonomy and category expansion:** Classify using source taxonomy, titles, brands, specifications and identifiers; reuse canonical hierarchy, split populated categories where useful, suppress empty and duplicate pages, queue ambiguous matches and preserve owner overrides.
+- **AUTO-CAT-03 — Automatic merchandising and promotion separation:** Separate ordinary shopping from evidenced sales, clearance, price reductions, new arrivals and exact comparisons; allow one canonical product in multiple eligible collections; expire promotions independently of shopping eligibility.
+- **AUTO-CAT-04 — Dynamic department and supplier storefronts:** Populate relevant products, brands, filters, descriptions, specifications, comparisons, seasonal collections and related pages using shared templates; integrate specialist tyre and service journeys.
+- **AUTO-CAT-05 — Automatic discovery and navigation:** Maintain category menus, breadcrumbs, retailer links, search, filters, pagination, internal links and eligible sitemap entries from actual public coverage; avoid thin or empty indexable pages.
+- **AUTO-CAT-06 — Continuous catalogue maintenance and owner controls:** Use existing scheduled workers for feed refresh, price and stock updates, retry and recovery, promotion expiry, evidence renewal and exception routing; preserve owner pause, override, emergency stop, rights, exact matching and independent value ranking.
+- **AUTO-CAT-07 — Consolidated releases and public acceptance:** Combine related backend, frontend, tests and records on main; avoid redundant builds and new infrastructure; verify genuine public counts, journeys, CI, deployment and owner register. Keep Pneus private until explicit authenticated GBP and variant evidence pass.
+
+No application implementation, supplier activation, database write, new public inventory or deployment is claimed by this requirements update.
+
 ## 29 November 2026 | Next-chat operational handover
 
 **Resume instruction:** AVUQO is a shopping and comparison site, not just a deal feed. Continue substantive implementation in coherent batches on main, with frontend, backend, regression coverage, master records and owner Development Register kept together. Do not repeat completed audits or report candidate work as live. No unnecessary infrastructure or deployments. Verify actual public journeys and product coverage, not just database events.

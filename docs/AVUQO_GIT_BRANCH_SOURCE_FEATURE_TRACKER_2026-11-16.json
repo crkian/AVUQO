@@ -999,6 +999,69 @@
       ],
       "status": "under_review",
       "next": "Term PDFs have older effective dates; check current Awin account-specific rate/media/trademark terms"
+    },
+    {
+      "id": "AUTO-CAT-01",
+      "area": "Full eligible catalogue admission and supplier operation",
+      "source": [
+        "Owner-approved autonomous shopping expansion 2026-11-29"
+      ],
+      "status": "partial",
+      "next": "Activate every approved supplier where credentials, rights and evidence permit; import complete ranges and variants, renew fresh evidence automatically, recover Craft Buddy and finish Tooled Up admission. Measure distinct public products and storefront coverage, not staged records or events."
+    },
+    {
+      "id": "AUTO-CAT-02",
+      "area": "Automatic taxonomy and category expansion",
+      "source": [
+        "Owner-approved autonomous shopping expansion 2026-11-29"
+      ],
+      "status": "partial",
+      "next": "Classify using source taxonomy, titles, brands, specifications and identifiers; reuse canonical hierarchy, split populated categories where useful, suppress empty and duplicate pages, queue ambiguous matches and preserve owner overrides."
+    },
+    {
+      "id": "AUTO-CAT-03",
+      "area": "Automatic merchandising and promotion separation",
+      "source": [
+        "Owner-approved autonomous shopping expansion 2026-11-29"
+      ],
+      "status": "partial",
+      "next": "Separate ordinary shopping from evidenced sales, clearance, price reductions, new arrivals and exact comparisons; allow one canonical product in multiple eligible collections; expire promotions independently of shopping eligibility."
+    },
+    {
+      "id": "AUTO-CAT-04",
+      "area": "Dynamic department and supplier storefronts",
+      "source": [
+        "Owner-approved autonomous shopping expansion 2026-11-29"
+      ],
+      "status": "partial",
+      "next": "Populate relevant products, brands, filters, descriptions, specifications, comparisons, seasonal collections and related pages using shared templates; integrate specialist tyre and service journeys."
+    },
+    {
+      "id": "AUTO-CAT-05",
+      "area": "Automatic discovery and navigation",
+      "source": [
+        "Owner-approved autonomous shopping expansion 2026-11-29"
+      ],
+      "status": "partial",
+      "next": "Maintain category menus, breadcrumbs, retailer links, search, filters, pagination, internal links and eligible sitemap entries from actual public coverage; avoid thin or empty indexable pages."
+    },
+    {
+      "id": "AUTO-CAT-06",
+      "area": "Continuous catalogue maintenance and owner controls",
+      "source": [
+        "Owner-approved autonomous shopping expansion 2026-11-29"
+      ],
+      "status": "partial",
+      "next": "Use existing scheduled workers for feed refresh, price and stock updates, retry and recovery, promotion expiry, evidence renewal and exception routing; preserve owner pause, override, emergency stop, rights, exact matching and independent value ranking."
+    },
+    {
+      "id": "AUTO-CAT-07",
+      "area": "Consolidated releases and public acceptance",
+      "source": [
+        "Owner-approved autonomous shopping expansion 2026-11-29"
+      ],
+      "status": "partial",
+      "next": "Combine related backend, frontend, tests and records on main; avoid redundant builds and new infrastructure; verify genuine public counts, journeys, CI, deployment and owner register. Keep Pneus private until explicit authenticated GBP and variant evidence pass."
     }
   ],
   "startup_artifacts": [
@@ -6392,5 +6455,55 @@
     "public_inventory_verified": false,
     "next": "Measure actual public catalogue and navigation; quantify admission rejection cohorts; implement and test measured fresh-evidence or exact draft admission improvement, prioritising Tooled Up and Craft Buddy; expand all approved retailers; resolve Pneus explicit GBP and technical variant evidence. No blanket activation or approval bypass.",
     "limitations": "No further application commit or production activation after f142eab in this chat; the handover itself is docs-only. Master product build PDF unavailable to indexed parsing."
+  },
+  "autonomous_shopping_expansion_20261129": {
+    "date_utc": "2026-11-29",
+    "status": "requirements_agreed_implementation_outstanding",
+    "scope": "All 21 supplier programme entries and future approved suppliers; ordinary shopping and comparison are core, not dependent on deals.",
+    "requirements": [
+      {
+        "id": "AUTO-CAT-01",
+        "title": "Full eligible catalogue admission and supplier operation",
+        "next": "Activate every approved supplier where credentials, rights and evidence permit; import complete ranges and variants, renew fresh evidence automatically, recover Craft Buddy and finish Tooled Up admission. Measure distinct public products and storefront coverage, not staged records or events.",
+        "status": "partial"
+      },
+      {
+        "id": "AUTO-CAT-02",
+        "title": "Automatic taxonomy and category expansion",
+        "next": "Classify using source taxonomy, titles, brands, specifications and identifiers; reuse canonical hierarchy, split populated categories where useful, suppress empty and duplicate pages, queue ambiguous matches and preserve owner overrides.",
+        "status": "partial"
+      },
+      {
+        "id": "AUTO-CAT-03",
+        "title": "Automatic merchandising and promotion separation",
+        "next": "Separate ordinary shopping from evidenced sales, clearance, price reductions, new arrivals and exact comparisons; allow one canonical product in multiple eligible collections; expire promotions independently of shopping eligibility.",
+        "status": "partial"
+      },
+      {
+        "id": "AUTO-CAT-04",
+        "title": "Dynamic department and supplier storefronts",
+        "next": "Populate relevant products, brands, filters, descriptions, specifications, comparisons, seasonal collections and related pages using shared templates; integrate specialist tyre and service journeys.",
+        "status": "partial"
+      },
+      {
+        "id": "AUTO-CAT-05",
+        "title": "Automatic discovery and navigation",
+        "next": "Maintain category menus, breadcrumbs, retailer links, search, filters, pagination, internal links and eligible sitemap entries from actual public coverage; avoid thin or empty indexable pages.",
+        "status": "partial"
+      },
+      {
+        "id": "AUTO-CAT-06",
+        "title": "Continuous catalogue maintenance and owner controls",
+        "next": "Use existing scheduled workers for feed refresh, price and stock updates, retry and recovery, promotion expiry, evidence renewal and exception routing; preserve owner pause, override, emergency stop, rights, exact matching and independent value ranking.",
+        "status": "partial"
+      },
+      {
+        "id": "AUTO-CAT-07",
+        "title": "Consolidated releases and public acceptance",
+        "next": "Combine related backend, frontend, tests and records on main; avoid redundant builds and new infrastructure; verify genuine public counts, journeys, CI, deployment and owner register. Keep Pneus private until explicit authenticated GBP and variant evidence pass.",
+        "status": "partial"
+      }
+    ],
+    "limitations": "No new application code, supplier activation, database writes, public inventory or deployment established by this requirements update."
   }
 }
