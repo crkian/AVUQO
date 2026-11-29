@@ -12,7 +12,7 @@ export const metadata:Metadata={
  description:"Browse exact supplier tyre SKUs and current GBP unit prices. Size and final vehicle fitment must be independently confirmed.",
  alternates:{canonical:"/tyres/shop"}
 };
-type Filters={width?:string;profile?:string;rim?:string;page?:string};
+type Filters={width?:string;profile?:string;rim?:string;page?:string;brand?:string;sort?:string};
 type Tyre={sku:string;title:string;brand:string|null;price:number|string;
  image_url:string;affiliate_url:string;images:unknown;width:number|null;
  profile:number|null;rim:number|null;supplier_category:string|null;observed_at:string};
@@ -47,12 +47,14 @@ function queryParams(q:Filters){
  const valid=!sizeSpecified||Boolean(w&&p&&r);
  const rawPage=Number(q.page??"1");
  const page=Number.isSafeInteger(rawPage)&&rawPage>=1&&rawPage<=2000?rawPage:1;
- return {w,p,r,page,valid};
+ const brand=typeof q.brand==="string"?q.brand.trim().slice(0,80):"";
+ const sort=q.sort==="price-low"||q.sort==="price-high"?q.sort:"name";
+ return {w,p,r,page,valid,brand,sort};
 }
-async function products(w:number|null,p:number|null,r:number|null,page:number):Promise<{entries:Tyre[];available:boolean;hasNext:boolean}>{
+async function products(w:number|null,p:number|null,r:number|null,page:number,brand:string,sort:string):Promise<{entries:Tyre[];available:boolean;hasNext:boolean}>{
  try{
-  const {data,error}=await createAdminClient().rpc("get_verified_tyres_uk_shop",{
-   p_width:w,p_profile:p,p_rim:r,p_limit:49,p_offset:(page-1)*48
+  const {data,error}=await createAdminClient().rpc("get_verified_tyres_uk_shop_filtered",{
+   p_width:w,p_profile:p,p_rim:r,p_limit:49,p_offset:(page-1)*48,p_brand:brand,p_sort:sort
   });
   if(error||!Array.isArray(data))return {entries:[],available:false,hasNext:false};
   return {entries:data.slice(0,48).filter((x:Tyre)=>typeof x.sku==="string"&&x.sku.length>0&&
@@ -62,7 +64,7 @@ async function products(w:number|null,p:number|null,r:number|null,page:number):P
 export default async function TyreShop({searchParams}:{searchParams:Promise<Filters>}){
  await connection();
  const raw=await searchParams,params=queryParams(raw);
- const [result,facets]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page):Promise.resolve({entries:[],available:true,hasNext:false}),sizeFacets()]);
+ const [result,facets]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page,params.brand,params.sort):Promise.resolve({entries:[],available:true,hasNext:false}),sizeFacets()]);
  const entries=result.entries;
  const sizes={width:[...new Set(facets.map(f=>f.width))],profile:[...new Set(facets.map(f=>f.profile))],rim:[...new Set(facets.map(f=>f.rim))]};
  const selected={width:params.w,profile:params.p,rim:params.r};
@@ -79,6 +81,8 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
   if(params.w&&params.p&&params.r){
    sp.set("width",String(params.w));sp.set("profile",String(params.p));sp.set("rim",String(params.r));
   }
+  if(params.brand)sp.set("brand",params.brand);
+  sp.set("sort",params.sort);
   sp.set("page",String(n));return "/tyres/shop?"+sp.toString();
  };
  return <main className={styles.page}><Header/>
@@ -97,10 +101,12 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
        {(sizes[name].length?sizes[name]:bounds[name]).map(n=><option value={n} key={n}>{name==="rim"?"R":""}{n}</option>)}
       </select>
      </label>)}
-    <button type="submit">Find exact size</button>
+    <label>Manufacturer<input name="brand" type="search" defaultValue={params.brand} placeholder="All manufacturers" maxLength={80}/></label>
+    <label>Sort by<select name="sort" defaultValue={params.sort}><option value="name">Product name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
+    <button type="submit">Find tyres</button>
     <Link href="/tyres/shop">All available sizes</Link>
    </form>
-   {params.valid&&facets.length>0&&<p className={styles.count}>{matchingCount.toLocaleString("en-GB")} supplier listings represented in current size inventory{params.w?" for this exact size":""}. Final display depends on live evidence checks.</p>}
+   {params.valid&&facets.length>0&&<p className={styles.count}>{matchingCount.toLocaleString("en-GB")} supplier listings represented in current size inventory{params.w?" for this exact size":""}. Size inventory counts are before manufacturer filtering. Final display depends on live evidence checks.</p>}
    {params.valid&&params.w&&facets.length>0&&matchingFacets.length===0&&<p className={styles.notice}>This exact size is not represented in the current supplier size inventory. Clear the filters to explore other sizes; always confirm the required specification before choosing.</p>}
    {!params.valid&&<p role="alert" className={styles.notice}>Select all three dimensions, or clear all filters. A partial size is not a complete tyre match.</p>}
    <p className={styles.notice}><strong>Important:</strong> Supplier product prices exclude delivery, fitting, balancing, valves and disposal unless the retailer confirms those charges. A matching tyre size alone does not certify vehicle fitment, load or speed requirements. Products shown here are retailer listings, not AVUQO-scored deals.</p>
