@@ -1,5 +1,6 @@
 'use client';
 import { Fragment, useMemo, useState } from 'react';
+import { suggestFeedCategory } from '../../../lib/feed-imports/category-suggestions';
 
 type Decision = 'pending' | 'checked' | 'needs_attention';
 type RecordRow = { id: string; title: string; price: number | string | null; currency: string; status: 'review' | 'excluded'; reasons: string[] | null; merchant_product_id: string; brand: string; category: string; review_decision: Decision; review_notes: string | null; image_url: string | null };
@@ -22,6 +23,7 @@ export default function ReviewDashboard({ runName, initialRecords, totalCount }:
   const perPage = 20, pages = Math.max(1, Math.ceil(filtered.length / perPage));
   const visible = filtered.slice((Math.min(page, pages)-1)*perPage, Math.min(page, pages)*perPage);
   const current = records.find(r => r.id === selected);
+  const suggestion = current ? suggestFeedCategory({ merchantName: runName, title: current.title, category: current.category }) : null;
   const stats = { checked: records.filter(r => r.review_decision === 'checked').length, attention: records.filter(r => r.review_decision === 'needs_attention').length };
   async function save(nextDecision: Decision) {
     if (!current || busy) return;
@@ -67,6 +69,7 @@ export default function ReviewDashboard({ runName, initialRecords, totalCount }:
                 {r.image_url ? <img src={r.image_url} alt={r.title} referrerPolicy="no-referrer" style={{ width: 180, maxWidth: '100%', height: 180, objectFit: 'contain', background: '#fff', border: '1px solid #e9e4f0', borderRadius: 12 }} /> : <div style={{ width: 180, height: 180, display: 'grid', placeItems: 'center', color: '#767083', background: '#fff', border: '1px solid #e9e4f0', borderRadius: 12 }}>No image available</div>}
                 <div style={{ flex: '1 1 270px', display: 'grid', gap: 8 }}><div><strong>Price:</strong> {r.price ?? 'Invalid'} {r.currency}</div><div><strong>Validation:</strong> {r.status} | <strong>Review:</strong> {r.review_decision ?? 'pending'}</div><div><strong>Brand:</strong> {r.brand || 'Not supplied'} | <strong>Category:</strong> {r.category || 'Not supplied'}</div><div><strong>Merchant ID:</strong> {r.merchant_product_id}</div><div><strong>Flags:</strong> {r.reasons?.join(', ') || 'None'}</div></div>
               </div>
+              <div style={{ padding: 12, background: '#f0edf8', borderRadius: 9 }}><strong>Advisory category:</strong> {suggestion ? `${suggestion.department} / ${suggestion.subcategory}` : 'No verified classification rule for this merchant'}<div style={{ fontSize: 12, marginTop: 5 }}>Suggestion only. Does not change product category, rights, eligibility or publication.</div></div>
               <label style={{ display: 'grid', gap: 6 }}><strong>Private review notes</strong><textarea value={note} maxLength={1000} onChange={e => setNote(e.target.value)} rows={3} style={{ ...input, width: '100%', boxSizing: 'border-box' }}/></label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}><button disabled={busy} onClick={() => save('checked')} style={input}>Mark checked</button><button disabled={busy} onClick={() => save('needs_attention')} style={input}>Needs attention</button><button disabled={busy} onClick={() => save('pending')} style={input}>Reset to pending</button></div>
               {message && <p role="status" style={{ margin: 0 }}>{message}</p>}
