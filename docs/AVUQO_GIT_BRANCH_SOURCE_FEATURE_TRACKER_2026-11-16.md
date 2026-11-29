@@ -1,3 +1,11 @@
+## 29 November 2026 | Standing owner development continuity and build efficiency
+
+Standing owner instruction (29 November 2026): future chats must read current main AGENTS.md, AVUQO_START_HERE.md, active master MD+JSON and feature tracker MD+JSON before substantive development. Use substantial coherent batches, main only, one atomic multi-file commit where possible; avoid file-by-file pushes, redundant builds and documentation-only deployments. Keep the owner backend Development & Intelligence Register, master handovers, project status, changelog and feature trackers current within each substantive release. Preserve original requirements and historical evidence. Record exact tested/deployed SHA, actual runtime evidence, blockers and next executable tasks; label candidates separately from live. Do not invent successful tests or public inventory. Recheck live evidence when material; avoid repeated audits that do not advance delivery. No unnecessary infrastructure spending. Do not weaken merchant rights, privacy, source freshness, authentication or fitment gates.
+
+29 November 13:19 UTC read-only Supabase evidence: latest five Tyres UK scheduled runs 12:07, 12:22, 12:37, 12:52, 13:07 all HTTP 200 with 137, 140, 159, 144, 158 verified rows respectively (738 events, not unique products). Audit table absent; price reconciliation candidate not installed. Existing function MD5 45a17a4a38b2e6bf3ca2bf57137cb2d5; anon/authenticated execute denied. Vercel combined status success for 6100aab970dc83362759161bed999288b32c3292; full CI and exact public HTTP acceptance not confirmed.
+
+Next substantive batch: executable isolated PostgreSQL acceptance of audited price reconciliation (including concurrency, duplicates, stale receipts and permissions), then reviewed migration installation, Pneus currency evidence and wider eligible retailer coverage. No production DB writes or new branches in this policy checkpoint.
+
 ## 29 November 2026 | Consolidated tyre price reconciliation candidate
 
 Audited exact Tyres UK changed-price reconciliation migration candidate, private audit table, duplicate source and staged identity rejection, row locks and receipt ordering; preserves existing worker API and publication controls. Restored product HTTP 404 three admission paths and prior specialist category navigation.
