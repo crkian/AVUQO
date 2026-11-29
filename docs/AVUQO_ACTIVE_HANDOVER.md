@@ -1,3 +1,7 @@
+## 29 November 2026 | Balanced catalogue admission candidate
+
+Candidate migration `supabase/migrations/20261129160000_shopping_balanced_admission_capacity.sql` changes only initial renewal allocation from two thirds to half; 60 maximum checks, 30 initial renewal slots and up to 30 first admissions at saturation, unused capacity carries forward. Existing non-Tooled Up priority, exact draft admission, owner controls and all commercial evidence gates unchanged. Exhaustive allocation model passed 223260 cases during preparation; source parity checked. Native PostgreSQL rehearsal, GitHub CI, production migration and public inventory acceptance outstanding. This is not full supplier activation or confirmed Craft Buddy recovery. No production writes.
+
 ## 29 November 2026 | Owner-approved autonomous shopping expansion
 
 **Status: agreed requirements; implementation and live acceptance outstanding.** All 21 supplier programme entries and future approved suppliers are in scope, subject to actual permissions, credentials and evidence. Ordinary shopping is independent of deals. Continue substantive consolidated implementation on main; NEXT means implement, test, commit and synchronise, not repeat audits.

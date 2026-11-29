@@ -6505,5 +6505,15 @@
       }
     ],
     "limitations": "No new application code, supplier activation, database writes, public inventory or deployment established by this requirements update."
+  },
+  "balanced_catalogue_admission_20261129": {
+    "status": "candidate",
+    "migration": "supabase/migrations/20261129160000_shopping_balanced_admission_capacity.sql",
+    "allocation_model_cases": 223260,
+    "source_parity": "passed",
+    "native_sql": "pending",
+    "ci": "pending",
+    "production": "not applied",
+    "public_inventory": "not verified"
   }
 }

@@ -357,8 +357,8 @@
         "priority": 1,
         "title": "Full eligible catalogue admission and supplier operation",
         "status": "partial",
-        "evidence": "Owner agreed requirements 29 November 2026; new implementation not verified",
-        "next": "Activate every approved supplier where credentials, rights and evidence permit; import complete ranges and variants, renew fresh evidence automatically, recover Craft Buddy and finish Tooled Up admission. Measure distinct public products and storefront coverage, not staged records or events.",
+        "evidence": "Balanced admission candidate, exhaustive allocation model and exact source parity passed; production not applied.",
+        "next": "Rehearse balanced admission candidate natively, verify CI and deploy reviewed migration, measure Craft Buddy and public product coverage; continue all supplier activation.",
         "workspace": "supplier-readiness"
       },
       {
@@ -1345,7 +1345,7 @@
         "title": "Full eligible catalogue admission and supplier operation",
         "source": "Owner-approved autonomous shopping expansion 2026-11-29",
         "status": "partial",
-        "next": "Activate every approved supplier where credentials, rights and evidence permit; import complete ranges and variants, renew fresh evidence automatically, recover Craft Buddy and finish Tooled Up admission. Measure distinct public products and storefront coverage, not staged records or events.",
+        "next": "Rehearse balanced admission candidate natively, verify CI and deploy reviewed migration, measure Craft Buddy and public product coverage; continue all supplier activation.",
         "workspace": "shop"
       },
       {
@@ -8893,5 +8893,15 @@
       }
     ],
     "limitations": "No new application code, supplier activation, database writes, public inventory or deployment established by this requirements update."
+  },
+  "balanced_catalogue_admission_20261129": {
+    "status": "candidate",
+    "migration": "supabase/migrations/20261129160000_shopping_balanced_admission_capacity.sql",
+    "allocation_model_cases": 223260,
+    "source_parity": "passed",
+    "native_sql": "pending",
+    "ci": "pending",
+    "production": "not applied",
+    "public_inventory": "not verified"
   }
 }
