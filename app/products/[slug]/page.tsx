@@ -35,7 +35,12 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   const guide=researchGuideBySlug(slug);
   if(!guide){
    const ordinary=await ordinaryProductBySlug(slug);
-   return ordinary?{title:ordinary.title+" | AVUQO",description:"Current verified retailer listing. Confirm variant, availability and terms.",robots:{index:false,follow:true}}:{title:"Product unavailable",robots:{index:false,follow:false}};
+   if(!ordinary)return {title:"Product unavailable",robots:{index:false,follow:false}};
+   const path="/products/"+ordinary.slug;
+   const description=("Compare current UK retailer prices for "+ordinary.title+". Check product details, availability and retailer terms.").slice(0,165);
+   const meta=publicPageMetadata({title:ordinary.title.slice(0,120),description,path});
+   const image=ordinary.gallery[0];
+   return {...meta,openGraph:{...meta.openGraph,...(image?{images:[{url:image,alt:ordinary.title}]}:{})},twitter:{card:image?"summary_large_image":"summary",title:ordinary.title.slice(0,120),description,...(image?{images:[image]}:{})}};
   }
   return {title:guide.title+" | Research guide",description:guide.teaser,
    alternates:{canonical:"/products/"+slug},robots:{index:false,follow:true}};
