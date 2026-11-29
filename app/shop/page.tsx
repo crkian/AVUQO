@@ -25,9 +25,9 @@ async function ShopResults({searchParams}:{searchParams:Promise<ShopQuery>}){
   <section className={styles.hero}><div className="shell">
    <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/">AVUQO</Link><span>/</span><Link href="/catalogue">Catalogue</Link><span>/</span> Shop real offers</nav>
    <p className={styles.eyebrow}><ShieldCheck size={16}/> AVUQO source-verified retailer shopping</p>
-   <h1>More real products.<br/><span>More ways to find your fit.</span></h1>
-   <p>Browse the larger AVUQO retailer catalogue, not just the homepage&apos;s featured selection. Every displayed price still passes the existing live source, stock, identity, publisher-link and owner-release checks.</p>
-   <div className={styles.heroActions}>{ordinaryShoppingEnabled&&<Link href="/shop/retail">All verified retail offers <ArrowRight size={16}/></Link>}<Link href="/products">Product guides <ArrowRight size={16}/></Link><Link href="/partners">All retailers <Store size={16}/></Link><Link href="/categories">25 departments <ArrowRight size={16}/></Link><Link href="/tyres/shop">Shop tyres by size <ArrowRight size={16}/></Link></div>
+   <h1>Shop everyday products.<br/><span>Find what’s worth it.</span></h1>
+   <p>Browse everyday shopping and source-verified offers from participating retailers. Ordinary retail prices do not need a discount or deal score to be useful. Every displayed price still passes the existing live source, stock, identity, publisher-link and owner-release checks.</p>
+   <div className={styles.heroActions}>{ordinaryShoppingEnabled&&<Link href="/shop/retail">Shop everyday products <ArrowRight size={16}/></Link>}<Link href="/products">Product guides <ArrowRight size={16}/></Link><Link href="/partners">All retailers <Store size={16}/></Link><Link href="/categories">25 departments <ArrowRight size={16}/></Link><Link href="/tyres/shop">Shop tyres by size <ArrowRight size={16}/></Link></div>
   </div></section>
   <div className={"shell "+styles.content}>
    <form method="get" action="/shop" className={styles.controls} role="search" aria-label="Filter source-verified products">
