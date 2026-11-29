@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {ArrowRight,Package,ShieldCheck} from "lucide-react";
 import {connection} from "next/server";
-import {redirect} from "next/navigation";
 import Header from "../../../components/layout/Header";
 import Footer from "../../../components/layout/Footer";
 import {ordinaryShoppingPage,type RetailQuery} from "../../../lib/products/shopping-catalogue";
@@ -15,7 +14,7 @@ const money=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency
 export default async function RetailShelf({searchParams}:{searchParams:Promise<RetailQuery>}){
  await connection();
  const data=await ordinaryShoppingPage(await searchParams);
- if(!data.enabled)redirect("/shop");
+ // Keep the requested shopping route available without displaying unverified offers.
  const selectedPartner=PARTNERS.find(p=>p.slug===data.merchant);
  const department=departmentBySlug(data.department);
  const href=(page:number)=>"/shop/retail?"+new URLSearchParams({q:data.q,merchant:data.merchant,department:data.department,sort:data.sort,page:String(page)}).toString();
@@ -29,12 +28,13 @@ export default async function RetailShelf({searchParams}:{searchParams:Promise<R
  <label className={styles.selector}>Department<select name="department" defaultValue={data.department}><option value="">All departments</option>{BROWSE_DEPARTMENTS.map(d=><option key={d.slug} value={d.slug}>{d.name}</option>)}</select></label>
  <label className={styles.selector}>Sort<select name="sort" defaultValue={data.sort}><option value="recent">Recently checked</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
  <div className={styles.filterActions}><button type="submit">Search</button><Link href="/shop">Back to shopping</Link></div></form>
- <div className={styles.resultsHeading}><h2>{data.offers.length} verified offers on this page</h2><p>Item prices only; delivery may be extra. Use retailer and product filters to narrow large catalogues.</p></div>
+ <div className={styles.resultsHeading}><h2>{data.enabled?`${data.offers.length} verified offers on this page`:"Retail prices temporarily unavailable"}</h2><p>Item prices only; delivery may be extra. Use retailer and product filters to narrow large catalogues.</p></div>
  <div className={styles.grid}>{data.offers.map(offer=><article key={offer.offerId} className={styles.card}>
  <Link className={styles.cardPrimary} href={"/shop/offer/"+offer.offerId}><span className={styles.image}>{offer.gallery[0]?<img src={offer.gallery[0]} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<Package size={40} strokeWidth={1.25} aria-hidden="true"/>}</span><span className={styles.cardBody}><small className={styles.brand}>{offer.brand??offer.merchantName}</small><strong>{offer.title}</strong><small>{offer.merchantName}</small>{offer.model&&<small>{offer.model}</small>}<span className={styles.price}>{money(offer.price)}</span><small className={styles.retailStock}><ShieldCheck size={13} aria-hidden="true"/>{offer.stock==="in_stock"?"Supplier reports in stock":"Supplier reports limited stock"}</small><small>SKU {offer.sku}</small><span className={styles.view}>View product details</span></span></Link></article>)}</div>
- {!data.offers.length&&<div role="status" className={styles.noItems}><h3>No currently verified retail offers on this page.</h3><p>Explore the retailer studio or other suppliers without assuming current prices or stock.</p><div>{selectedPartner&&<Link href={"/partners/"+selectedPartner.slug}>Retailer studio</Link>}<Link href="/shop/retail">All eligible retail listings</Link><Link href="/partners">All retailer and service studios</Link></div></div>}
+ {!data.enabled&&<div role="status" className={styles.noItems}><h3>Retail prices are currently unavailable.</h3><p>AVUQO cannot display current offers until its publication and source checks succeed. Your search and filters have been retained.</p><div><Link href={href(data.page)}>Try again</Link><Link href="/partners">Browse retailer studios</Link><Link href="/categories">Browse departments</Link></div></div>}
+ {data.enabled&&!data.offers.length&&<div role="status" className={styles.noItems}><h3>No currently verified retail offers on this page.</h3><p>Explore the retailer studio or other suppliers without assuming current prices or stock.</p><div>{selectedPartner&&<Link href={"/partners/"+selectedPartner.slug}>Retailer studio</Link>}<Link href="/shop/retail">All eligible retail listings</Link><Link href="/partners">All retailer and service studios</Link></div></div>}
  <nav className={styles.pagination} aria-label="Retail offer pages">{data.page>1?<Link href={href(data.page-1)}>Previous</Link>:<span/>}<span>Page {data.page}</span>{data.hasNext?<Link href={href(data.page+1)}>Next</Link>:<span/>}</nav>
- <form method="get" action="/shop/retail" aria-label="Jump to retail page"><input type="hidden" name="q" value={data.q}/><input type="hidden" name="merchant" value={data.merchant}/><input type="hidden" name="department" value={data.department}/><input type="hidden" name="sort" value={data.sort}/><label>Go to page <input name="page" type="number" min={1} max={data.maxPage} defaultValue={data.page} required/></label><button type="submit">Go</button></form>
+ {data.enabled&&<form method="get" action="/shop/retail" aria-label="Jump to retail page"><input type="hidden" name="q" value={data.q}/><input type="hidden" name="merchant" value={data.merchant}/><input type="hidden" name="department" value={data.department}/><input type="hidden" name="sort" value={data.sort}/><label>Go to page <input name="page" type="number" min={1} max={data.maxPage} defaultValue={data.page} required/></label><button type="submit">Go</button></form>}
  <p className={styles.disclosure}>Some retailer links may earn commission. Commission does not influence price ordering. <Link href="/affiliate-disclosure">Affiliate disclosure</Link>.</p>
  </div></main><Footer/></>;
 }
