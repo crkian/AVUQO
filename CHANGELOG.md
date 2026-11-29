@@ -1,3 +1,13 @@
+## 29 November 2026 | Branch consolidation recovery checkpoint (source only)
+
+Application head before handover edits: `2d1ae3ee408a583e22faeabda9da22de211dbf05`.
+
+- Recovered committed multi-identity tombstone fixture and regression, native runner and CI; restored corrected read-only production release gate and CI. Provider activation remains blocked.
+- Recovered original universal taxonomy definitions, inactive seed and generator, regression tests, owner-only private taxonomy explorer, advisory four-retailer classifier and private feed review integration.
+- Restored /crafts, /chocolate-gifts, /keyboards using current LifestyleLanding; connected primary menu, category directory, lifestyle subnavigation and sitemap.
+- No seed execution, production DB writes, merchant rights changes, new branches or branch deletions. Full CI, authenticated browser and exact current production acceptance not verified. True HTTP 404 runtime and remaining divergent branches require review.
+- NEXT: Verify CI and exact production SHA, reconcile product true HTTP 404 against current three-path admission, verify public navigation and remaining branch parity, retire only verified redundant refs.
+
 ## 25 November 2026 | First original archive full parity verified (14:54 UTC)
 
 - Actual production archive audit persisted exact_normalized_parity: 19,715 checked and matched, zero mismatches, missing and duplicate rows; decompressed digest verified, archive 7,645,856 bytes, all 19,715 excluded under currency gate. Unique content 19,715, observations 12,381. Journal uniquely bound by observed_at and count. No retention authorization. Zero compact snapshots at 14:55 UTC; next restricted persistent pilot must verify canonical fingerprints and current rights.
