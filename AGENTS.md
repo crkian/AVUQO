@@ -1,3 +1,11 @@
+## 29 November 2026 | Candidate shopping security and verification checkpoint
+
+Next.js and matching ESLint config pinned to 16.4.6 with lockfile after initial build stopped on a dependency security advisory. Production dependency audit: 0 vulnerabilities. Fresh CI-configured local production build passed. Targeted shopping regressions 21/21; broad tests 809/822, same 13 failures as exact baseline 808/821. No new failing tests; legacy suite failures remain tracked and are not represented as green. Application version 0.5.4 candidate; production verification and GitHub CI pending.
+
+## 29 November 2026 | Independent live shopping audit — presentation batch candidate
+
+Production PR #362 confirmed READY at `4a2b47e7d8f43feb7fbe6c91d6897b3ff2579914` (`dpl_CxiUbMkt3XFW4DsQ2q4HbzV7D69T`). Browser observed 36 eligible items on shop page 1, 131 candidate pages (not total verified count), six retailer filter options, 25 departments, 21 retailer/service studios, real ordinary shelves in tech/home/pets/toys/crafts/gifts, and misleading empty canonical comparison sections. Candidate moves ordinary shelves first and fixes comparison/outage copy and direct shopping navigation without relaxing admission. 21 targeted tests and TypeScript check passed; full CI and candidate live acceptance outstanding. Tyre price and size reads unavailable; Supabase statement timeouts observed; no confirmed enriched public coverage. Vercel legal-route prerender errors also require investigation. See [live audit and release backlog](docs/AVUQO_LIVE_SHOPPING_AUDIT_2026-11-29.md). Next: P0 tyre reliability and legal route diagnosis, then AUTO-CAT catalogue depth; mobile/tablet, anonymous and complete competitor acceptance open. No new supplier publication, permissions, DB writes or schedule changes.
+
 ## 29 November 2026 | Shopping candidate selection performance
 
 Added candidate partial index `offers_shopping_fresh_source_idx` on active, positive-price, in-stock GBP offers by source and last-seen time. Existing scheduler rehearsal timed out at 30 seconds. Index candidate does not change eligibility or permissions. Production installation, representative execution plan and full rollback rehearsal remain outstanding; no measured performance improvement or public product increase claimed.

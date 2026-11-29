@@ -8921,6 +8921,16 @@
     "plan": "pending",
     "public_inventory": "not verified"
   },
+  "independent_shopping_audit_20261129": {
+    "status": "candidate_pending_production_acceptance",
+    "baseline_sha": "4a2b47e7d8f43feb7fbe6c91d6897b3ff2579914",
+    "baseline_deployment": "dpl_CxiUbMkt3XFW4DsQ2q4HbzV7D69T",
+    "report": "docs/AVUQO_LIVE_SHOPPING_AUDIT_2026-11-29.md",
+    "candidate_version": "0.5.4",
+    "dependency_security": "Next.js and eslint-config-next 16.4.6 pinned; production dependency audit zero findings; fresh production build passed. Broad tests 809/822, same 13 existing failures as untouched baseline 808/821.",
+    "summary": "Live desktop audit: 36 eligible shop-page-one listings; 131 candidate pages are not a public count. 21 retailer studios, 25 departments. Real tech/home/pets/toys/crafts/gifts shelves follow misleading empty comparison messages. Candidate prioritises ordinary listings, distinguishes comparison/no-preview/unavailable and routes Shop to live retail. 21 targeted tests and TypeScript passed; CI and live candidate acceptance pending. Tyre price read unavailable with contemporaneous statement timeouts; no enriched public count confirmed.",
+    "next": "P0 tyre RPC and legal-route reliability; then catalogue breadth, exact variants, search, responsive/anonymous acceptance and full competitor benchmarks. Preserve all evidence, owner controls and AUTO-CAT requirements. No production supplier or schedule changes."
+  },
   "tyres_live_technical_candidate_20261129": {
     "status": "staged_pr_not_deployed",
     "pr": 362,

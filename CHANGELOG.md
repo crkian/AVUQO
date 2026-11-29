@@ -1,3 +1,11 @@
+## [0.5.4] — 29 November 2026 (candidate)
+
+Next.js and matching ESLint config pinned to 16.4.6 with lockfile after initial build stopped on a dependency security advisory. Production dependency audit: 0 vulnerabilities. Fresh CI-configured local production build passed. Targeted shopping regressions 21/21; broad tests 809/822, same 13 failures as exact baseline 808/821. No new failing tests; legacy suite failures remain tracked and are not represented as green. Application version 0.5.4 candidate; production verification and GitHub CI pending.
+
+## 29 November 2026 | Independent live shopping audit — presentation batch candidate
+
+Production PR #362 confirmed READY at `4a2b47e7d8f43feb7fbe6c91d6897b3ff2579914` (`dpl_CxiUbMkt3XFW4DsQ2q4HbzV7D69T`). Browser observed 36 eligible items on shop page 1, 131 candidate pages (not total verified count), six retailer filter options, 25 departments, 21 retailer/service studios, real ordinary shelves in tech/home/pets/toys/crafts/gifts, and misleading empty canonical comparison sections. Candidate moves ordinary shelves first and fixes comparison/outage copy and direct shopping navigation without relaxing admission. 21 targeted tests and TypeScript check passed; full CI and candidate live acceptance outstanding. Tyre price and size reads unavailable; Supabase statement timeouts observed; no confirmed enriched public coverage. Vercel legal-route prerender errors also require investigation. See [live audit and release backlog](docs/AVUQO_LIVE_SHOPPING_AUDIT_2026-11-29.md). Next: P0 tyre reliability and legal route diagnosis, then AUTO-CAT catalogue depth; mobile/tablet, anonymous and complete competitor acceptance open. No new supplier publication, permissions, DB writes or schedule changes.
+
 ## 29 November 2026 | Authenticated tyre technical enrichment candidate
 
 PR #362: shared Tyres UK technical extractor and live payload implemented; candidate SQL corrected and native rollback tests passed for persistence, digest binding, legacy payload clearing and RPC grants. Previous CI build, snapshot recovery, native PostgreSQL and secret protection passed; retail outage assertion corrected in eb49756. Candidate SQL is not installed, full CI and conflict tests outstanding, no new public inventory or cron changes.

@@ -15,7 +15,7 @@ import {cardDescription,hasObservedReduction} from "../../../../lib/products/lis
 import RetailerSales from "../../../../components/promotions/RetailerSales";
 import DepartmentPartnerShelf from "../../../../components/partners/DepartmentPartnerShelf";
 import {researchGuidesByDepartment} from "../../../../lib/products/research-guides";
-import {departmentBlueprint,eligibleDepartmentProduct} from "../../../../lib/products/department-showrooms";
+import {departmentBlueprint,departmentComparisonState,eligibleDepartmentProduct} from "../../../../lib/products/department-showrooms";
 import styles from "./page.module.css";
 
 type Props={params:Promise<{department:string}>};
@@ -39,6 +39,8 @@ async function DepartmentGoods({department}:{department:string}){
  const ordinary=retailPage.offers.filter(o=>o.department===department);
  const distinctOrdinary=[...new Map(ordinary.map(o=>[o.productId,o])).values()].slice(0,18);
  const matching=verified.filter(item=>eligibleDepartmentProduct(d,item));
+ const comparisonState=departmentComparisonState(matching.length,distinctOrdinary.length,retailPage.enabled);
+ const retailHref="/shop/retail?department="+encodeURIComponent(department);
  const research=researchGuidesByDepartment(department);
  return <main className={styles.page} data-tone={d.theme}><Header/>
   <section className={styles.hero}>
@@ -50,11 +52,12 @@ async function DepartmentGoods({department}:{department:string}){
     <p className={styles.kicker}>Products &amp; buying guidance</p>
     <h1>{d.name}</h1>
     <p>{d.intro}</p>
-    <div className={styles.heroActions}><Link href={editorial?editorialHref(editorial):"/categories"}>Explore the department <ArrowRight size={16}/></Link>
+    <div className={styles.heroActions}><Link href={retailHref}>Shop {d.name} <ArrowRight size={16}/></Link><Link href={editorial?editorialHref(editorial):"/categories"}>Explore the department <ArrowRight size={16}/></Link>
      <Link href="#department-buying-guide">See buying guidance <ArrowRight size={16}/></Link></div>
    </div>
   </section>
   <RetailerSales category={department} placement="category"/>
+  {distinctOrdinary.length>0&&<section className={"shell "+styles.content}><div className={styles.heading}><div><h2>Everyday {d.name} shopping</h2><p>Current source-checked item prices from participating retailers. Delivery may be extra.</p></div><Link href={retailHref}>Shop all eligible listings <ArrowRight size={15}/></Link></div><div className={styles.goodsGrid}>{distinctOrdinary.map(o=><Link key={o.offerId} href={"/shop/offer/"+o.offerId} className={styles.item}><div className={styles.art}>{o.gallery[0]?<img src={o.gallery[0]} alt={o.title} loading="lazy" referrerPolicy="no-referrer"/>:<ShoppingBag size={40}/>}</div><div className={styles.itemBody}><p>{o.merchantName}</p><h3>{o.title}</h3><strong>£{o.price.toFixed(2)} · View item <ArrowRight size={15}/></strong></div></Link>)}</div></section>}
   {research.length>0&&<section className={"shell "+styles.content} aria-labelledby="department-research-heading">
    <div className={styles.heading}><div><p className={styles.kicker}>Editorial research guides</p>
     <h2 id="department-research-heading">Explore individual models</h2>
@@ -67,9 +70,9 @@ async function DepartmentGoods({department}:{department:string}){
   </section>}
   <section className={"shell "+styles.content}>
    <div className={styles.heading}><div>
-    <h2>{d.name} listings</h2>
-    <p>We show retailer offers after checking the product variant, price evidence and merchant permissions.</p></div>
-    <span className={styles.status}><ShieldCheck size={17}/>{matching.length} eligible {matching.length===1?"product":"products"}</span></div>
+    <h2>{d.name} product comparisons</h2>
+    <p>This separate preview contains eligible product records; everyday retailer offers may also be available.</p></div>
+    {matching.length>0&&<span className={styles.status}><ShieldCheck size={17}/>{matching.length} eligible {matching.length===1?"product":"products"} shown</span>}</div>
    {matching.length?<div className={styles.goodsGrid}>{matching.map(({product,offers})=>{
     const approvedImage=offers.find(o=>o.published.image_url)?.published.image_url;
     return <Link className={styles.item} key={product.id} href={"/products/"+product.slug}>
@@ -81,13 +84,12 @@ async function DepartmentGoods({department}:{department:string}){
       <strong>From £{Number(offers[0].offer.total_price??offers[0].offer.price).toFixed(2)} · Examine exact product <ArrowRight size={15}/></strong></div>
     </Link>;
    })}</div>:
-    <div className={styles.empty}><ShieldCheck size={31}/><h3>No verified listings yet</h3>
-     <p>Explore buying guidance for {d.name} or search AVUQO for something specific.</p>
-     <Link href={"/search?q="+encodeURIComponent(d.name)}>Search AVUQO <Search size={17}/></Link>
+    <div className={styles.empty}><ShieldCheck size={31}/><h3>{comparisonState==="ordinary"?"Shop available retailer listings above":comparisonState==="unavailable"?"Retail price evidence temporarily unavailable":"No product comparisons in this preview yet"}</h3>
+     <p>{comparisonState==="ordinary"?"These everyday offers are current eligible items, even when a separate exact-product comparison is not available.":comparisonState==="unavailable"?"Current prices cannot be checked right now. Please try again or explore buying guidance.":`More offers may be available in the department catalogue. Explore buying guidance for ${d.name} or search for something specific.`}</p>
+     <Link href={retailHref}>{comparisonState==="unavailable"?"Try department shopping again":"Browse department shopping"} <ArrowRight size={17}/></Link><Link href={"/search?q="+encodeURIComponent(d.name)}>Search AVUQO <Search size={17}/></Link>
     </div>}
   </section>
   <section className={"shell "+styles.content} aria-label="Everyday retailer shopping"><div className={styles.heading}><div><h2>Shop participating retailers</h2><p>Explore independently checked ordinary shopping ranges, including products without a recorded discount. Retailer catalogues can span multiple departments.</p></div></div><div className={styles.goodsGrid}>{partnersForDepartment(department).filter(p=>p.advertiserId&&(p.kind==="retail"||p.slug==="mozillion")).map(p=><Link key={p.slug} className={styles.item} href={"/shop/retail?"+new URLSearchParams({merchant:p.slug,department}).toString()}><div className={styles.itemBody}><p>{p.categoryLabel}</p><h3>{p.name}</h3><strong>Browse retailer catalogue <ArrowRight size={15}/></strong></div></Link>)}</div><Link href={"/shop/retail?department="+encodeURIComponent(department)}>Browse all eligible products in this department <ArrowRight size={15}/></Link></section>
-  {distinctOrdinary.length>0&&<section className={"shell "+styles.content}><div className={styles.heading}><div><h2>Everyday {d.name} shopping</h2><p>Preview of current source-checked products in this department. Browse the complete eligible department catalogue using the link above.</p></div></div><div className={styles.goodsGrid}>{distinctOrdinary.map(o=><Link key={o.offerId} href={"/shop/offer/"+o.offerId} className={styles.item}><div className={styles.art}>{o.gallery[0]?<img src={o.gallery[0]} alt={o.title} loading="lazy" referrerPolicy="no-referrer"/>:<ShoppingBag size={40}/>}</div><div className={styles.itemBody}><p>{o.merchantName}</p><h3>{o.title}</h3><strong>£{o.price.toFixed(2)} · View item <ArrowRight size={15}/></strong></div></Link>)}</div></section>}
   <DepartmentPartnerShelf department={department}/>
   <section className={styles.guide} id="department-buying-guide"><div className={"shell "+styles.guideGrid}>
    <div><p className={styles.kicker}>BUYING WITH CONFIDENCE</p><h2>{d.focus}</h2>

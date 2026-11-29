@@ -112,3 +112,10 @@ export function eligibleDepartmentProduct(department:Pick<DepartmentBlueprint,"s
  return identifiedDepartment(item)?.slug===department.slug;
 }
 export function departmentHref(d:Pick<BrowseDepartment,"slug">){return "/categories/"+d.slug+"/products";}
+
+/** A comparison preview and an ordinary retailer shelf are separate public reads. */
+export function departmentComparisonState(comparisonCount:number,ordinaryCount:number,ordinaryAvailable:boolean){
+ if(comparisonCount>0)return "comparison";
+ if(ordinaryCount>0)return "ordinary";
+ return ordinaryAvailable?"no_preview":"unavailable";
+}
