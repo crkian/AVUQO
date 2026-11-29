@@ -9,7 +9,7 @@ export default function sitemap():MetadataRoute.Sitemap{
  const base=getPublicCanonicalUrl();
  const routes=[
   "", "/explore-avuqo","/discover","/marketplace","/whos-who",
-  "/products","/shop","/catalogue","/shopping","/mobile","/partners",
+  "/products","/shop","/shop/retail","/catalogue","/shopping","/mobile","/partners",
   "/groceries","/home","/tech","/travel","/motoring","/tyres","/tyres/sizes",
   "/insurance","/broadband","/services","/pets","/gifts","/beauty","/crafts","/chocolate-gifts","/keyboards",
   "/christmas","/black-friday","/sales","/easter","/valentines",
