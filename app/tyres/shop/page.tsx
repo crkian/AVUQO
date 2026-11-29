@@ -71,7 +71,9 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
   if(value&&!sizes[key].includes(value))sizes[key].push(value);
   sizes[key].sort((a,b)=>a-b);
  }
- const next=result.hasNext,shown=entries;
+ const matchingFacets=facets.filter(f=>(!params.w||f.width===params.w)&&(!params.p||f.profile===params.p)&&(!params.r||f.rim===params.r));
+ const matchingCount=matchingFacets.reduce((sum,f)=>sum+Number(f.listing_count),0);
+ const next=result.hasNext&&params.page<2000,shown=entries;
  const href=(n:number)=>{
   const sp=new URLSearchParams();
   if(params.w&&params.p&&params.r){
@@ -98,6 +100,8 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
     <button type="submit">Find exact size</button>
     <Link href="/tyres/shop">All available sizes</Link>
    </form>
+   {params.valid&&facets.length>0&&<p className={styles.count}>{matchingCount.toLocaleString("en-GB")} supplier listings represented in current size inventory{params.w?" for this exact size":""}. Final display depends on live evidence checks.</p>}
+   {params.valid&&params.w&&facets.length>0&&matchingFacets.length===0&&<p className={styles.notice}>This exact size is not represented in the current supplier size inventory. Clear the filters to explore other sizes; always confirm the required specification before choosing.</p>}
    {!params.valid&&<p role="alert" className={styles.notice}>Select all three dimensions, or clear all filters. A partial size is not a complete tyre match.</p>}
    <p className={styles.notice}><strong>Important:</strong> Supplier product prices exclude delivery, fitting, balancing, valves and disposal unless the retailer confirms those charges. A matching tyre size alone does not certify vehicle fitment, load or speed requirements. Products shown here are retailer listings, not AVUQO-scored deals.</p>
    {result.available&&<p className={styles.count}>{shown.length} currently source-verified products on this page</p>}
