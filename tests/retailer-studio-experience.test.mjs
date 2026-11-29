@@ -86,7 +86,7 @@ test("verified canonical comparison still shows different sellers while adding s
  assert.match(read("app/products/[slug]/page.module.css"),/studioLink/);
 });
 
-test("ordinary retail offers enrich studios without bypassing admission",()=>{const page=read("app/partners/[slug]/page.tsx");const experience=read("components/partners/PartnerStudioExperience.tsx");assert.match(page,/ordinaryShoppingPage\(\{merchant:partner.slug\}\)/);assert.match(page,/seenProducts.has\(item.productId\)/);assert.match(page,/detailHref:"\/shop\/offer\/"/);assert.match(experience,/p.detailHref\?\?/);assert.match(read("app/categories/[department]/products/page.tsx"),/partnersForDepartment\(department\)/);});
+test("ordinary retail offers enrich studios without bypassing admission",()=>{const page=read("app/partners/[slug]/page.tsx");const experience=read("components/partners/PartnerStudioExperience.tsx");assert.match(page,/ordinaryShoppingPage\(\{merchant:partner.slug\}\)/);assert.match(page,/seenProducts.has\(item.productId\)/);assert.match(page,/detailHref:"\/products\/"\+item.slug/);assert.match(experience,/p.detailHref\?\?/);assert.match(read("app/categories/[department]/products/page.tsx"),/partnersForDepartment\(department\)/);});
 
 test("Petlibro product and partner sale visibility shares original campaign dates, and never assigns blanket discounts",()=>{
  const at=new Date("2026-11-29T12:00:00Z");
