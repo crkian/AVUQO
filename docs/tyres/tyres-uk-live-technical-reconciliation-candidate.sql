@@ -1,4 +1,4 @@
--- Candidate only; do not install until native acceptance. Nested evidence is private; legacy scalar candidates intentionally cleared pending consumer audit.
+-- Candidate only; native acceptance required.
 create or replace function public.recheck_tyres_uk_exact_private_batch(
  p_digest text,p_products jsonb)
 returns table(sku text)
@@ -92,10 +92,7 @@ begin
     'tyre_unit_price_only',true,
     'tyre_vehicle_fitment_verified',false,
     'tyre_installed_price_verified',false)
-   || case when fresh.technical_candidate is null then jsonb_build_object(
-    'tyre_technical_spec_candidate',null,'load_index_candidate',null,'speed_rating_candidate',null,
-    'load_index_verified',false,'speed_rating_verified',false)
-   else jsonb_build_object(
+   || jsonb_build_object(
     'tyre_technical_spec_candidate',case when
      fresh.technical_candidate->'cross_checked_against_description'='true'::jsonb
      and f.metadata->'tyre_size_conflict'='false'::jsonb
@@ -105,52 +102,8 @@ begin
      and fresh.technical_candidate->'width_mm'=f.metadata->'tyre_size_candidate'->'width_mm'
      and fresh.technical_candidate->'aspect_ratio'=f.metadata->'tyre_size_candidate'->'aspect_ratio'
      and fresh.technical_candidate->'rim_inches'=f.metadata->'tyre_size_candidate'->'rim_inches'
-     and fresh.technical_candidate->>'load_index_candidate' ~ '^[0-9]{2,3}(/[0-9]{2,3})?
-  from locked fresh where f.id=fresh.id and f.merchant_id='12715'
-   and f.status='review' and f.reviewed_at is null
-   and f.merchant_product_id=fresh.sku
-   and f.title=fresh.title and f.price=fresh.previous_price
-   and f.currency='GBP' and f.metadata->>'feed_id'='93988'
-   and f.metadata->>'tracking_link_verified'='true'
-  returning f.id::text as record_id,f.merchant_product_id,fresh.previous_price,f.price as new_price
- ), audited as (
-  insert into public.awin_tyre_private_price_changes(record_id,sku,previous_price,new_price,snapshot_sha256,observed_at)
-  select u.record_id,u.merchant_product_id,u.previous_price,u.new_price,p_digest,v_observed
-  from updated u where u.previous_price<>u.new_price
-  returning record_id
- )
- select distinct u.merchant_product_id from updated u;
-end;
-$function$;
-revoke all on function public.recheck_tyres_uk_exact_private_batch(text,jsonb)
- from public,anon,authenticated;
-grant execute on function public.recheck_tyres_uk_exact_private_batch(text,jsonb)
- to service_role;
-
-
-     and fresh.technical_candidate->>'speed_rating_candidate' ~ '^[A-Z]
-  from locked fresh where f.id=fresh.id and f.merchant_id='12715'
-   and f.status='review' and f.reviewed_at is null
-   and f.merchant_product_id=fresh.sku
-   and f.title=fresh.title and f.price=fresh.previous_price
-   and f.currency='GBP' and f.metadata->>'feed_id'='93988'
-   and f.metadata->>'tracking_link_verified'='true'
-  returning f.id::text as record_id,f.merchant_product_id,fresh.previous_price,f.price as new_price
- ), audited as (
-  insert into public.awin_tyre_private_price_changes(record_id,sku,previous_price,new_price,snapshot_sha256,observed_at)
-  select u.record_id,u.merchant_product_id,u.previous_price,u.new_price,p_digest,v_observed
-  from updated u where u.previous_price<>u.new_price
-  returning record_id
- )
- select distinct u.merchant_product_id from updated u;
-end;
-$function$;
-revoke all on function public.recheck_tyres_uk_exact_private_batch(text,jsonb)
- from public,anon,authenticated;
-grant execute on function public.recheck_tyres_uk_exact_private_batch(text,jsonb)
- to service_role;
-
-
+     and fresh.technical_candidate->>'load_index_candidate' ~ '^[0-9]{2,3}(/[0-9]{2,3})?$'
+     and fresh.technical_candidate->>'speed_rating_candidate' ~ '^[A-Z]$'
      then jsonb_build_object('source_columns','custom_1...custom_5','cross_checked_against_description',true,
       'width_mm',fresh.technical_candidate->'width_mm','aspect_ratio',fresh.technical_candidate->'aspect_ratio',
       'rim_inches',fresh.technical_candidate->'rim_inches','load_index_candidate',fresh.technical_candidate->'load_index_candidate',
@@ -158,7 +111,6 @@ grant execute on function public.recheck_tyres_uk_exact_private_batch(text,jsonb
       'load_index_verified',false,'speed_rating_verified',false,'fitment_verified',false,'season_verified',false,'tyre_label_verified',false,'fitted_price_verified',false)
      else null end,
     'load_index_candidate',null,'speed_rating_candidate',null,'load_index_verified',false,'speed_rating_verified',false)
-   end
   from locked fresh where f.id=fresh.id and f.merchant_id='12715'
    and f.status='review' and f.reviewed_at is null
    and f.merchant_product_id=fresh.sku
