@@ -1,3 +1,7 @@
+## 29 November 2026 | Authenticated tyre technical payload (candidate)
+
+Shared technical extractor moved to native ESM with a TypeScript re-export; authenticated live row normaliser now carries technical_candidate. Added regression cases for matching, conflicting, missing and ambiguous evidence; tests not yet independently executed. Existing reconciliation RPC ignores the new field until a separate validated migration is installed. No database writes, verification promotion, cron changes or production release. Next: inspect existing metadata dimension schema, implement digest-bound candidate persistence with expiry and rollback acceptance, reconcile migration history, verify CI and update remaining registers.
+
 ## 29 November 2026 | Shopping candidate selection performance
 
 Added candidate partial index `offers_shopping_fresh_source_idx` on active, positive-price, in-stock GBP offers by source and last-seen time. Existing scheduler rehearsal timed out at 30 seconds. Index candidate does not change eligibility or permissions. Production installation, representative execution plan and full rollback rehearsal remain outstanding; no measured performance improvement or public product increase claimed.
