@@ -8,6 +8,7 @@ const group=(id:string,label:string,href:string,intro:string,order:number,items:
 export const DEFAULT_NAVIGATION:NavigationContent={schemaVersion:2,groups:[
  group("discover","Discover","/discover","Start with the discoveries that matter.",0,[
   ["Explore AVUQO","/discover","Browse departments and useful guides"],
+  ["Shop everyday products","/shop/retail","Browse current verified retail prices without needing a deal"],
   ["The Marketplace","/marketplace","Explore, shop, compare or meet the specialists"],
   ["The Retail Park","/partners","Meet participating advertisers and find eligible offers"],
   ["AVUQO Catalogue","/catalogue","Products, retailers, services and all 25 departments"],
@@ -38,6 +39,7 @@ export const DEFAULT_NAVIGATION:NavigationContent={schemaVersion:2,groups:[
   ["Saved items","/saved","Return to things you want to compare"]]),
  group("categories","Categories","/categories","Explore buying guides by interest.",4,[
   ["All categories","/categories","See every shopping department"],
+  ["Everyday retail catalogue","/shop/retail","Search ordinary products by retailer and department"],
   ["Products & retailers","/catalogue","Browse the complete shopping and service index"],
   ["Shop approved stock","/shop","Filter live retailer offers and compare item prices"],
   ["Shopping","/shopping","Explore everyday products"],
