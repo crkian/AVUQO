@@ -48,7 +48,10 @@ export const DEFAULT_NAVIGATION:NavigationContent={schemaVersion:2,groups:[
   ["Fashion","/fashion","Clothing and accessories"],
   ["Gifts","/gifts","Ideas for different occasions"],
   ["Toys","/toys","Activities, games and play"],
-  ["Pets","/pets","Products for your companions"]]),
+  ["Pets","/pets","Products for your companions"],
+  ["Crafts & Hobbies","/crafts","Creative kits, Crystal Art and crafting tools"],
+  ["Chocolate & Gifts","/chocolate-gifts","Chocolate boxes, hampers and occasion gifts"],
+  ["Mechanical Keyboards","/keyboards","Layouts, switches, keycaps and accessories"]]),
  group("travel","Travel","/travel","Explore travel and experiences thoughtfully.",5,[
   ["Travel","/travel","Trips, stays and useful travel guidance"],
   ["Holiday Extras","/partners/holiday-extras","Explore approved airport booking partner links and terms"],
