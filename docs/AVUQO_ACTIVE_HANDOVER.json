@@ -330,8 +330,8 @@
         "priority": 2,
         "title": "Tyre comparison completion",
         "status": "blocked",
-        "evidence": "29 November 13:19 UTC read-only Supabase evidence: latest five Tyres UK scheduled runs 12:07, 12:22, 12:37, 12:52, 13:07 all HTTP 200 with 137, 140, 159, 144, 158 verified rows respectively (738 events, not unique products). Audit table absent; price reconciliation candidate not installed. Existing function MD5 45a17a4a38b2e6bf3ca2bf57137cb2d5; anon/authenticated execute denied. Vercel combined status success for 6100aab970dc83362759161bed999288b32c3292; full CI and exact public HTTP acceptance not confirmed. 29 November 2026: executable synthetic local PostgreSQL tyre price acceptance added to existing native CI job, using separate disposable database and actual versioned migrations. Covers increase/decrease, unchanged replay, ambiguous and duplicate identities, title/currency/stock/precision rejection, stale and older receipts, emergency stop, programme approval and RLS/grants. CI execution, two-session concurrency, production schema equivalence and installation pending. No live DB writes, no additional public inventory claimed. Next verify actual CI, then reviewed installation and wider retailer expansion.",
-        "next": "Verify native CI and live schema parity; two-session concurrency and controlled migration acceptance before retailer expansion.",
+        "evidence": "29 November 2026 | Native tyre acceptance passed on commit 529d9009, workflow 46267949117 job 141362073657, including actual synthetic migration execution; Vercel success. Production read-only evidence: 28,990 staged GBP rows and distinct SKUs, 1,961 ever reverified, 791 latest digest matches; not public inventory. Existing production function retrieved and matches historical behaviour; automated exact body parity check not completed. Added executable independent two-session advisory-lock timeout and post-commit idempotence witness to existing local-only runner. New concurrency test execution pending; production migration not installed. Next: verify new CI step, exact live parity, then controlled installation and retailer expansion. No production DB writes or new branches.",
+        "next": "Verify two-session CI, exact live function parity and controlled installation; expand eligible retailer catalogue.",
         "workspace": "tyre-cross-retailer"
       },
       {
@@ -8545,5 +8545,10 @@
   "tyre_price_native_acceptance_20261129": {
     "status": "executable_tests_added_pending_ci",
     "summary": "29 November 2026: executable synthetic local PostgreSQL tyre price acceptance added to existing native CI job, using separate disposable database and actual versioned migrations. Covers increase/decrease, unchanged replay, ambiguous and duplicate identities, title/currency/stock/precision rejection, stale and older receipts, emergency stop, programme approval and RLS/grants. CI execution, two-session concurrency, production schema equivalence and installation pending. No live DB writes, no additional public inventory claimed. Next verify actual CI, then reviewed installation and wider retailer expansion."
+  },
+  "tyre_native_concurrency_20261129": {
+    "status": "test_added_pending_execution",
+    "evidence": "29 November 2026 | Native tyre acceptance passed on commit 529d9009, workflow 46267949117 job 141362073657, including actual synthetic migration execution; Vercel success. Production read-only evidence: 28,990 staged GBP rows and distinct SKUs, 1,961 ever reverified, 791 latest digest matches; not public inventory. Existing production function retrieved and matches historical behaviour; automated exact body parity check not completed. Added executable independent two-session advisory-lock timeout and post-commit idempotence witness to existing local-only runner. New concurrency test execution pending; production migration not installed. Next: verify new CI step, exact live parity, then controlled installation and retailer expansion. No production DB writes or new branches.",
+    "prior_verified_sha": "529d9009a4992e5ca743f86a164f41a6cbdf7713"
   }
 }

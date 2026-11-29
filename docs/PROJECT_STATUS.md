@@ -1,3 +1,7 @@
+## 29 November 2026 | Tyre concurrency acceptance
+
+29 November 2026 | Native tyre acceptance passed on commit 529d9009, workflow 46267949117 job 141362073657, including actual synthetic migration execution; Vercel success. Production read-only evidence: 28,990 staged GBP rows and distinct SKUs, 1,961 ever reverified, 791 latest digest matches; not public inventory. Existing production function retrieved and matches historical behaviour; automated exact body parity check not completed. Added executable independent two-session advisory-lock timeout and post-commit idempotence witness to existing local-only runner. New concurrency test execution pending; production migration not installed. Next: verify new CI step, exact live parity, then controlled installation and retailer expansion. No production DB writes or new branches.
+
 ## 29 November 2026 | Tyre native database acceptance candidate
 
 29 November 2026: executable synthetic local PostgreSQL tyre price acceptance added to existing native CI job, using separate disposable database and actual versioned migrations. Covers increase/decrease, unchanged replay, ambiguous and duplicate identities, title/currency/stock/precision rejection, stale and older receipts, emergency stop, programme approval and RLS/grants. CI execution, two-session concurrency, production schema equivalence and installation pending. No live DB writes, no additional public inventory claimed. Next verify actual CI, then reviewed installation and wider retailer expansion.

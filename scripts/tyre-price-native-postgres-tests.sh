@@ -7,3 +7,4 @@ run_sql tests/fixtures/tyre-price-local-schema.sql
 run_sql supabase/migrations/20261117225500_verified_tyres_uk_shop.sql
 run_sql supabase/migrations/20261129120000_tyres_uk_audited_price_reconciliation.sql
 run_sql tests/fixtures/tyre-price-local-acceptance.sql
+bash scripts/tyre-price-native-concurrency.sh
