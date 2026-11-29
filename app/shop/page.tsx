@@ -27,7 +27,7 @@ async function ShopResults({searchParams}:{searchParams:Promise<ShopQuery>}){
    <p className={styles.eyebrow}><ShieldCheck size={16}/> AVUQO source-verified retailer shopping</p>
    <h1>More real products.<br/><span>More ways to find your fit.</span></h1>
    <p>Browse the larger AVUQO retailer catalogue, not just the homepage&apos;s featured selection. Every displayed price still passes the existing live source, stock, identity, publisher-link and owner-release checks.</p>
-   <div className={styles.heroActions}>{ordinaryShoppingEnabled&&<Link href="/shop/retail">All verified retail offers <ArrowRight size={16}/></Link>}<Link href="/products">Product guides <ArrowRight size={16}/></Link><Link href="/partners">All retailers <Store size={16}/></Link><Link href="/categories">25 departments <ArrowRight size={16}/></Link></div>
+   <div className={styles.heroActions}>{ordinaryShoppingEnabled&&<Link href="/shop/retail">All verified retail offers <ArrowRight size={16}/></Link>}<Link href="/products">Product guides <ArrowRight size={16}/></Link><Link href="/partners">All retailers <Store size={16}/></Link><Link href="/categories">25 departments <ArrowRight size={16}/></Link><Link href="/tyres/shop">Shop tyres by size <ArrowRight size={16}/></Link></div>
   </div></section>
   <div className={"shell "+styles.content}>
    <form method="get" action="/shop" className={styles.controls} role="search" aria-label="Filter source-verified products">

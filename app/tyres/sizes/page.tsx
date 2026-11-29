@@ -34,6 +34,7 @@ async function SizeGuideContent({searchParams}:Props){
       <p className={styles.sub}>{specified?"This is the size you entered, not a verified vehicle match.":"An illustrative example of a standard radial tyre marking."}</p>
      </div>
      <Link href="/tyres" className={styles.cta}>Choose another size</Link>
+     {specified&&<Link href={"/tyres/shop?width="+width+"&profile="+profile+"&rim="+rim} className={styles.cta}>Shop current retailer tyres</Link>}
      {specified&&<Link href={"/tyres/find?width="+width+"&profile="+profile+"&rim="+rim} className={styles.cta}>Find verified exact variants →</Link>}
     </div>
    </section>

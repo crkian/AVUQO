@@ -835,5 +835,16 @@
     "latest_digest_matches": 934,
     "audited_changes": 0,
     "post_install_worker_observed": false
+  },
+  "tyre_post_install_runtime_20261129": {
+    "summary": "29 November 2026 | First post-install tyre cron at 14:52 UTC HTTP 200: 3,782 verification events, 3,624 distinct audited changed SKUs (2,408 increases, 1,216 decreases); 5,453 ever verified and 4,558 latest digest matches of 28,990 private staged SKUs. Not public inventory. Candidate customer journey changes: exact size shopping links, separate technical comparison and ordinary tyre browsing, raw bounded page lookahead before presentation filtering, retailer shopping crosslinks and updated truthful tyre copy. No supplier gates changed; CI and deployment pending.",
+    "status": "first_production_worker_passed",
+    "verification_events": 3782,
+    "distinct_changed": 3624,
+    "increases": 2408,
+    "decreases": 1216,
+    "ever_verified": 5453,
+    "latest_digest_matches": 4558,
+    "public_inventory_verified": false
   }
 }

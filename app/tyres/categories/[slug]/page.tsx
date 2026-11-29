@@ -24,7 +24,7 @@ export default async function Category({params}:Props){
      <h1>{category.title}<br/><span>Know the difference.</span></h1>
      <p>{category.description}</p>
      <Link className={styles.premiumButton} href="/tyres/sizes">Understand tyre sizes <ArrowRight size={18}/></Link>
-     <Link className={styles.lightButton} href="/tyres/find">Browse eligible variants <ArrowRight size={18}/></Link>
+     <Link className={styles.lightButton} href="/tyres/find">Browse eligible variants <ArrowRight size={18}/></Link><Link className={styles.lightButton} href="/tyres/shop">Shop current retailer tyres <ArrowRight size={18}/></Link>
     </div>
     <div className={styles.categoryHalo} aria-hidden="true"><span>{String(index).padStart(2,"0")}</span></div>
    </div>

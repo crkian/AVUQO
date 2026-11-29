@@ -9,7 +9,7 @@ import styles from "./tyres.module.css";
 
 export const metadata:Metadata={
  title:"Tyres | A more intelligent way to choose | AVUQO",
- description:"Explore tyre sizes, manufacturers and fitting costs with evidence-first guidance. Verified live tyre offers are coming to AVUQO.",
+ description:"Explore tyre sizes, manufacturers and fitting costs with evidence-first guidance. Browse source-verified retailer unit prices when available; confirm vehicle suitability separately.",
  alternates:{canonical:"/tyres"}
 };
 const widths=[155,165,175,185,195,205,215,225,235,245,255,265,275,285,295,305];
@@ -52,7 +52,7 @@ export default function TyresPage(){
       <h2 id="tyre-finder-title">Know your tyre size?</h2>
       <p>Choose the three numbers from your tyre sidewall to understand what they mean. Vehicle suitability needs a separate check.</p>
      </div>
-     <form className={styles.sizeForm} method="get" action="/tyres/sizes" aria-label="Understand a tyre size">
+     <form className={styles.sizeForm} method="get" action="/tyres/shop" aria-label="Shop a complete tyre size">
       <label>WIDTH <small>mm</small><select name="width" defaultValue="" required>
        <option value="" disabled>e.g. 205</option>
        {widths.map(n=><option value={n} key={n}>{n}</option>)}
@@ -65,9 +65,9 @@ export default function TyresPage(){
        <option value="" disabled>e.g. 16</option>
        {rims.map(n=><option value={n} key={n}>R{n}</option>)}
       </select></label>
-      <button type="submit">Understand this size <ArrowRight size={17}/></button>
+      <button type="submit">Shop this size <ArrowRight size={17}/></button>
      </form>
-     <p className={styles.finderFootnote}><ShieldCheck size={15}/> Size education, not a vehicle-fitment or live-price search. Always verify the full required specification.</p>
+     <p className={styles.finderFootnote}><ShieldCheck size={15}/> Search ordinary retailer unit prices, not a vehicle-fitment approval. Always verify the full required specification.</p>
     </div>
    </div>
   </section>

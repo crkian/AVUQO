@@ -64,7 +64,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Query>})
    <div><p className={styles.kicker}>AVUQO TYRES / INDEPENDENT PRODUCT COMPARISON</p>
     <h1>Side by side.<br/><em>Every detail matters.</em></h1>
     <p>Compare verified models across dimensions, ratings and real source offers without confusing product specifications with a fitted installation quote.</p>
-    <div className={styles.heroLinks}><Link href="/tyres">The showroom <ArrowRight size={16}/></Link><Link href="/tyres/find">Find exact tyres <ArrowRight size={16}/></Link></div>
+    <div className={styles.heroLinks}><Link href="/tyres">The showroom <ArrowRight size={16}/></Link><Link href="/tyres/find">Find exact tyres <ArrowRight size={16}/></Link><Link href="/tyres/shop">Shop current retailer unit prices <ArrowRight size={16}/></Link></div>
    </div><div className={styles.wheel}><TyreWheelVisual small/></div>
   </div></section>
   <Suspense fallback={<p className="shell section">Checking approved tyre variants…</p>}><Compare query={query}/></Suspense>

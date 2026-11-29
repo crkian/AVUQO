@@ -49,20 +49,20 @@ function queryParams(q:Filters){
  const page=Number.isSafeInteger(rawPage)&&rawPage>=1&&rawPage<=2000?rawPage:1;
  return {w,p,r,page,valid};
 }
-async function products(w:number|null,p:number|null,r:number|null,page:number):Promise<{entries:Tyre[];available:boolean}>{
+async function products(w:number|null,p:number|null,r:number|null,page:number):Promise<{entries:Tyre[];available:boolean;hasNext:boolean}>{
  try{
   const {data,error}=await createAdminClient().rpc("get_verified_tyres_uk_shop",{
    p_width:w,p_profile:p,p_rim:r,p_limit:49,p_offset:(page-1)*48
   });
-  if(error||!Array.isArray(data))return {entries:[],available:false};
-  return {entries:data.filter((x:Tyre)=>typeof x.sku==="string"&&x.sku.length>0&&
-   Number(x.price)>0&&validImage(x.image_url)&&validAffiliate(x.affiliate_url)),available:true};
- }catch{return {entries:[],available:false};}
+  if(error||!Array.isArray(data))return {entries:[],available:false,hasNext:false};
+  return {entries:data.slice(0,48).filter((x:Tyre)=>typeof x.sku==="string"&&x.sku.length>0&&
+   Number(x.price)>0&&validImage(x.image_url)&&validAffiliate(x.affiliate_url)),available:true,hasNext:data.length>48};
+ }catch{return {entries:[],available:false,hasNext:false};}
 }
 export default async function TyreShop({searchParams}:{searchParams:Promise<Filters>}){
  await connection();
  const raw=await searchParams,params=queryParams(raw);
- const [result,facets]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page):Promise.resolve({entries:[],available:true}),sizeFacets()]);
+ const [result,facets]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page):Promise.resolve({entries:[],available:true,hasNext:false}),sizeFacets()]);
  const entries=result.entries;
  const sizes={width:[...new Set(facets.map(f=>f.width))],profile:[...new Set(facets.map(f=>f.profile))],rim:[...new Set(facets.map(f=>f.rim))]};
  const selected={width:params.w,profile:params.p,rim:params.r};
@@ -71,7 +71,7 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
   if(value&&!sizes[key].includes(value))sizes[key].push(value);
   sizes[key].sort((a,b)=>a-b);
  }
- const next=entries.length>48,shown=entries.slice(0,48);
+ const next=result.hasNext,shown=entries;
  const href=(n:number)=>{
   const sp=new URLSearchParams();
   if(params.w&&params.p&&params.r){
@@ -85,6 +85,7 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
    <p className={styles.eyebrow}>SOURCE-VERIFIED SHOPPING · NOT A FITMENT SERVICE</p>
    <h1>Find the exact tyre size.</h1>
    <p className={styles.lead}>Browse supplier tyre SKUs with current authenticated GBP unit prices, genuine source photographs and tracked retailer links. Check the full specification and suitability for your vehicle before buying.</p>
+   <p><Link href="/tyres/find">Technical variant finder</Link> · <Link href="/tyres/compare">Compare exact models</Link> · <Link href="/shop/retail">Other retailer shopping</Link></p>
    <p className={styles.count}>{facets.length?facets.length+" current supplier size combinations":"Current size inventory unavailable; use an exact size link or try again."}</p>
    <form method="get" action="/tyres/shop" className={styles.filters}>
     {(["width","profile","rim"] as const).map(name=>
