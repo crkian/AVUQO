@@ -38,8 +38,9 @@ test("hero uses real public photos, original icon artwork otherwise, and substan
  assert.match(styles,/\.heroArtwork\{/);
  assert.match(styles,/\.artGrid\{/);
  assert.match(styles,/\.artHeadline\{/);
- assert.match(styles,/\.productCard:first-child/);
- assert.match(styles,/grid-column:span 2/);
+ assert.doesNotMatch(styles,/\.productCard:first-child/);
+ assert.match(styles,/\.productImage>img\{position:absolute;inset:0/);
+ assert.match(styles,/\.productImage\{[^}]*overflow:hidden/);
  assert.match(styles,/\.illustrationIcon/);
  assert.match(styles,/@media\(max-width:670px\)/);
  assert.match(glyph,/sceneIcons/);

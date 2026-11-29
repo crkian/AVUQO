@@ -1,3 +1,7 @@
+## 29 November 2026 | Shared retail shelf repair and tyre continuity
+
+Shared storefront repair candidate: bounded absolute image inside independently sized clipped media container, normal-flow text, equal cards, responsive grid and visible View product action. All 21 partner routes share the template; actual visual acceptance outstanding. Tyres UK production evidence: 9,049 distinct digest-bound technical candidate SKUs, zero positive nested fitment flags, latest observation 2026-11-29 21:07:20 UTC; Vercel READY dpl_EGioVFg8fgvAJTUjnwnu8jM5DyTH at 5941427d6be44e0ec5549a001ba79b9dde2d5dfe at prior check. Not public tyre inventory. Keep P0 tyre read timeout recovery, Pneus authenticated GBP evidence, cross-retailer matching, AUTO-CAT-01–07, job monitoring and all original requirements in queue. No changes to publication permissions or cron.
+
 ## 29 November 2026 | Authenticated tyre technical payload (candidate)
 
 Shared technical extractor moved to native ESM with a TypeScript re-export; authenticated live row normaliser now carries technical_candidate. Added regression cases for matching, conflicting, missing and ambiguous evidence; tests not yet independently executed. Existing reconciliation RPC ignores the new field until a separate validated migration is installed. No database writes, verification promotion, cron changes or production release. Next: inspect existing metadata dimension schema, implement digest-bound candidate persistence with expiry and rollback acceptance, reconcile migration history, verify CI and update remaining registers.
