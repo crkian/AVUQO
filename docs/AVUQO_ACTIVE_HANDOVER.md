@@ -1,3 +1,7 @@
+## 29 November 2026 | Tyre showroom regression and Pneus matching candidate
+
+29 November 2026 | Navigation release ffc5f5b deployed successfully; CI 46275789923 build/native acceptance passed, tyre showroom regression failed because the original educational size form was replaced. Candidate restores educational default and adds separate exact-size shopping submit action, with regression checks for both and bounded pagination. Private Pneus matching now independently compares title dimensions against Tyres UK candidate dimensions, separates agreement/conflict/unavailable, and retains zero verified equivalent offers. Explicit GBP remains outstanding; no new publication. Candidate tests and deployment pending.
+
 ## 29 November 2026 | Tyre runtime acceptance and shopping navigation candidate
 
 29 November 2026 | First post-install tyre cron at 14:52 UTC HTTP 200: 3,782 verification events, 3,624 distinct audited changed SKUs (2,408 increases, 1,216 decreases); 5,453 ever verified and 4,558 latest digest matches of 28,990 private staged SKUs. Not public inventory. Candidate customer journey changes: exact size shopping links, separate technical comparison and ordinary tyre browsing, raw bounded page lookahead before presentation filtering, retailer shopping crosslinks and updated truthful tyre copy. No supplier gates changed; CI and deployment pending.

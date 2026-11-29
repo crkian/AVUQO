@@ -6,14 +6,14 @@ import {comparePrivateTyreIdentities} from "../../../../lib/awin/tyre-cross-reta
 export const maxDuration=120;
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 type Admin=ReturnType<typeof createAdminClient>;
-type EvidenceRow={brand:string;metadata:{ean:unknown;gtin:unknown;tyre_size_candidate:unknown;tyre_size_conflict:unknown}};
+type EvidenceRow={title:string;brand:string;metadata:{ean:unknown;gtin:unknown;tyre_size_candidate:unknown;tyre_size_conflict:unknown}};
 async function scan(db:Admin,importId:string,merchant:string,feed:string,total:number,started:number){
  if(!Number.isSafeInteger(total)||total<1||total>100000)throw Error("invalid count");
  let cursor="";
  const records:EvidenceRow[]=[];
  while(records.length<total){
   if(Date.now()-started>100000)throw Error("scan time limit");
-  let query=db.from("feed_import_records").select("id,brand,metadata").eq("import_id",importId).eq("merchant_id",merchant).order("id",{ascending:true}).limit(500);
+  let query=db.from("feed_import_records").select("id,title,brand,metadata").eq("import_id",importId).eq("merchant_id",merchant).order("id",{ascending:true}).limit(500);
   if(cursor)query=query.gt("id",cursor);
   const {data,error}=await query;
   if(error||!data?.length)throw Error("incomplete page");
@@ -21,7 +21,7 @@ async function scan(db:Admin,importId:string,merchant:string,feed:string,total:n
    const m=row.metadata;
    if(typeof row.id!=="string"||row.id<=cursor||String(m?.feed_id)!==feed)throw Error("snapshot identity mismatch");
    cursor=row.id;
-   records.push({brand:row.brand??"",metadata:{ean:m.ean,gtin:m.gtin,tyre_size_candidate:m.tyre_size_candidate,tyre_size_conflict:m.tyre_size_conflict}});
+   records.push({title:row.title??"",brand:row.brand??"",metadata:{ean:m.ean,gtin:m.gtin,tyre_size_candidate:m.tyre_size_candidate,tyre_size_conflict:m.tyre_size_conflict}});
   }
  }
  const {count,error}=await db.from("feed_import_records").select("id",{count:"exact",head:true}).eq("import_id",importId);

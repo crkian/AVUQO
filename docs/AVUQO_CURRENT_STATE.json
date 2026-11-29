@@ -846,5 +846,12 @@
     "ever_verified": 5453,
     "latest_digest_matches": 4558,
     "public_inventory_verified": false
+  },
+  "pneus_dimension_and_showroom_candidate_20261129": {
+    "summary": "29 November 2026 | Navigation release ffc5f5b deployed successfully; CI 46275789923 build/native acceptance passed, tyre showroom regression failed because the original educational size form was replaced. Candidate restores educational default and adds separate exact-size shopping submit action, with regression checks for both and bounded pagination. Private Pneus matching now independently compares title dimensions against Tyres UK candidate dimensions, separates agreement/conflict/unavailable, and retains zero verified equivalent offers. Explicit GBP remains outstanding; no new publication. Candidate tests and deployment pending.",
+    "status": "candidate",
+    "prior_ci": 46275789923,
+    "prior_deployed_sha": "ffc5f5bee427cbb8a452d9243b33b0596c78289e",
+    "public_comparison_authorised": false
   }
 }

@@ -1,3 +1,7 @@
+## 29 November 2026 | Showroom regression and Pneus matching candidate
+
+29 November 2026 | Navigation release build and Vercel deployment succeeded; showroom CI regression identified and candidate restores educational default plus separate shopping action. Private Pneus matching candidate distinguishes independent size agreement, conflict and missing evidence; no public comparison or GBP assumption. CI and deployment pending.
+
 ## 29 November 2026 | Tyre runtime and navigation candidate
 
 29 November 2026 | First post-install tyre worker passed at 14:52 UTC, HTTP 200, 3,782 verification events and 3,624 distinct audited changed SKUs; 5,453 ever verified, 4,558 latest digest matches, not public counts. Candidate shopping navigation and tyre pagination improvements preserve source eligibility and technical fitment boundaries; CI and live acceptance pending.

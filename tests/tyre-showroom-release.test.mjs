@@ -50,3 +50,12 @@ test("responsive and reduced-motion treatments are defined for showroom",()=>{
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
  assert.match(css,/focus-visible/);
 });
+
+test("size finder keeps educational route and provides separate exact-size shopping action",()=>{
+ const page=read("app/tyres/page.tsx");
+ assert.match(page,/formAction="\/tyres\/shop"/);
+ assert.match(page,/Shop this size/);
+ const shop=read("app/tyres/shop/page.tsx");
+ assert.match(shop,/hasNext:data.length>48/);
+ assert.match(shop,/data.slice\(0,48\).filter/);
+});
