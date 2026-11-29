@@ -1,4 +1,13 @@
 {
+  "branch_consolidation_20261129": {
+    "application_head": "2d1ae3ee408a583e22faeabda9da22de211dbf05",
+    "status": "source_recovered_runtime_unverified",
+    "security": "Recovered committed multi-identity tombstone fixture and regression, native runner and CI; restored corrected read-only production release gate and CI. Provider activation remains blocked.",
+    "taxonomy": "Recovered original universal taxonomy definitions, inactive seed and generator, regression tests, owner-only private taxonomy explorer, advisory four-retailer classifier and private feed review integration.",
+    "shopping": "Restored /crafts, /chocolate-gifts, /keyboards using current LifestyleLanding; connected primary menu, category directory, lifestyle subnavigation and sitemap.",
+    "limitations": "No seed execution, production DB writes, merchant rights changes, new branches or branch deletions. Full CI, authenticated browser and exact current production acceptance not verified. True HTTP 404 runtime and remaining divergent branches require review.",
+    "next": "Verify CI and exact production SHA, reconcile product true HTTP 404 against current three-path admission, verify public navigation and remaining branch parity, retire only verified redundant refs."
+  },
   "development_register_expansion_20261124": {
     "status": "candidate",
     "route": "/control-centre/development-register",
