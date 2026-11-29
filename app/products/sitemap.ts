@@ -2,18 +2,23 @@ import type {MetadataRoute} from "next";
 import {connection} from "next/server";
 import {getPublicCanonicalUrl} from "../../lib/site/url";
 import {verifiedProductIndex} from "../../lib/products/public-catalog";
+import {ordinaryShoppingPage} from "../../lib/products/shopping-catalogue";
+import {PARTNERS} from "../../lib/partners/advertiser-directory";
 
-/** Conservative, bounded, request-time product discovery.
- * Only current public-admitted products, never all imported feed rows.
- * A larger paginated sitemap is a separate scale/reliability release gate. */
+/** Bounded discovery through existing publication readers only.
+ * Sample every retail supplier separately to avoid dominant-retailer starvation.
+ * A complete sharded index remains a separate scale acceptance requirement. */
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  await connection();
- const records=await verifiedProductIndex(60);
  const base=getPublicCanonicalUrl();
- return records.filter(({product,offers})=>offers.length>0&&
-  /^[a-z0-9][a-z0-9-]{2,159}$/.test(product.slug)).map(({product})=>({
-  url:base+"/products/"+product.slug,
-  changeFrequency:"daily",
-  priority:0.7
+ const records=await verifiedProductIndex(60);
+ const slugs=new Set(records.filter(({offers})=>offers.length>0).map(({product})=>product.slug));
+ const retailers=PARTNERS.filter(p=>p.advertiserId&&(p.kind==="retail"||p.slug==="mozillion"));
+ for(let i=0;i<retailers.length;i+=3){
+  const pages=await Promise.all(retailers.slice(i,i+3).map(p=>ordinaryShoppingPage({merchant:p.slug})));
+  for(const page of pages)if(page.enabled)for(const item of page.offers)slugs.add(item.slug);
+ }
+ return [...slugs].filter(slug=>/^[a-z0-9][a-z0-9-]{2,159}$/.test(slug)).map(slug=>({
+  url:base+"/products/"+slug,changeFrequency:"daily",priority:0.7
  }));
 }
