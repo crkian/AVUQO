@@ -1,3 +1,7 @@
+## 29 November 2026 | Shopping candidate selection performance
+
+Added candidate partial index `offers_shopping_fresh_source_idx` on active, positive-price, in-stock GBP offers by source and last-seen time. Existing scheduler rehearsal timed out at 30 seconds. Index candidate does not change eligibility or permissions. Production installation, representative execution plan and full rollback rehearsal remain outstanding; no measured performance improvement or public product increase claimed.
+
 ## 29 November 2026 | Feature tracker regression correction
 
 Quality run 46283044342 failed because its historic exact count of 37 did not accommodate seven owner-approved AUTO-CAT requirements. Candidate test now validates both groups separately, retaining original source hash and ID checks; fixture assertions passed during preparation. Full CI rerun and scheduler-specific native database acceptance remain outstanding. Production scheduler unchanged.

@@ -6524,5 +6524,13 @@
     "fixture": "passed",
     "ci": "pending",
     "production_scheduler": "not applied"
+  },
+  "shopping_selection_index_20261129": {
+    "status": "candidate",
+    "migration": "supabase/migrations/20261129170000_shopping_fresh_offer_selection_index.sql",
+    "reason": "30-second scheduler rollback rehearsal timeout",
+    "production": "not applied",
+    "plan": "pending",
+    "public_inventory": "not verified"
   }
 }

@@ -357,8 +357,8 @@
         "priority": 1,
         "title": "Full eligible catalogue admission and supplier operation",
         "status": "partial",
-        "evidence": "Balanced admission candidate, exhaustive allocation model and exact source parity passed; production not applied.",
-        "next": "Rehearse balanced admission candidate natively, verify CI and deploy reviewed migration, measure Craft Buddy and public product coverage; continue all supplier activation.",
+        "evidence": "Scheduler CI passed; allocation model passed in PostgreSQL; full rehearsal timed out; partial index candidate added.",
+        "next": "Measure candidate index query plan and full scheduler rehearsal; install verified migrations, measure public counts and continue supplier activation.",
         "workspace": "supplier-readiness"
       },
       {
@@ -1345,7 +1345,7 @@
         "title": "Full eligible catalogue admission and supplier operation",
         "source": "Owner-approved autonomous shopping expansion 2026-11-29",
         "status": "partial",
-        "next": "Rehearse balanced admission candidate natively, verify CI and deploy reviewed migration, measure Craft Buddy and public product coverage; continue all supplier activation.",
+        "next": "Measure candidate index query plan and full scheduler rehearsal; install verified migrations, measure public counts and continue supplier activation.",
         "workspace": "shop"
       },
       {
@@ -8912,5 +8912,13 @@
     "fixture": "passed",
     "ci": "pending",
     "production_scheduler": "not applied"
+  },
+  "shopping_selection_index_20261129": {
+    "status": "candidate",
+    "migration": "supabase/migrations/20261129170000_shopping_fresh_offer_selection_index.sql",
+    "reason": "30-second scheduler rollback rehearsal timeout",
+    "production": "not applied",
+    "plan": "pending",
+    "public_inventory": "not verified"
   }
 }
