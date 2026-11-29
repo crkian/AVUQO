@@ -47,7 +47,8 @@ export default function DepartmentExplorer({
       <h3>{selected.name}</h3><p>{selected.intro}</p>
       <div className={styles.actions}><Link className={styles.parentLink} href={departmentHref(selected)} onClick={onNavigate}>
        Open department <ArrowRight size={16}/></Link>
-       <Link className={styles.parentLink} href={productHref(selected)} onClick={onNavigate}>Browse products <ArrowRight size={16}/></Link></div>
+       <Link className={styles.parentLink} href={productHref(selected)} onClick={onNavigate}>Browse products <ArrowRight size={16}/></Link>
+       <Link className={styles.parentLink} href={"/shop/retail?department="+encodeURIComponent(selected.slug)} onClick={onNavigate}>Shop verified retail offers <ArrowRight size={16}/></Link></div>
      </div>
      <div className={styles.topics}>
       <h4>Explore subcategories</h4>
