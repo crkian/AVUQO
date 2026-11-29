@@ -8920,5 +8920,13 @@
     "production": "not applied",
     "plan": "pending",
     "public_inventory": "not verified"
+  },
+  "tyres_live_technical_candidate_20261129": {
+    "status": "staged_pr_not_deployed",
+    "pr": 362,
+    "summary": "PR #362: shared Tyres UK technical extractor and live payload implemented; candidate SQL corrected and native rollback tests passed for persistence, digest binding, legacy payload clearing and RPC grants. Previous CI build, snapshot recovery, native PostgreSQL and secret protection passed; retail outage assertion corrected in eb49756. Candidate SQL is not installed, full CI and conflict tests outstanding, no new public inventory or cron changes.",
+    "production_migration": false,
+    "public_inventory_verified": false,
+    "next": "Complete CI, conflict acceptance, migration history synchronisation and production worker verification"
   }
 }
