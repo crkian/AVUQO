@@ -155,26 +155,24 @@ export function PartnerStudioProducts({partner,studio,products}:{partner:Partner
  return <section className={styles.shopping} id="source-products" aria-labelledby="source-products-title">
   <div className={styles.shoppingHeader}>
    <div><p className={styles.eyebrow}>02 <span>/</span> SOURCED AND CHECKED</p>
-    <h2 id="source-products-title">The product edit<span className={styles.headingPeriod}>.</span></h2>
-    <p>Real, individually eligible products from {partner.name}. This is a curated window into the current AVUQO-approved shelf, not every item in a private supplier feed.</p>
+    <h2 id="source-products-title">Shop products<span className={styles.headingPeriod}>.</span></h2>
+    <p>Browse current checked prices from {partner.name}. See the full catalogue for more products.</p>
    </div>
    <Link href={href} className={styles.shopAll}>Explore more from this retailer <ArrowUpRight size={16} aria-hidden="true"/></Link>
   </div>
   <div className={styles.productGrid}>
-   {featured.map((p,i)=><Link className={styles.productCard} href={productHref(p)} key={p.id}>
+   {featured.map(p=><Link className={styles.productCard} href={productHref(p)} key={p.id}>
     <div className={styles.productImage}>
      {p.imageUrl?<img loading="lazy" referrerPolicy="no-referrer" src={p.imageUrl} alt={p.title}/>:
       <span className={styles.productFallback} aria-hidden="true"><Icon size={76} strokeWidth={.8}/></span>}
-     <span className={styles.productIndex}>{String(i+1).padStart(2,"0")}</span>
-     {i===0&&<span className={styles.spotlightLabel}>THE CURRENT SPOTLIGHT <ArrowUpRight size={13} aria-hidden="true"/></span>}
     </div>
     <div className={styles.productBody}>
-     <small className={styles.productRetailer}>{partner.name} <span>/</span> SOURCE-ELIGIBLE ITEM</small>
+     <small className={styles.productRetailer}>{partner.name} <span>/</span> Price checked</small>
      <strong>{p.title}</strong>
      {p.description&&<p>{p.description.length>135?p.description.slice(0,135).trimEnd()+"…":p.description}</p>}
      <div className={styles.productBottom}><span className={styles.itemPrice}>{gbp(p.price)}<small>Item price, delivery may be extra</small></span>
-      <span className={styles.productArrow}><ArrowUpRight size={20} aria-hidden="true"/></span></div>
-     <span className={styles.productObserved}>Source observed {stamp(p.observedAt)}</span>
+      <span className={styles.productArrow}>View product <ArrowUpRight size={16} aria-hidden="true"/></span></div>
+     <span className={styles.productObserved}>Price checked {stamp(p.observedAt)}</span>
     </div>
    </Link>)}
   </div>
