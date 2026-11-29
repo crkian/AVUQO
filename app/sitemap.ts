@@ -11,7 +11,7 @@ export default function sitemap():MetadataRoute.Sitemap{
   "", "/explore-avuqo","/discover","/marketplace","/whos-who",
   "/products","/shop","/catalogue","/shopping","/mobile","/partners",
   "/groceries","/home","/tech","/travel","/motoring","/tyres","/tyres/sizes",
-  "/insurance","/broadband","/services","/pets","/gifts","/beauty",
+  "/insurance","/broadband","/services","/pets","/gifts","/beauty","/crafts","/chocolate-gifts","/keyboards",
   "/christmas","/black-friday","/sales","/easter","/valentines",
   "/categories","/score","/reality-check","/about","/trust",
   "/affiliate-disclosure","/privacy-centre","/editorial-policy",
