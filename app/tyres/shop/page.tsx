@@ -5,6 +5,7 @@ import Header from "../../../components/layout/Header";
 import Footer from "../../../components/layout/Footer";
 import {createAdminClient} from "../../../lib/supabase/admin";
 import styles from "./page.module.css";
+import SizeSelectors from "./SizeSelectors";
 
 export const instant=false;
 export const metadata:Metadata={
@@ -66,13 +67,6 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
  const raw=await searchParams,params=queryParams(raw);
  const [result,facets]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page,params.brand,params.sort):Promise.resolve({entries:[],available:true,hasNext:false}),sizeFacets()]);
  const entries=result.entries;
- const sizes={width:[...new Set(facets.map(f=>f.width))],profile:[...new Set(facets.map(f=>f.profile))],rim:[...new Set(facets.map(f=>f.rim))]};
- const selected={width:params.w,profile:params.p,rim:params.r};
- for(const key of ["width","profile","rim"] as const){
-  const value=selected[key];
-  if(value&&!sizes[key].includes(value))sizes[key].push(value);
-  sizes[key].sort((a,b)=>a-b);
- }
  const matchingFacets=facets.filter(f=>(!params.w||f.width===params.w)&&(!params.p||f.profile===params.p)&&(!params.r||f.rim===params.r));
  const matchingCount=matchingFacets.reduce((sum,f)=>sum+Number(f.listing_count),0);
  const next=result.hasNext&&params.page<2000,shown=entries;
@@ -94,13 +88,7 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
    <p><Link href="/tyres/find">Technical variant finder</Link> · <Link href="/tyres/compare">Compare exact models</Link> · <Link href="/shop/retail">Other retailer shopping</Link></p>
    <p className={styles.count}>{facets.length?facets.length+" current supplier size combinations":"Current size inventory unavailable; use an exact size link or try again."}</p>
    <form method="get" action="/tyres/shop" className={styles.filters}>
-    {(["width","profile","rim"] as const).map(name=>
-     <label key={name}>{name==="width"?"Width (mm)":name==="profile"?"Profile (%)":"Rim (inches)"}
-      <select name={name} defaultValue={raw[name]??""}>
-       <option value="">Choose {name}</option>
-       {(sizes[name].length?sizes[name]:bounds[name]).map(n=><option value={n} key={n}>{name==="rim"?"R":""}{n}</option>)}
-      </select>
-     </label>)}
+    <SizeSelectors key={JSON.stringify([params.w,params.p,params.r])} facets={facets.map(({width,profile,rim})=>({width,profile,rim}))} initial={{width:params.w,profile:params.p,rim:params.r}}/>
     <label>Manufacturer<input name="brand" type="search" defaultValue={params.brand} placeholder="All manufacturers" maxLength={80}/></label>
     <label>Sort by<select name="sort" defaultValue={params.sort}><option value="name">Product name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
     <button type="submit">Find tyres</button>
