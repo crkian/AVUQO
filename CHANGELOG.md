@@ -1,3 +1,11 @@
+## 29 November 2026 | Consolidated tyre price reconciliation candidate
+
+Audited exact Tyres UK changed-price reconciliation migration candidate, private audit table, duplicate source and staged identity rejection, row locks and receipt ordering; preserves existing worker API and publication controls. Restored product HTTP 404 three admission paths and prior specialist category navigation.
+
+Source contract tests added to quality workflow. Full CI, isolated PostgreSQL acceptance, exact live function parity, current production HTTP acceptance and deployment not verified. No database writes or new branches. Vercel combined status for prior 650b1bb0 success only.
+
+NEXT: Rehearse migration against faithful schema and verify concurrency, privileges, worker coverage, Pneus currency and all retailer product admission. Consolidate related changes into single commits and builds; preserve historical evidence.
+
 ## 29 November 2026 | Branch consolidation recovery checkpoint (source only)
 
 Application head before handover edits: `2d1ae3ee408a583e22faeabda9da22de211dbf05`.

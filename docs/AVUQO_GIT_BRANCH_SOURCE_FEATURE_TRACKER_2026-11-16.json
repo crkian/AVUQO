@@ -6257,5 +6257,14 @@
         "blob_sha": "362016eff2d01cebbf7a45c84fc2191f9020f566"
       }
     ]
+  },
+  "consolidated_tyre_price_candidate_20261129": {
+    "status": "candidate_not_installed",
+    "base_application_sha": "650b1bb00b825feb9cc28e5c49fc37d0b3f621c3",
+    "scope": "Audited exact Tyres UK changed-price reconciliation migration candidate, private audit table, duplicate source and staged identity rejection, row locks and receipt ordering; preserves existing worker API and publication controls. Restored product HTTP 404 three admission paths and prior specialist category navigation.",
+    "migration": "supabase/migrations/20261129120000_tyres_uk_audited_price_reconciliation.sql",
+    "tests": "tests/tyres-uk-audited-price-reconciliation.test.mjs",
+    "verification": "Source contract tests added to quality workflow. Full CI, isolated PostgreSQL acceptance, exact live function parity, current production HTTP acceptance and deployment not verified. No database writes or new branches. Vercel combined status for prior 650b1bb0 success only.",
+    "next": "Rehearse migration against faithful schema and verify concurrency, privileges, worker coverage, Pneus currency and all retailer product admission. Consolidate related changes into single commits and builds; preserve historical evidence."
   }
 }

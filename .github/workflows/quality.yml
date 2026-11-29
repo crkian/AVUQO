@@ -95,6 +95,8 @@ jobs:
         run: bash -n scripts/test-ebay-nine-only-migration-replay.sh && node --test tests/ebay-nine-only-migration-replay.test.mjs
       - name: Real-order eBay privacy migration replay safety contracts
         run: bash -n scripts/test-ebay-ordered-migration-replay.sh && node --test tests/ebay-ordered-migration-replay.test.mjs
+      - name: Audited Tyres UK exact changed-price reconciliation contracts
+        run: node --test tests/tyres-uk-audited-price-reconciliation.test.mjs
       - name: True HTTP product document 404 and three-path admission contracts
         run: node --test tests/public-product-document-true-404.test.mjs
       - name: Recovered shopping taxonomy and private feed classification contracts
