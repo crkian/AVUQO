@@ -6550,5 +6550,11 @@
     "production_migration": false,
     "public_inventory_verified": false,
     "next": "Complete CI, conflict acceptance, migration history synchronisation and production worker verification"
+  },
+  "shared_retail_shelf_20261129": {
+    "status": "candidate_not_deployed",
+    "summary": "Shared storefront repair candidate: bounded absolute image inside independently sized clipped media container, normal-flow text, equal cards, responsive grid and visible View product action. All 21 partner routes share the template; actual visual acceptance outstanding. Tyres UK production evidence: 9,049 distinct digest-bound technical candidate SKUs, zero positive nested fitment flags, latest observation 2026-11-29 21:07:20 UTC; Vercel READY dpl_EGioVFg8fgvAJTUjnwnu8jM5DyTH at 5941427d6be44e0ec5549a001ba79b9dde2d5dfe at prior check. Not public tyre inventory. Keep P0 tyre read timeout recovery, Pneus authenticated GBP evidence, cross-retailer matching, AUTO-CAT-01–07, job monitoring and all original requirements in queue. No changes to publication permissions or cron.",
+    "tyre_digest_bound_skus": 9049,
+    "public_inventory_verified": false
   }
 }
