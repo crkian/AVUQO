@@ -8903,5 +8903,14 @@
     "ci": "pending",
     "production": "not applied",
     "public_inventory": "not verified"
+  },
+  "feature_tracker_regression_20261129": {
+    "status": "candidate",
+    "failed_run": 46283044342,
+    "original_features": 37,
+    "expansion_features": 7,
+    "fixture": "passed",
+    "ci": "pending",
+    "production_scheduler": "not applied"
   }
 }

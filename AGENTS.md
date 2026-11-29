@@ -1,3 +1,7 @@
+## 29 November 2026 | Feature tracker regression correction
+
+Quality run 46283044342 failed because its historic exact count of 37 did not accommodate seven owner-approved AUTO-CAT requirements. Candidate test now validates both groups separately, retaining original source hash and ID checks; fixture assertions passed during preparation. Full CI rerun and scheduler-specific native database acceptance remain outstanding. Production scheduler unchanged.
+
 ## 29 November 2026 | Balanced catalogue admission candidate
 
 Candidate migration `supabase/migrations/20261129160000_shopping_balanced_admission_capacity.sql` changes only initial renewal allocation from two thirds to half; 60 maximum checks, 30 initial renewal slots and up to 30 first admissions at saturation, unused capacity carries forward. Existing non-Tooled Up priority, exact draft admission, owner controls and all commercial evidence gates unchanged. Exhaustive allocation model passed 223260 cases during preparation; source parity checked. Native PostgreSQL rehearsal, GitHub CI, production migration and public inventory acceptance outstanding. This is not full supplier activation or confirmed Craft Buddy recovery. No production writes.

@@ -21,14 +21,24 @@ test("dated live branch inventory is exhaustive, non-destructive and open PR awa
 });
 test("actual source file hashes and all feature groups are preserved separately from code status",()=>{
  assert.equal(m.sources.length,14);
- assert.equal(m.feature_requirements.length,37);
+ const original=m.feature_requirements.filter(f=>/^F\d\d$/.test(f.id));
+ const expansion=m.feature_requirements.filter(f=>/^AUTO-CAT-\d\d$/.test(f.id));
+ assert.equal(original.length,37);
+ assert.equal(new Set(original.map(f=>f.id)).size,37);
+ assert.equal(m.feature_requirements.length,original.length+expansion.length);
+ assert.deepEqual(expansion.map(f=>f.id).sort(),Array.from({length:7},(_,i)=>'AUTO-CAT-0'+(i+1)));
+ for(const f of expansion){
+  assert.deepEqual(f.source,["Owner-approved autonomous shopping expansion 2026-11-29"]);
+  assert.ok(f.next.length>0);
+  assert.notEqual(f.status,"live_complete");
+ }
  const ids=new Set(m.sources.map(s=>s.id));
  for(const s of m.sources){
   assert.match(s.sha256,/^[a-f0-9]{64}$/);
   assert.ok(s.source_inspected_2026_11_16);
   assert.equal(s.raw_source_in_public_git,false);
  }
- for(const f of m.feature_requirements){
+ for(const f of original){
   assert.match(f.id,/^F\d\d$/);
   assert.ok(f.source.every(id=>ids.has(id)));
   assert.ok(f.status!=="live_complete");
