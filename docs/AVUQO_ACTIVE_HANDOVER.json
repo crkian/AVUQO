@@ -330,8 +330,8 @@
         "priority": 2,
         "title": "Tyre comparison completion",
         "status": "blocked",
-        "evidence": "29 November 13:19 UTC read-only Supabase evidence: latest five Tyres UK scheduled runs 12:07, 12:22, 12:37, 12:52, 13:07 all HTTP 200 with 137, 140, 159, 144, 158 verified rows respectively (738 events, not unique products). Audit table absent; price reconciliation candidate not installed. Existing function MD5 45a17a4a38b2e6bf3ca2bf57137cb2d5; anon/authenticated execute denied. Vercel combined status success for 6100aab970dc83362759161bed999288b32c3292; full CI and exact public HTTP acceptance not confirmed.",
-        "next": "Next substantive batch: executable isolated PostgreSQL acceptance of audited price reconciliation (including concurrency, duplicates, stale receipts and permissions), then reviewed migration installation, Pneus currency evidence and wider eligible retailer coverage. No production DB writes or new branches in this policy checkpoint.",
+        "evidence": "29 November 13:19 UTC read-only Supabase evidence: latest five Tyres UK scheduled runs 12:07, 12:22, 12:37, 12:52, 13:07 all HTTP 200 with 137, 140, 159, 144, 158 verified rows respectively (738 events, not unique products). Audit table absent; price reconciliation candidate not installed. Existing function MD5 45a17a4a38b2e6bf3ca2bf57137cb2d5; anon/authenticated execute denied. Vercel combined status success for 6100aab970dc83362759161bed999288b32c3292; full CI and exact public HTTP acceptance not confirmed. 29 November 2026: executable synthetic local PostgreSQL tyre price acceptance added to existing native CI job, using separate disposable database and actual versioned migrations. Covers increase/decrease, unchanged replay, ambiguous and duplicate identities, title/currency/stock/precision rejection, stale and older receipts, emergency stop, programme approval and RLS/grants. CI execution, two-session concurrency, production schema equivalence and installation pending. No live DB writes, no additional public inventory claimed. Next verify actual CI, then reviewed installation and wider retailer expansion.",
+        "next": "Verify native CI and live schema parity; two-session concurrency and controlled migration acceptance before retailer expansion.",
         "workspace": "tyre-cross-retailer"
       },
       {
@@ -8541,5 +8541,9 @@
     "next": "Next substantive batch: executable isolated PostgreSQL acceptance of audited price reconciliation (including concurrency, duplicates, stale receipts and permissions), then reviewed migration installation, Pneus currency evidence and wider eligible retailer coverage. No production DB writes or new branches in this policy checkpoint.",
     "status": "standing_owner_instruction",
     "prior_application_sha": "6100aab970dc83362759161bed999288b32c3292"
+  },
+  "tyre_price_native_acceptance_20261129": {
+    "status": "executable_tests_added_pending_ci",
+    "summary": "29 November 2026: executable synthetic local PostgreSQL tyre price acceptance added to existing native CI job, using separate disposable database and actual versioned migrations. Covers increase/decrease, unchanged replay, ambiguous and duplicate identities, title/currency/stock/precision rejection, stale and older receipts, emergency stop, programme approval and RLS/grants. CI execution, two-session concurrency, production schema equivalence and installation pending. No live DB writes, no additional public inventory claimed. Next verify actual CI, then reviewed installation and wider retailer expansion."
   }
 }

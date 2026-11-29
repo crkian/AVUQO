@@ -340,3 +340,7 @@ jobs:
           sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR \
             PGHOST=/var/run/postgresql PGDATABASE=avuqo_ebay_ci_synthetic \
             bash scripts/ebay-native-postgres-tests.sh
+      - name: Run independent synthetic tyre price reconciliation acceptance
+        run: |
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_tyres_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE PGHOST=/var/run/postgresql PGDATABASE=avuqo_tyres_ci_synthetic bash scripts/tyre-price-native-postgres-tests.sh
