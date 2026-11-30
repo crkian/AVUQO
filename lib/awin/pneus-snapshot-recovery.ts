@@ -1,7 +1,7 @@
 import {NextResponse} from "next/server";
 import {createAdminClient} from "../supabase/admin";
 import {sourceIngestionFailures,evaluateSourceControls} from "../pipeline/source-readiness";
-import {pneusPrivateSourceGate,pneusPrivateObjectKey,PNEUS_MAX_DOWNLOADED,PNEUS_PRIVATE_BUCKET} from "../awin/pneus-online-private";
+import {pneusPrivateSourceGate,pneusPrivateObjectKey,pneusNormalizationVersion,PNEUS_MAX_DOWNLOADED,PNEUS_PRIVATE_BUCKET} from "../awin/pneus-online-private";
 import {replayPneusSnapshot,restorePneusRow,compareLegacyPneusRow} from "../awin/pneus-compact-shadow.mjs";
 
 export const recoveryResponse=(data:Record<string,unknown>,status=200)=>NextResponse.json(
@@ -42,7 +42,7 @@ export async function recoverPneusSnapshot(slot:"latest"|"previous"){
    !/^[a-f0-9]{64}$/.test(job.snapshot_sha256)||job.snapshot_object_key!==pneusPrivateObjectKey(job.snapshot_sha256))
    return recoveryResponse({status:"completed_snapshot_unavailable"},409);
   const [{data:run,error:runError},{data:journal,error:journalError}]=await Promise.all([
-   db.from("feed_import_runs").select("id,merchant_id,status,total_count,permission_status")
+   db.from("feed_import_runs").select("id,merchant_id,status,total_count,permission_status,filename")
     .eq("id",job.private_import_id).maybeSingle(),
    db.from("large_feed_import_sessions").select("source_digest,completed_at,committed_count")
     .eq("import_id",job.private_import_id).maybeSingle()
@@ -58,7 +58,7 @@ export async function recoverPneusSnapshot(slot:"latest"|"previous"){
    return recoveryResponse({status:"archive_unavailable_or_size_limit"},409);
   stage="replay";
   const snapshot=await replayPneusSnapshot({compressed:new Uint8Array(await blob.arrayBuffer()),
-   sha256:job.snapshot_sha256,expectedRows:job.validated_total,observedAt:job.created_at});
+   sha256:job.snapshot_sha256,expectedRows:job.validated_total,observedAt:job.created_at,normalizationVersion:pneusNormalizationVersion(run.filename,job.snapshot_sha256)});
   stage="legacy_parity";
   const start=Date.now(),seen=new Set<string>();
   let checked=0,matched=0,mismatched=0,missing=0;
