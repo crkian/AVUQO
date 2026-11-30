@@ -22,3 +22,24 @@ test("canonical ordinary products have indexable individual metadata and supplie
  assert.match(sitemap,/new Set/);
  assert.match(sitemap,/page.enabled/);
 });
+
+test("legacy sitemap redirects to explicit XML catalogue discovery",()=>{
+ const config=readFileSync("next.config.ts","utf8");
+ const route=readFileSync("app/catalogue-sitemap.xml/route.ts","utf8");
+ const robots=readFileSync("app/robots.ts","utf8");
+ assert.match(config,/source:"\/products\/sitemap.xml",destination:"\/catalogue-sitemap.xml",permanent:true/);
+ assert.match(route,/application\/xml/);
+ assert.match(route,/await sitemap\(\)/);
+ assert.match(robots,/\/catalogue-sitemap.xml/);
+});
+test("tyre product reads are independent of bounded facet loading",()=>{
+ const tyre=readFileSync("app/tyres/shop/page.tsx","utf8");
+ assert.match(tyre,/const facetReads=Promise.all/);
+ assert.match(tyre,/const result=await/);
+ assert.match(tyre,/<TyreFilters params=\{params\} pending=\{facetReads\}/);
+ assert.match(tyre,/brandFacets\(params.w,params.p,params.r\)/);
+ assert.match(tyre,/AbortSignal.timeout\(5000\)/);
+ assert.match(tyre,/AbortSignal.timeout\(8000\)/);
+ assert.match(tyre,/validAffiliate\(x.affiliate_url\)/);
+ assert.match(tyre,/No unverified prices are shown/);
+});
