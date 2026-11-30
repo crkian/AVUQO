@@ -143,3 +143,12 @@ export function preparePneusUkGbpBatch(advertiser:string,feed:string,header:stri
   }};
  });
 }
+
+/** Bind normalization to the immutable import filename and original digest. */
+export function pneusNormalizationVersion(filename:unknown,digest:string):"legacy"|"gbp_v2"{
+ if(!/^[a-f0-9]{64}$/.test(digest))throw Error("pneus_normalization_binding_invalid");
+ const suffix=digest.slice(0,32)+".csv.gz";
+ if(filename==="GENAWIN__26513__PNEUS_AUTO_"+suffix)return "legacy";
+ if(filename==="GENAWIN__26513__PNEUS_GBP_V2_"+suffix)return "gbp_v2";
+ throw Error("pneus_normalization_binding_invalid");
+}
