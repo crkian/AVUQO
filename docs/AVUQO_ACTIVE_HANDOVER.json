@@ -8957,10 +8957,18 @@
     "production_storefront_commit": "d255f237b914503c6c5002c11573b489cda401cb",
     "tyre_candidates_last_measured": 9049
   },
-  "catalogue_reliability_checkpoint_20261130": {
+  "consolidated_057_checkpoint_20261130": {
     "status": "candidate",
+    "summary": "Measured tyre digest bottleneck, guarded query-plan migration, bounded retailer sitemap shards, dormant static registered-destination checks; no production mutation.",
+    "measurements": "15,261ms baseline exact-size; 234ms scalar digest prototype; 6,689ms scalar manufacturer to 1,165ms projection; guarded size facet 4,953ms and price-low query 6,119ms. Cache/load varies; sustained proof pending.",
+    "next": "Complete native parity and repeatable latency, Pneus explicit GBP and exact comparison, broader inventory, exact retailer website pricing, product-level destination audit, mobile acceptance, original specification crosswalk and one release.",
+    "report": "docs/AVUQO_057_CONSOLIDATED_CHECKPOINT_2026-11-30.md"
+  },
+  "catalogue_reliability_checkpoint_20261130": {
+    "status": "partial",
     "summary": "30 November reliability batch: explicit catalogue XML endpoint, legacy permanent redirect, independent tyre facet loading with five-second request bounds and eight-second product request bound, size-specific brand filtering, regression tests. Production DB spot checks at 11:22 UTC returned 593 size combinations and 24,322 supplier listings; 205/55 R16 returned 29 manufacturers and 491 listings; exact Michelin and unfiltered queries succeeded. Counts are not distinct public pages. No SQL optimisation or sustained latency proof; no DB mutations. Pending CI and production acceptance, complete sitemap coverage, Pneus, affiliate destination monitoring, price reconciliation, AUTO-CAT and live Control Centre register.",
-    "verified_production_commit": "014c39c1ac29ef4db0a6b5f2605027a5ac128d64",
+    "verified_production_commit": "5ed419e1f43c2626ce7243c4431887bf8b53dafa",
+    "production_acceptance": "READY dpl_7fbdcNQjyoNm8BWQuP2snLXTtVTC; legal routes, 214-entry sitemap and register observed. Tyre price and manufacturer requests unavailable; no false prices displayed.",
     "reconciliation": "PR #365 head 4eee044 reconciled with local 0.5.6: manual tyre filters render independently, optional size/manufacturer queries bounded to five seconds; product reads bounded to eight seconds and shared with brand suggestions. Request-time boundary added to legal/editorial content. Combined CI and live acceptance pending.",
     "release_version": "0.5.6",
     "report": "docs/AVUQO_056_CONSOLIDATED_ACCEPTANCE_2026-11-30.md",

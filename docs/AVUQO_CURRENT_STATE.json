@@ -9,13 +9,13 @@
     "url": "https://www.avuqo.com",
     "platform": "Vercel",
     "project": "avuqo",
-    "deployment_id": "dpl_FwaE9Ke8gTWNnk9g8TxTQ3SpUVvd",
-    "verified_ready_sha": "8c9efa76b07c68da531bb07d387c238d25a19899",
+    "deployment_id": "dpl_7fbdcNQjyoNm8BWQuP2snLXTtVTC",
+    "verified_ready_sha": "5ed419e1f43c2626ce7243c4431887bf8b53dafa",
     "verified_aliases": [
       "www.avuqo.com",
       "avuqo.com"
     ],
-    "verification": "0.5.5 Vercel READY, browser search-to-category navigation and all 25 department links observed. About runtime clock error recorded. 0.5.6 PR #365 consolidated candidate pending production acceptance; prior release evidence retained in active handover.",
+    "verification": "0.5.6 Vercel READY, PR #365 merged; About and four legal pages, legacy sitemap redirect with 214 visible links and Control Centre observed. Tyre price and optional manufacturer queries unavailable. 0.5.7 candidate not released.",
     "status": "verified_at_snapshot_not_live_poll"
   },
   "stack": {
@@ -25,7 +25,7 @@
     "supabase_project_id": "tfoukwcruaamrtgxzshh",
     "local_workdir_windows": "C:\\avuqo"
   },
-  "version_at_snapshot": "0.5.3",
+  "version_at_snapshot": "0.5.6",
   "product_direction": {
     "tagline": "Find what's worth it.",
     "model": "one catalogue for both product comparison and genuine bargain discovery",
@@ -1000,6 +1000,11 @@
     "fixture": "passed",
     "ci": "pending",
     "production_scheduler": "not applied"
+  },
+  "consolidated_057_checkpoint_20261130": {
+    "version": "0.5.7",
+    "status": "candidate_not_deployed",
+    "report": "docs/AVUQO_057_CONSOLIDATED_CHECKPOINT_2026-11-30.md"
   },
   "consolidated_reliability_20261130": {
     "version": "0.5.6",

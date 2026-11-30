@@ -1,0 +1,19 @@
+# AVUQO 0.5.7 consolidated checkpoint
+
+Started from main d798314356f01cc20f64e5a9d45d78ec69fe07bd; production 0.5.6 remains 5ed419e1f43c2626ce7243c4431887bf8b53dafa. This is not an acceptance or release claim.
+
+| Requirement | Candidate state / remaining evidence |
+| --- | --- |
+| 1 Tyre latency | Actual EXPLAIN ANALYZE: old exact 205/55 R16 name query 15,261ms, 49 rows, 24,474 filtered, 768,941 shared hits and 14,970 reads; digest was join filter not index condition. Scalar digest rewrite 234ms and index condition, 49 rows. Brand scalar 6,689ms; JSON projection 1,165ms; guarded size facets 4,953ms; guarded price-low 6,119ms. Cache and load vary. Candidate migration preserves all gates and grants; synthetic PostgreSQL test staged. Need parity, repeated measurements and live execution before release. |
+| 2 Pneus | Existing exact identity and private adapter preserved; source GBP evidence not established. Aggregate DB inspection did not complete; do not infer currency or public eligibility. |
+| 3 Eligible stock | Existing ordinary admission path retained; no inventory expansion yet verified. |
+| 4 Sitemap | Add index and retailer shards (max 4 ordinary shopping pages each), deduplicate canonical slugs and stop on unavailable reads. No new public URL count claimed before live acceptance. |
+| 5 Affiliate | Dormant internal audit of static merchant destinations; validate original publisher/advertiser for embedded destinations, no tracking clicks or redirects, explicit 404/410 only, classify unresolved separately. Exact product source destinations and schedule still need audit and acceptance. |
+| 6 Website prices | Existing feed reconciliation and promotion registry retained; exact website price and campaign SKU evidence outstanding. |
+| 7 Usability | 0.5.6 acceptance preserved; full mobile and dynamic page acceptance outstanding. |
+| 8 Specs | Repository master delivery plan and feature tracker retained; original Master Product Build Specification and supplements require full crosswalk. |
+| 9 Records | Candidate updates across master handovers, machine state, changelog and Control Centre. No production app build or DB migration in this checkpoint. |
+
+Native fixture tests exact size, manufacturer, price ordering, stale digest, rights, invalid dimension, conflict, emergency stop and service-only ACL. Do not loosen source rights, freshness, currency, affiliate or fitment constraints. Continue same candidate branch, then run full CI and release once.
+
+Local validation: CI-placeholder Next production build exit 0; project register passed; full unit suite 831/844, the same 13 legacy Awin, eBay and Petlibro failures as 0.5.6. All eight new unit cases passed. Native PostgreSQL execution remains pending (local psql unavailable); do not call this migration accepted. No production deployment initiated.

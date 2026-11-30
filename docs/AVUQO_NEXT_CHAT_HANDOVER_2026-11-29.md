@@ -1,3 +1,7 @@
+## 30 November 2026 | Consolidated development checkpoint — `0.5.7`
+
+0.5.7 consolidated candidate only: measured tyre reader bottleneck and staged scalar digest + single JSON projection migration; exact-size name read 15,261ms to 234ms scalar prototype, manufacturer 6,689ms scalar-only to 1,165ms projection, guarded size facet 4,953ms and price-low product read 6,119ms under varying cache load. Not sustained SLA proof. Native synthetic acceptance staged; no production migration. Added bounded 4-page per-retailer sitemap shards using existing admitted offers and dormant registered-destination audit without affiliate clicks. Remaining: prove migration parity and sustained performance, Pneus explicit GBP and exact variants, full eligible retailer expansion, product-level source URL and exact website price/promotion reconciliation, full mobile/page acceptance and original specification review. Do not merge or deploy until consolidated release gates; 0.5.6 production remains READY 5ed419e. See docs/AVUQO_057_CONSOLIDATED_CHECKPOINT_2026-11-30.md.
+
 ## 30 November 2026 | Consolidated 0.5.6 continuation
 
 Read the current main and docs/AVUQO_056_CONSOLIDATED_ACCEPTANCE_2026-11-30.md. PR #365 and local reliability work reconciled into one candidate. Local build and 67 targeted checks passed; full suite 823/836, same 13 existing failures as main. Production acceptance pending; do not duplicate this work or create a separate release. Remaining tyre SQL latency and full sitemap coverage, supplier operations and AUTO-CAT remain open.
