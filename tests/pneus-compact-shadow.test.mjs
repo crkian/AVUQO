@@ -112,3 +112,25 @@ test("canonical writer transport preserves fingerprints and all memberships acro
  s.contents.get(s.members.get("sku-0").contentHash).title="corrupted";
  assert.throws(()=>Array.from(pneusCanonicalWriterBatches(s)),/shadow_payload_mismatch/);
 });
+
+test("GBP v2 replay preserves original snapshot digest and legacy normalization",async()=>{
+ const rows=[row("gbp-1"),row("gbp-2","91.25")];
+ const source=input(rows);
+ const legacy=await replayPneusSnapshot(source);
+ const current=await replayPneusSnapshot({...source,normalizationVersion:"gbp_v2"});
+ assert.equal(current.sha256,legacy.sha256);
+ assert.equal(current.excluded,0);
+ assert.equal(legacy.excluded,2);
+ for(const sku of current.members.keys()){
+  const result=restorePneusRow(current,sku);
+  assert.equal(result.currency,"GBP");
+  assert.equal(result.status,"review");
+  assert.equal(result.metadata.currency_source,"pneus_uk_programme_gbp_private_only");
+  assert.equal(result.metadata.source_currency_explicit,false);
+  assert.equal(result.metadata.release_approved,false);
+  assert.equal(result.metadata.source_image_rights_confirmed,false);
+  assert.equal(restorePneusRow(legacy,sku).currency,"");
+ }
+ assert.deepEqual(await replayPneusSnapshot({...source,normalizationVersion:"gbp_v2"}),current);
+ await assert.rejects(replayPneusSnapshot({...source,normalizationVersion:"unknown"}),/invalid_shadow_normalization_version/);
+});
