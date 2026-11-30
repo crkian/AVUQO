@@ -1,3 +1,7 @@
+## [0.5.5] — 30 November 2026
+
+Shared navigation, searchable destination directory, breadcrumbs, 25 department shopping links and scoped tyre facet requests. Recovered against main 014c39c without discarding newer SEO/promotion work. Local candidate; production acceptance pending. No supplier eligibility, rights, database migrations or schedules changed. See docs/AVUQO_NAVIGATION_AND_CATEGORY_ACCEPTANCE_2026-11-30.md for acceptance scope and remaining work.
+
 ## 29 November 2026 | Combined SEO, promotions and affiliate continuity
 
 Combined SEO and promotion candidate: ordinary canonical product metadata and indexing, retailer-specific offer canonical tags (noindex), retail landing indexability, canonical retail shelf links, bounded retailer-balanced product sitemap, Petlibro dated campaign integration from existing sale registry. PR #363 production READY dpl_ZSpjc3hCn24uEawL9bXRKBnEdi3G at d255f237b914503c6c5002c11573b489cda401cb; browser visual acceptance outstanding. Tyres UK last measured 9049 digest-bound technical candidates, not public inventory. Outstanding: complete sharded sitemap and live 404 diagnosis, exact sale SKU evidence and current retailer price comparison, affiliate deep-link resolution and original campaign tracking recovery, tyre read timeouts, Pneus, AUTO-CAT-01–07, Control Centre operational register and job audit. Retain actual supplier-provided affiliate links and existing release gates; never infer discounts or fabricate tracking. Candidate not CI tested or deployed; no database permissions or schedules changed.

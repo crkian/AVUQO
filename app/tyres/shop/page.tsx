@@ -6,6 +6,7 @@ import Footer from "../../../components/layout/Footer";
 import {createAdminClient} from "../../../lib/supabase/admin";
 import styles from "./page.module.css";
 import SizeSelectors from "./SizeSelectors";
+import {tyreShopReadPlan} from "../../../lib/tyres/catalogue";
 
 export const instant=false;
 export const metadata:Metadata={
@@ -71,8 +72,10 @@ async function products(w:number|null,p:number|null,r:number|null,page:number,br
 export default async function TyreShop({searchParams}:{searchParams:Promise<Filters>}){
  await connection();
  const raw=await searchParams,params=queryParams(raw);
- const [result,facets,brands]=await Promise.all([params.valid?products(params.w,params.p,params.r,params.page,params.brand,params.sort):Promise.resolve({entries:[],available:true,hasNext:false}),sizeFacets(),brandFacets(null,null,null)]);
+ const plan=tyreShopReadPlan(params);
+ const [result,facets,matchedBrands]=await Promise.all([plan.products?products(params.w,params.p,params.r,params.page,params.brand,params.sort):Promise.resolve({entries:[] as Tyre[],available:true,hasNext:false}),plan.sizeFacets?sizeFacets():Promise.resolve([]),plan.brandFacets?brandFacets(params.w,params.p,params.r):Promise.resolve([])]);
  const entries=result.entries;
+ const brands=[...new Set([...matchedBrands,...entries.flatMap(t=>t.brand&&t.brand.length<=80?[t.brand]:[])])].sort();
  const matchingFacets=facets.filter(f=>(!params.w||f.width===params.w)&&(!params.p||f.profile===params.p)&&(!params.r||f.rim===params.r));
  const matchingCount=matchingFacets.reduce((sum,f)=>sum+Number(f.listing_count),0);
  const next=result.hasNext&&params.page<2000,shown=entries;
@@ -92,10 +95,10 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
    <h1>Find the exact tyre size.</h1>
    <p className={styles.lead}>Browse supplier tyre SKUs with current authenticated GBP unit prices, genuine source photographs and tracked retailer links. Check the full specification and suitability for your vehicle before buying.</p>
    <p><Link href="/tyres/find">Technical variant finder</Link> · <Link href="/tyres/compare">Compare exact models</Link> · <Link href="/shop/retail">Other retailer shopping</Link></p>
-   <p className={styles.count}>{facets.length?facets.length+" current supplier size combinations":"Current size inventory unavailable; use an exact size link or try again."}</p>
+   <p className={styles.count}>{facets.length?facets.length+" current supplier size combinations":plan.sizeFacets?"Current size inventory unavailable; choose dimensions manually.":"Enter or change the exact dimensions to find matching tyre prices."}</p>
    <form method="get" action="/tyres/shop" className={styles.filters}>
     <SizeSelectors key={JSON.stringify([params.w,params.p,params.r])} facets={facets.map(({width,profile,rim})=>({width,profile,rim}))} initial={{width:params.w,profile:params.p,rim:params.r}}/>
-    <label>Manufacturer<input name="brand" type="search" list="verified-tyre-brands" defaultValue={params.brand} placeholder="All manufacturers" maxLength={80}/><datalist id="verified-tyre-brands">{brands.map(brand=><option key={brand} value={brand}/>)}</datalist></label>
+    <label>Manufacturer<input name="brand" type="search" list="verified-tyre-brands" defaultValue={params.brand} placeholder="Type any manufacturer" maxLength={80}/><datalist id="verified-tyre-brands">{brands.map(brand=><option key={brand} value={brand}/>)}</datalist></label>
     <label>Sort by<select name="sort" defaultValue={params.sort}><option value="name">Product name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
     <button type="submit">Find tyres</button>
     <Link href="/tyres/shop">All available sizes</Link>

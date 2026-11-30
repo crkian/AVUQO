@@ -9,6 +9,7 @@ import {shoppingCatalogueEnabled} from "../../lib/products/shopping-catalogue";
 import {verifiedShopPage} from "../../lib/products/shop-discovery";
 import {SHOP_PAGE_SIZE,SHOP_SORTS,shopHref,type ShopQuery} from "../../lib/products/shop-filters";
 import {cardDescription} from "../../lib/products/listing-description";
+import {BROWSE_DEPARTMENTS} from "../../lib/categories/browse-tree";
 import styles from "./page.module.css";
 export const metadata:Metadata={
  title:"Shop real retailer prices | AVUQO",
@@ -30,6 +31,7 @@ async function ShopResults({searchParams}:{searchParams:Promise<ShopQuery>}){
    <div className={styles.heroActions}>{ordinaryShoppingEnabled&&<Link href="/shop/retail">Shop everyday products <ArrowRight size={16}/></Link>}<Link href="/products">Product guides <ArrowRight size={16}/></Link><Link href="/partners">All retailers <Store size={16}/></Link><Link href="/categories">25 departments <ArrowRight size={16}/></Link><Link href="/tyres/shop">Shop tyres by size <ArrowRight size={16}/></Link></div>
   </div></section>
   <div className={"shell "+styles.content}>
+   <form method="get" action="/shop/retail" className={styles.departmentJump} aria-label="Shop by department"><label>Shop by department<select name="department" defaultValue=""><option value="">All departments</option>{BROWSE_DEPARTMENTS.map(d=><option key={d.slug} value={d.slug}>{d.name}</option>)}</select></label><button type="submit">Browse products <ArrowRight size={16}/></button><Link href="/categories">View all 25 departments</Link></form>
    <form method="get" action="/shop" className={styles.controls} role="search" aria-label="Filter source-verified products">
     <div className={styles.searchField}><Search size={19}/><label htmlFor="shop-query">Search products, brands or models</label>
      <input id="shop-query" type="search" name="q" defaultValue={filters.q} placeholder="For example: Bosch, Makita, toy, phone…" maxLength={80} autoComplete="off"/></div>
@@ -37,7 +39,7 @@ async function ShopResults({searchParams}:{searchParams:Promise<ShopQuery>}){
      <select name="merchant" defaultValue={filters.merchant}><option value="">All participating shops</option>
       {merchants.map(m=><option key={m.value} value={m.value}>{m.label}</option>)}
      </select></label>
-    <label className={styles.selector}><span>Feed category</span>
+    <label className={styles.selector}><span>Retailer category (advanced)</span>
      <select name="category" defaultValue={filters.category}><option value="">All eligible categories</option>
       {categories.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}
      </select></label>

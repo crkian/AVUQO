@@ -187,3 +187,4 @@ button,a,input,select,textarea{touch-action:manipulation}
  .header .avuqo-header-layout{width:calc(100% - 24px);column-gap:6px}
  .avuqo-header-layout .header-actions .auth-menu{gap:4px}
 }
+.location-breadcrumb{padding-block:11px;color:#665b70;font-size:12px}.location-breadcrumb ol{display:flex;align-items:center;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:0}.location-breadcrumb li{display:flex;align-items:center;gap:7px;min-width:0}.location-breadcrumb a{color:#65429b;text-decoration:underline;text-underline-offset:3px}.location-breadcrumb [aria-current]{font-weight:800;overflow-wrap:anywhere}.location-breadcrumb a:focus-visible{outline:2px solid #8542dc;outline-offset:3px}

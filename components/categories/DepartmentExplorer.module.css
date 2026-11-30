@@ -60,3 +60,4 @@
  .menu .list{max-height:200px}
  .menu .topics>div{grid-template-columns:1fr}
 }
+.directLinks{padding:0 25px 20px}.directLinks>strong{display:block;margin-bottom:12px;color:#443750;font-size:14px}.directLinks>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}.directLinks a,.quickShop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px;border-radius:10px;border:1px solid #e6ddeb;background:#faf8fd;color:#443750;font-size:12px;font-weight:800;text-decoration:none;min-height:40px}.directLinks a:hover,.quickShop:hover{background:#eee7f8}.quickShop{margin:3px 3px 3px 0;min-height:32px;padding:4px 8px;color:#5731a8}.directLinks a:focus-visible,.quickShop:focus-visible{outline:2px solid #8542dc;outline-offset:2px}@media(max-width:630px){.directLinks{padding:0 18px 16px}.directLinks>div{grid-template-columns:repeat(2,minmax(0,1fr))}.directLinks a{overflow-wrap:anywhere}}

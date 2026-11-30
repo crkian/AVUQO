@@ -4,15 +4,15 @@ import {usePathname} from "next/navigation";
 import {Compass,ShoppingBag,Scale,Users,Grid3X3,Wrench,CircleDot,Store} from "lucide-react";
 import styles from "../../app/marketplace/marketplace.module.css";
 const entries=[
- {href:"/marketplace",label:"Explore",Icon:Compass},
  {href:"/shop",label:"Shop",Icon:ShoppingBag},
+ {href:"/categories",label:"Categories",Icon:Grid3X3},
  {href:"/partners",label:"Retailers",Icon:Store},
+ {href:"/marketplace",label:"Explore",Icon:Compass},
  {href:"/catalogue",label:"Full catalogue",Icon:Grid3X3},
  {href:"/tools",label:"Tools & DIY",Icon:Wrench},
  {href:"/tyres/shop",label:"Tyres",Icon:CircleDot},
  {href:"/marketplace/compare",label:"Compare",Icon:Scale},
- {href:"/whos-who",label:"Who's Who",Icon:Users},
- {href:"/categories",label:"25 categories",Icon:Grid3X3}
+ {href:"/whos-who",label:"Who's Who",Icon:Users}
 ];
 export default function MarketplaceRibbon(){
  const path=usePathname();

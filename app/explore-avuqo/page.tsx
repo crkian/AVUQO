@@ -4,6 +4,7 @@ import {ArrowRight,CheckCircle2,Compass,Heart,LayoutGrid,ListChecks,Megaphone,Sh
 import Header from "../../components/layout/Header";
 import Footer from "../../components/layout/Footer";
 import styles from "./page.module.css";
+import {SITE_DESTINATIONS} from "../../lib/marketplace/journeys";
 
 export const metadata:Metadata={
  title:"Explore the whole AVUQO website",
@@ -26,7 +27,7 @@ export default function ExploreAvuqoPage(){
     <p className={styles.eyebrow}><Compass size={17} aria-hidden="true"/> YOUR AVUQO TOUR</p>
     <h1>Explore the whole <em>AVUQO experience.</em></h1>
     <p className={styles.intro}>From everyday shopping to groceries, tyres, travel and the tools that help you plan. The website is open to explore while more sources and automation are carefully connected.</p>
-    <div className={styles.heroLinks}><Link href="/shopping" className={styles.primary}>Start shopping <ArrowRight size={18}/></Link><Link href="/categories" className={styles.secondary}>See all categories <ArrowRight size={18}/></Link></div>
+    <div className={styles.heroLinks}><Link href="/shop" className={styles.primary}>Start shopping <ArrowRight size={18}/></Link><Link href="/categories" className={styles.secondary}>See all categories <ArrowRight size={18}/></Link></div>
   </div></section>
   <section className={styles.notice}><div className="shell"><ShieldCheck size={22} aria-hidden="true"/><p><strong>Designed to explore, grounded in evidence.</strong> A live page does not mean every merchant feed, price, image or automatic alert is active. AVUQO only publishes current offers when their source, rights and product checks pass.</p></div></section>
   <section className={`shell ${styles.content}`} aria-labelledby="tour-heading">
@@ -37,6 +38,7 @@ export default function ExploreAvuqoPage(){
     <ul>{links.map(([label,href])=><li key={href+label}><Link href={href}>{label}<ArrowRight size={16} aria-hidden="true"/></Link></li>)}</ul>
    </section>)}</div>
   </section>
+  <section className={`shell ${styles.content}`} aria-labelledby="directory-heading"><div className={styles.heading}><h2 id="directory-heading">Website directory</h2><p>Find a page, shop a department or open a retailer studio. A destination does not guarantee live stock or prices.</p></div><div className={styles.grid}>{(["Page","Department","Retailer"] as const).map(kind=><section key={kind} className={styles.card}><h3>{kind==="Page"?"Pages and tools":kind==="Department"?"Shop all 25 departments":"Retailer studios"}</h3><ul>{SITE_DESTINATIONS.filter(d=>d.kind===kind).map(d=><li key={d.href}><Link href={d.href}>{d.label}<ArrowRight size={16} aria-hidden="true"/></Link></li>)}</ul></section>)}</div></section>
   <section className={styles.bottom}><div className="shell"><div className={styles.bottomGrid}><div><p className={styles.eyebrow}>BEHIND THE SCENES</p><h2>The platform grows without guessing.</h2><p>Our private Control Centre manages feed reviews, marketing and publishing approvals. Those administrative tools are reserved for authorised owners, while everyone can explore the customer experience.</p></div><div className={styles.points}><p><CheckCircle2 size={18}/> Independent comparison principles</p><p><ListChecks size={18}/> Personal planning and shopping tools</p><p><Megaphone size={18}/> Seasonal editorial inspiration</p><p><Watch size={18}/> Watches without promises of unenabled alerts</p><Link href="/trust">How AVUQO builds trust <ArrowRight size={17}/></Link></div></div></div></section>
  </main><Footer/></>;
 }

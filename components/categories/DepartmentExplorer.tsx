@@ -4,15 +4,14 @@ import {ArrowRight,ChevronRight,Search,ShieldCheck} from "lucide-react";
 import {useMemo,useState} from "react";
 import {BROWSE_DEPARTMENTS,DEPARTMENT_GROUPS,departmentHref,topicHref} from "../../lib/categories/browse-tree";
 import {departmentBlueprint,departmentHref as productHref} from "../../lib/products/department-showrooms";
+import {DEPARTMENT_SHOP_LINKS,filterDepartments} from "../../lib/marketplace/journeys";
 import styles from "./DepartmentExplorer.module.css";
 export default function DepartmentExplorer({
  variant="directory",onNavigate
 }:{variant?:"directory"|"menu";onNavigate?:()=>void}){
  const [selectedSlug,setSelectedSlug]=useState("home");
  const [filter,setFilter]=useState("");
- const normalized=filter.trim().toLocaleLowerCase("en-GB");
- const matches=useMemo(()=>BROWSE_DEPARTMENTS.filter(d=>!normalized||
-   [d.name,d.intro,...d.topics].some(t=>t.toLocaleLowerCase("en-GB").includes(normalized))),[normalized]);
+ const matches=useMemo(()=>filterDepartments(filter),[filter]);
  const selected=matches.find(d=>d.slug===selectedSlug)??matches[0];
  const visual=selected&&variant==="directory"?departmentBlueprint(selected.slug)?.visual:undefined;
  const count=BROWSE_DEPARTMENTS.reduce((sum,d)=>sum+d.topics.length,0);
@@ -25,6 +24,7 @@ export default function DepartmentExplorer({
   <label className={styles.filter}><Search size={17}/><span className={styles.srOnly}>Filter departments and topics</span>
    <input value={filter} onChange={event=>setFilter(event.currentTarget.value)} placeholder="Find a department or topic" autoComplete="off"
      aria-label="Filter departments and topics" maxLength={70}/></label>
+  {variant==="directory"&&<nav className={styles.directLinks} aria-label="Shop any department"><strong>Go straight to products</strong><div>{DEPARTMENT_SHOP_LINKS.filter(link=>matches.some(d=>link.href===productHref(d))).map(link=><Link href={link.href} key={link.href} onClick={onNavigate}>{link.label}<ChevronRight size={14}/></Link>)}</div></nav>}
   <div className={styles.columns}>
    <div className={styles.list} aria-label="Departments">
     {DEPARTMENT_GROUPS.map(group=>{
@@ -35,6 +35,7 @@ export default function DepartmentExplorer({
         <button type="button" aria-pressed={selected?.slug===d.slug}
           aria-label={"Show "+d.name+" subcategories"} onClick={()=>setSelectedSlug(d.slug)}
           className={styles.selectButton}>{d.name}<ChevronRight size={14} aria-hidden="true"/></button>
+        {variant==="menu"&&<Link className={styles.quickShop} href={productHref(d)} onClick={onNavigate} aria-label={"Shop "+d.name}>Shop</Link>}
        </div>)}
       </section>:null;
     })}
