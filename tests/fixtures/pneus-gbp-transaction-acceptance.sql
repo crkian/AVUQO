@@ -1,14 +1,14 @@
 -- Synthetic local-only fixture, executed in the existing isolated CI database.
 -- Minimal schema contract for the actual general Awin migration; not full production schema parity.
 begin;
-do $ begin
+do $guard$ begin
  if current_database()<>'avuqo_tyres_ci_synthetic' then raise exception 'Wrong database'; end if;
-end $;
-do $ begin
+end $guard$;
+do $guard$ begin
  if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
  if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
  if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role nologin; end if;
-end $;
+end $guard$;
 create table public.feed_import_runs(id uuid primary key, merchant_id text, filename text, status text, permission_status text,total_count int,review_count int,excluded_count int);
 create table public.large_feed_import_sessions(import_id uuid primary key, completed_at timestamptz,next_sequence int default 0,committed_count int default 0,review_count int default 0,excluded_count int default 0);
 create table public.large_feed_import_chunks(import_id uuid,sequence int,digest text,row_count int,primary key(import_id,sequence));
