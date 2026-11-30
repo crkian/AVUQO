@@ -4,7 +4,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "../../../../lib/supabase/admin";
 import {approvedAwinDownloadUrl} from "../../../../lib/awin/approved-feed-url";
 import {sourceIngestionFailures,evaluateSourceControls} from "../../../../lib/pipeline/source-readiness";
-import {preparePneusPrivateBatch,pneusPrivateHeader} from "../../../../lib/awin/pneus-online-private";
+import {preparePneusPrivateBatch,preparePneusUkGbpBatch,pneusNormalizationVersion,pneusPrivateHeader} from "../../../../lib/awin/pneus-online-private";
 import {csvRowsFromChunks} from "../../../../lib/feed-imports/stream-csv";
 import {recordPrivateCronAttempt} from "../../../../lib/awin/private-cron-recorder";
 import {PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,PNEUS_NAME,PNEUS_PRIVATE_BUCKET,
@@ -85,7 +85,7 @@ async function inspect(text:string){
  let batch:string[][]=[];
  async function validate(){
   if(!header||!batch.length)return;
-  const mapped=preparePneusPrivateBatch(PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,header,batch);
+  const mapped=preparePneusUkGbpBatch(PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,header,batch);
   review+=mapped.filter(x=>x.status==="review").length;
   excluded+=mapped.length-mapped.filter(x=>x.status==="review").length;
   batch=[];
@@ -102,9 +102,7 @@ async function inspect(text:string){
   if(batch.length===PNEUS_BATCH_SIZE)await validate();
  }
  await validate();
- if(!header||count<1||(sourceCurrencyExplicit&&review<1))throw Error("no_eligible_private_rows");
- // Unknown currency remains EXCLUDED and cannot enter a public offer feed.
- if(!sourceCurrencyExplicit&&excluded!==count)throw Error("pneus_currency_quarantine_failed");
+ if(!header||count<1||review<1)throw Error("no_eligible_private_rows");
  return {count,review,excluded,sourceCurrencyExplicit};
 }
 type Job={id:string;state:string;private_import_id:string;validated_total:number;
@@ -176,7 +174,7 @@ async function stageSnapshot(db:Admin,key:string,publisher:string){
 
  const {data:run,error:runError}=await db.from("feed_import_runs")
   .insert({created_by:owners[0].user_id,merchant_id:PNEUS_ADVERTISER_ID,
-   merchant_name:PNEUS_NAME,filename:"GENAWIN__26513__PNEUS_AUTO_"+digest.slice(0,32)+".csv.gz",
+   merchant_name:PNEUS_NAME,filename:"GENAWIN__26513__PNEUS_GBP_V2_"+digest.slice(0,32)+".csv.gz",
    status:"importing",permission_status:"unverified",total_count:0,review_count:0,excluded_count:0})
   .select("id").single();
  if(runError||!run)throw Error("private_run_creation_failed");
@@ -202,6 +200,10 @@ async function stageSnapshot(db:Admin,key:string,publisher:string){
   source_currency_explicit:stats.sourceCurrencyExplicit,no_publication:true};
 }
 async function processSnapshot(db:Admin,job:Job,started:number){
+ const {data:run,error:runError}=await db.from("feed_import_runs").select("filename,merchant_id").eq("id",job.private_import_id).maybeSingle();
+ if(runError||!run||run.merchant_id!==PNEUS_ADVERTISER_ID)throw Error("pneus_normalization_binding_invalid");
+ const version=pneusNormalizationVersion(run.filename,job.snapshot_sha256);
+ const normalize=version==="gbp_v2"?preparePneusUkGbpBatch:preparePneusPrivateBatch;
  const {data:lease,error:claimError}=await db.rpc("claim_private_awin_bulk_job",
   {p_job_id:job.id,p_lease_seconds:110});
  if(claimError)throw Error("private_bulk_claim_rejected");
@@ -224,7 +226,7 @@ async function processSnapshot(db:Admin,job:Job,started:number){
   async function flush(){
    if(!header||!batch.length)return;
    if(await readySource(db)!=="ready")throw Error("permission_revoked");
-   const mapped=preparePneusPrivateBatch(PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,header,batch);
+   const mapped=normalize(PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,header,batch);
    const batchDigest=createHash("sha256").update(JSON.stringify({
     headers:header,rows:batch,feedId:PNEUS_FEED_ID})).digest("hex");
    const {data,error}=await db.rpc("append_general_awin_feed_chunk",{
@@ -322,7 +324,7 @@ async function runPrivatePneus(){
    "invalid_or_duplicate_product_id","source_registry_error",
    "pneus_invalid_column_layout","pneus_required_fields_missing",
    "pneus_unsupported_format","pneus_stock_evidence_missing",
-   "pneus_currency_quarantine_failed","pneus_bad_row_shape",
+   "pneus_normalization_binding_invalid","pneus_bad_row_shape",
    "private_bulk_claim_rejected"
   ]);
   return response({error:"private_pneus_import_unavailable",
