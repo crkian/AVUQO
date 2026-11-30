@@ -34,9 +34,11 @@ test("legacy sitemap redirects to explicit XML catalogue discovery",()=>{
 });
 test("tyre product reads are independent of bounded facet loading",()=>{
  const tyre=readFileSync("app/tyres/shop/page.tsx","utf8");
- assert.match(tyre,/const facetReads=Promise.all/);
- assert.match(tyre,/const result=await/);
- assert.match(tyre,/<TyreFilters params=\{params\} pending=\{facetReads\}/);
+ assert.match(tyre,/const \[facets,brands\]=await Promise.all/);
+ assert.match(tyre,/const pending=plan.products\?products/);
+ assert.match(tyre,/<TyreFilters params=\{params\} pending=\{pending\}/);
+ assert.match(tyre,/<TyreResults params=\{params\} pending=\{pending\}/);
+ assert.match(tyre,/entries.flatMap\(t=>t.brand/);
  assert.match(tyre,/brandFacets\(params.w,params.p,params.r\)/);
  assert.match(tyre,/AbortSignal.timeout\(5000\)/);
  assert.match(tyre,/AbortSignal.timeout\(8000\)/);

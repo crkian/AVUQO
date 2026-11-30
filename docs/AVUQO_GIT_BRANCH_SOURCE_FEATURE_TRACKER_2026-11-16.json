@@ -6534,8 +6534,8 @@
     "public_inventory": "not verified"
   },
   "navigation_findability_20261130": {
-    "status": "candidate_pending_production_acceptance",
-    "summary": "Shared breadcrumbs, searchable public destinations, 25 department shopping links, six mobile shortcuts and scoped tyre facet reads. Preserves retailer evidence and permissions.",
+    "status": "live",
+    "summary": "Shared breadcrumbs, searchable public destinations, 25 department shopping links, six mobile shortcuts and scoped tyre facet reads. Production 8c9efa76b07c68da531bb07d387c238d25a19899 READY; all 25 category shortcuts observed live. Preserves retailer evidence and permissions.",
     "next": "Verify live desktop/mobile customer journeys, tyre RPC reliability and catalogue breadth.",
     "report": "docs/AVUQO_NAVIGATION_AND_CATEGORY_ACCEPTANCE_2026-11-30.md"
   },
@@ -6573,6 +6573,9 @@
     "status": "candidate",
     "summary": "30 November reliability batch: explicit catalogue XML endpoint, legacy permanent redirect, independent tyre facet loading with five-second request bounds and eight-second product request bound, size-specific brand filtering, regression tests. Production DB spot checks at 11:22 UTC returned 593 size combinations and 24,322 supplier listings; 205/55 R16 returned 29 manufacturers and 491 listings; exact Michelin and unfiltered queries succeeded. Counts are not distinct public pages. No SQL optimisation or sustained latency proof; no DB mutations. Pending CI and production acceptance, complete sitemap coverage, Pneus, affiliate destination monitoring, price reconciliation, AUTO-CAT and live Control Centre register.",
     "verified_production_commit": "014c39c1ac29ef4db0a6b5f2605027a5ac128d64",
-    "reconciliation": "Retained selective read plan and independent bounded facets; CI pending."
+    "reconciliation": "PR #365 head 4eee044 reconciled with local 0.5.6: manual tyre filters render independently, optional size/manufacturer queries bounded to five seconds; product reads bounded to eight seconds and shared with brand suggestions. Request-time boundary added to legal/editorial content. Combined CI and live acceptance pending.",
+    "release_version": "0.5.6",
+    "report": "docs/AVUQO_056_CONSOLIDATED_ACCEPTANCE_2026-11-30.md",
+    "next": "Production acceptance, sustained tyre latency and complete sitemap coverage; supplier expansion and all preceding requirements remain open."
   }
 }

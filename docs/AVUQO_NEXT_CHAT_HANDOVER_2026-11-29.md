@@ -1,3 +1,7 @@
+## 30 November 2026 | Consolidated 0.5.6 continuation
+
+Read the current main and docs/AVUQO_056_CONSOLIDATED_ACCEPTANCE_2026-11-30.md. PR #365 and local reliability work reconciled into one candidate. Local build and 67 targeted checks passed; full suite 823/836, same 13 existing failures as main. Production acceptance pending; do not duplicate this work or create a separate release. Remaining tyre SQL latency and full sitemap coverage, supplier operations and AUTO-CAT remain open.
+
 ## 29 November 2026 | Shopping candidate selection performance
 
 Added candidate partial index `offers_shopping_fresh_source_idx` on active, positive-price, in-stock GBP offers by source and last-seen time. Existing scheduler rehearsal timed out at 30 seconds. Index candidate does not change eligibility or permissions. Production installation, representative execution plan and full rollback rehearsal remain outstanding; no measured performance improvement or public product increase claimed.
