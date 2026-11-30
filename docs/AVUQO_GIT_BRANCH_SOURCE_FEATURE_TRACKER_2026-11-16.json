@@ -6534,8 +6534,8 @@
     "public_inventory": "not verified"
   },
   "navigation_findability_20261130": {
-    "status": "candidate_pending_production_acceptance",
-    "summary": "Shared breadcrumbs, searchable public destinations, 25 department shopping links, six mobile shortcuts and scoped tyre facet reads. Preserves retailer evidence and permissions.",
+    "status": "live",
+    "summary": "Shared breadcrumbs, searchable public destinations, 25 department shopping links, six mobile shortcuts and scoped tyre facet reads. Production 8c9efa76b07c68da531bb07d387c238d25a19899 READY; all 25 category shortcuts observed live. Preserves retailer evidence and permissions.",
     "next": "Verify live desktop/mobile customer journeys, tyre RPC reliability and catalogue breadth.",
     "report": "docs/AVUQO_NAVIGATION_AND_CATEGORY_ACCEPTANCE_2026-11-30.md"
   },
@@ -6568,5 +6568,14 @@
     "summary": "Combined SEO and promotion candidate: ordinary canonical product metadata and indexing, retailer-specific offer canonical tags (noindex), retail landing indexability, canonical retail shelf links, bounded retailer-balanced product sitemap, Petlibro dated campaign integration from existing sale registry. PR #363 production READY dpl_ZSpjc3hCn24uEawL9bXRKBnEdi3G at d255f237b914503c6c5002c11573b489cda401cb; browser visual acceptance outstanding. Tyres UK last measured 9049 digest-bound technical candidates, not public inventory. Outstanding: complete sharded sitemap and live 404 diagnosis, exact sale SKU evidence and current retailer price comparison, affiliate deep-link resolution and original campaign tracking recovery, tyre read timeouts, Pneus, AUTO-CAT-01–07, Control Centre operational register and job audit. Retain actual supplier-provided affiliate links and existing release gates; never infer discounts or fabricate tracking. Candidate not CI tested or deployed; no database permissions or schedules changed.",
     "production_storefront_commit": "d255f237b914503c6c5002c11573b489cda401cb",
     "tyre_candidates_last_measured": 9049
+  },
+  "catalogue_reliability_checkpoint_20261130": {
+    "status": "candidate",
+    "summary": "30 November reliability batch: explicit catalogue XML endpoint, legacy permanent redirect, independent tyre facet loading with five-second request bounds and eight-second product request bound, size-specific brand filtering, regression tests. Production DB spot checks at 11:22 UTC returned 593 size combinations and 24,322 supplier listings; 205/55 R16 returned 29 manufacturers and 491 listings; exact Michelin and unfiltered queries succeeded. Counts are not distinct public pages. No SQL optimisation or sustained latency proof; no DB mutations. Pending CI and production acceptance, complete sitemap coverage, Pneus, affiliate destination monitoring, price reconciliation, AUTO-CAT and live Control Centre register.",
+    "verified_production_commit": "014c39c1ac29ef4db0a6b5f2605027a5ac128d64",
+    "reconciliation": "PR #365 head 4eee044 reconciled with local 0.5.6: manual tyre filters render independently, optional size/manufacturer queries bounded to five seconds; product reads bounded to eight seconds and shared with brand suggestions. Request-time boundary added to legal/editorial content. Combined CI and live acceptance pending.",
+    "release_version": "0.5.6",
+    "report": "docs/AVUQO_056_CONSOLIDATED_ACCEPTANCE_2026-11-30.md",
+    "next": "Production acceptance, sustained tyre latency and complete sitemap coverage; supplier expansion and all preceding requirements remain open."
   }
 }

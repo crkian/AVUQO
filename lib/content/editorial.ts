@@ -1,4 +1,5 @@
 import { createClient } from "../supabase/server";
+import { connection } from "next/server";
 export const DEFAULT_EDITORIAL = {
  home: { eyebrow:"Intelligent value discovery", headline:"Find what’s worth it.", description:"Explore shopping guides, grocery lists, travel and useful comparisons. We only call offers verified when real source and price evidence support them.", seoTitle:"AVUQO | Find what's worth it", seoDescription:"Discover value with AVUQO's independent shopping intelligence." },
  about: { eyebrow:"About AVUQO", headline:"Independent intelligence for better buying decisions.", description:"AVUQO is being built to answer a deceptively simple question: is this actually worth it?", seoTitle:"About AVUQO", seoDescription:"Learn about AVUQO's independent value intelligence." },
@@ -17,6 +18,8 @@ export function parseEditorial(raw:unknown):EditorialFields {
 }
 export function defaultsFor(key:EditorialKey):EditorialFields { return {...DEFAULT_EDITORIAL[key]}; }
 export async function publishedEditorial(key:EditorialKey):Promise<EditorialFields> {
+ // Session-dependent reads must run after the request boundary, outside the fallback catch.
+ await connection();
  try { const db=await createClient();const {data,error}=await db.from("editorial_published").select("payload").eq("key",key).maybeSingle();
  return error || !data ? defaultsFor(key) : parseEditorial(data.payload);
  }catch {return defaultsFor(key);}

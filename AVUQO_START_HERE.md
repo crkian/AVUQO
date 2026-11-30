@@ -1,3 +1,7 @@
+## 30 November 2026 | Consolidated reliability — `0.5.6`
+
+Consolidated PR #365 and local 0.5.6: explicit XML sitemap and legacy redirect/robots discovery; immediate tyre manual filters, independent bounded product and optional inventory/manufacturer reads, shared product-derived brand suggestions; request boundaries before managed legal/editorial reads. Preserved all evidence gates and prior PR observations. 0.5.5 production verified at 8c9efa76b07c68da531bb07d387c238d25a19899 (dpl_FwaE9Ke8gTWNnk9g8TxTQ3SpUVvd); live categories displayed all 25 shortcuts. No DB or schedule mutations. Candidate pending combined CI and live acceptance. See docs/AVUQO_056_CONSOLIDATED_ACCEPTANCE_2026-11-30.md.
+
 ## 30 November 2026 | Navigation and category discoverability — `0.5.5`
 
 Shared navigation, searchable destination directory, breadcrumbs, 25 department shopping links and scoped tyre facet requests. Recovered against main 014c39c without discarding newer SEO/promotion work. Local candidate; production acceptance pending. No supplier eligibility, rights, database migrations or schedules changed. See docs/AVUQO_NAVIGATION_AND_CATEGORY_ACCEPTANCE_2026-11-30.md for acceptance scope and remaining work.

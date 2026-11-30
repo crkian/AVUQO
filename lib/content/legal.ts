@@ -1,4 +1,5 @@
 import { createClient } from "../supabase/server";
+import { connection } from "next/server";
 export const LEGAL_SLUGS = ["privacy", "terms", "cookies", "affiliate-disclosure"] as const;
 export type LegalSlug = typeof LEGAL_SLUGS[number];
 export function isLegalSlug(s: string): s is LegalSlug { return (LEGAL_SLUGS as readonly string[]).includes(s); }
@@ -12,6 +13,8 @@ export function validateLegalDoc(raw: unknown): LegalDoc {
  return d;
 }
 export async function getPublishedLegal(slug: LegalSlug): Promise<{ content: LegalDoc; version: number } | null> {
+ // Keep Next's request-time suspension outside the optional-content error handler.
+ await connection();
  try {
   const db = await createClient();
   const { data, error } = await db.from("legal_content_published").select("payload, version").eq("slug",slug).maybeSingle();

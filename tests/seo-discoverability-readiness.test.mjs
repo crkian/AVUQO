@@ -55,7 +55,8 @@ test("live product sitemap and Product JSON-LD inherit current offer admission, 
  const helper=read("lib/site/seo.ts");
  assert.match(helper,/o\.currency==="GBP"/);
  assert.doesNotMatch(helper,/AggregateRating|ratingValue/);
- assert.match(read("app/robots.ts"),/products\/sitemap\.xml/);
+ assert.match(read("app/robots.ts"),/catalogue-sitemap\.xml/);
+ assert.match(read("app/catalogue-sitemap.xml/route.ts"),/import sitemap from "\.\.\/products\/sitemap"/);
 });
 
 test("all crawler and metadata URLs use stable production origin, never ephemeral preview aliases",()=>{

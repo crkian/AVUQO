@@ -4,11 +4,14 @@ import {chooseProductTemplate} from "../lib/products/templates.ts";
 import {tyreBrandSlug,resolveTyreBrand,tyreEvidence,tyreSizeHref,
  tyreSizeQuery,tyreCollections,tyreBrandNames} from "../lib/tyres/catalogue.ts";
 import * as catalogue from "../lib/tyres/catalogue.ts";
-test("only relevant tyre facet queries run for complete or unfiltered searches",()=>{
+test("normal tyre searches run only product reads; inventory discovery is opt-in",()=>{
  assert.equal(typeof catalogue.tyreShopReadPlan,"function");
- assert.deepEqual(catalogue.tyreShopReadPlan({w:null,p:null,r:null,valid:true}),{products:true,sizeFacets:true,brandFacets:false});
- assert.deepEqual(catalogue.tyreShopReadPlan({w:205,p:55,r:16,valid:true}),{products:true,sizeFacets:false,brandFacets:true});
+ assert.deepEqual(catalogue.tyreShopReadPlan({w:null,p:null,r:null,valid:true}),{products:true,sizeFacets:false,brandFacets:false});
+ assert.deepEqual(catalogue.tyreShopReadPlan({w:205,p:55,r:16,valid:true}),{products:true,sizeFacets:false,brandFacets:false});
+ assert.deepEqual(catalogue.tyreShopReadPlan({w:null,p:null,r:null,valid:true},true),{products:true,sizeFacets:true,brandFacets:false});
+ assert.deepEqual(catalogue.tyreShopReadPlan({w:205,p:55,r:16,valid:true},true),{products:true,sizeFacets:false,brandFacets:true});
  assert.deepEqual(catalogue.tyreShopReadPlan({w:205,p:null,r:null,valid:false}),{products:false,sizeFacets:false,brandFacets:false});
+ assert.deepEqual(catalogue.tyreShopReadPlan({w:205,p:null,r:null,valid:false},true),{products:false,sizeFacets:false,brandFacets:false});
 });
 test("brand slugs are predictable, stable and cannot silently merge collisions",()=>{
  assert.equal(tyreBrandSlug("BF Goodrich"),"bf-goodrich");
