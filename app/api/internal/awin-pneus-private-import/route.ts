@@ -150,11 +150,18 @@ async function stageSnapshot(db:Admin,key:string,publisher:string){
  const stats=await inspect(text);
 
  const {data:prior,error:priorError}=await db.from("awin_bulk_import_jobs")
-  .select("id,state").eq("advertiser_id",PNEUS_ADVERTISER_ID)
+  .select("id,state,private_import_id").eq("advertiser_id",PNEUS_ADVERTISER_ID)
   .eq("feed_id",PNEUS_FEED_ID).eq("snapshot_sha256",digest).maybeSingle();
  if(priorError)throw Error("job_lookup_failed");
- if(prior)return {status:prior.state==="completed"?"already_staged":"existing_snapshot",
-  job_id:prior.id,records:stats.count};
+ if(prior){
+  const {data:priorRun,error:priorRunError}=await db.from("feed_import_runs")
+   .select("filename,merchant_id").eq("id",prior.private_import_id).maybeSingle();
+  if(priorRunError||!priorRun||priorRun.merchant_id!==PNEUS_ADVERTISER_ID)
+   throw Error("pneus_normalization_binding_invalid");
+  const version=pneusNormalizationVersion(priorRun.filename,digest);
+  return {status:version==="legacy"?"legacy_snapshot_requires_gbp_reprocessing":prior.state==="completed"?"already_staged":"existing_snapshot",
+   normalization_version:version,job_id:prior.id,records:stats.count,private_only:true,no_publication:true};
+ }
 
  const path=pneusPrivateObjectKey(digest);
  const {error:storageError}=await db.storage.from(PNEUS_PRIVATE_BUCKET)
