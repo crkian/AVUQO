@@ -1022,7 +1022,7 @@
     "public_inventory": "not verified"
   },
   "owner_26_programme_attestation_20261130": {
-    "status": "owner_confirmed_candidate",
+    "status": "owner_confirmed_backend_registered",
     "source": "advertiser-directory (2).csv",
     "total": 26,
     "additional": [
@@ -1063,6 +1063,16 @@
       "BroadbandCoop & MobileCoop": "30943",
       "Your Co-op Energy": "86971"
     },
-    "summary": "Owner confirmed all 26 CSV programmes accepted and authorised for integration on 30 November 2026; 5 new programmes and 4 previously unresolved IDs. Directory feedEnabled is discovery metadata, not observed stock or feed count. Native tyre synthetic acceptance passed CI run 46496184180 job 142121592993 (three success markers). Production performance and new programme feed/source/affiliate/product evidence remain outstanding."
+    "summary": "Owner confirmed all 26 CSV programmes accepted and authorised for integration on 30 November 2026; 5 new programmes and 4 previously unresolved IDs. Directory feedEnabled is discovery metadata, not observed stock or feed count. Native tyre synthetic acceptance passed CI run 46496184180 job 142121592993 (three success markers). Production performance and new programme feed/source/affiliate/product evidence remain outstanding. Live Supabase reconciliation completed: five new rows, four existing identities updated, 26 distinct IDs, 26 recorded owner publication approvals and 26 accepted memberships independently verified. New source discovery and item-level eligibility remain pending; no app deployment.",
+    "backend_verification": {
+      "programmes": 26,
+      "distinct_ids": 26,
+      "owner_approved": 26,
+      "accepted": 26,
+      "inserted": 5,
+      "updated": 4,
+      "observed_on": "2026-11-30",
+      "product_level_evidence_pending": true
+    }
   }
 }
