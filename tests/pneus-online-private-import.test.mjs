@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {pneusPrivateSourceGate,locatePneusFeed,validatePneusIdentity,pneusPrivateObjectKey,
- pneusPrivateHeader,preparePneusPrivateBatch}
+ pneusPrivateHeader,preparePneusPrivateBatch,preparePneusUkGbpBatch}
  from "../lib/awin/pneus-online-private.ts";
 
 const programme={advertiser_id:"15236",joined_programme_observed:true,
@@ -86,4 +86,28 @@ test("Pneus exact advertiser and explicit currency cannot be forged",()=>{
  assert.throws(()=>preparePneusPrivateBatch("12715","26513",leanHeader,[privateRow]),/pneus_exact_feed_required/);
  assert.throws(()=>preparePneusPrivateBatch("15236","26513",leanHeader,[[...privateRow.slice(0,1),"bad","title","80",privateRow[4],"1"]].map(r=>r.map((v,i)=>i===0?"9999":v))),/Cross-advertiser/);
  assert.throws(()=>pneusPrivateHeader(["merchant_id","merchant_id",...leanHeader.slice(2)]),/pneus_invalid_column_layout/);
+});
+
+test("new exact UK feed defaults omitted and blank currency to GBP without publishing",()=>{
+ for(const [header,cells] of [[leanHeader,privateRow],[[...leanHeader,"currency"],[...privateRow,""]]]){
+  const [row]=preparePneusUkGbpBatch("15236","26513",header,[cells]);
+  assert.equal(row.currency,"GBP");
+  assert.equal(row.status,"review");
+  assert.equal(row.price,"89.99");
+  assert.equal(row.metadata.source_currency_explicit,false);
+  assert.equal(row.metadata.currency_source,"pneus_uk_programme_gbp_private_only");
+  assert.equal(row.metadata.source_image_rights_confirmed,false);
+  assert.equal(row.metadata.release_approved,false);
+  assert.equal(row.metadata.tyre_fitment_verified,false);
+ }
+});
+test("GBP v2 preserves explicit currencies and rejects unrelated feeds",()=>{
+ const header=[...leanHeader,"currency"];
+ const [gbp,eur]=preparePneusUkGbpBatch("15236","26513",header,[[...privateRow,"GBP"],[...privateRow.slice(0,1),"other-sku",...privateRow.slice(2),"EUR"]]);
+ assert.equal(gbp.metadata.source_currency_explicit,true);
+ assert.equal(eur.currency,"EUR");
+ assert.equal(eur.status,"excluded");
+ assert.ok(eur.reasons.includes("unexpected_currency"));
+ assert.throws(()=>preparePneusUkGbpBatch("15236","26514",leanHeader,[privateRow]),/pneus_exact_feed_required/);
+ assert.equal(preparePneusPrivateBatch("15236","26513",leanHeader,[privateRow])[0].currency,"");
 });
