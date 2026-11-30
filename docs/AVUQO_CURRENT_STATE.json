@@ -1,4 +1,10 @@
 {
+  "tyre_digest_production_install_20261130": {
+    "status": "production_database_installed_public_content_verified",
+    "summary": "30 November 2026: production tyre digest reader optimisation installed as Supabase migration 20261130202556 (repository source 20261130192249; do not replay; reconcile migration history before release). All three readers optimised; anonymous/authenticated execution denied, service_role allowed, original security modes retained. Exact row parity: 49 name results, 49 price-low second-page results, 29 manufacturer facets, 592 size facets; zero differences. Warm candidate plan times 113 ms, 1.22 s, 1.25 s; earlier exact search 3.62 s. Post-install RPC counts 49/29/592; public /tyres/shop?width=205&profile=55&rim=16 rendered 48 source-verified products and /tyres rendered. Extracted content only, not interactive/mobile acceptance. Rollback docs/rollback/20261130_tyre_current_digest_read_plan_rollback.sql at 695680971ca5f0ec35a24acc29f67725cecbc9ba. No application release. Pneus GBP, variant identity, wider catalogue and consolidated release outstanding.",
+    "installed_version": "20261130202556",
+    "repository_version": "20261130192249"
+  },
   "schema_version": 1,
   "project": "AVUQO",
   "as_of_utc": "2026-11-30",
