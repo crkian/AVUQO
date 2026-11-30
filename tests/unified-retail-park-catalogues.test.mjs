@@ -7,11 +7,11 @@ import {PARTNER_DEPARTMENTS,departmentsForPartner,partnersForDepartment} from ".
 import {DEFAULT_NAVIGATION,isValidNavigation,parseNavigation} from "../lib/content/navigation.ts";
 
 const read=path=>readFileSync(path,"utf8");
-test("retain 25 existing category slugs and all 21 accepted advertiser pages",()=>{
+test("retain 25 existing category slugs and all 26 accepted advertiser pages",()=>{
  assert.equal(BROWSE_DEPARTMENTS.length,25);
  assert.equal(new Set(BROWSE_DEPARTMENTS.map(d=>d.slug)).size,25);
- assert.equal(PARTNERS.length,21);
- assert.equal(PARTNER_BY_SLUG.size,21);
+ assert.equal(PARTNERS.length,26);
+ assert.equal(PARTNER_BY_SLUG.size,26);
  assert.deepEqual(Object.keys(PARTNER_DEPARTMENTS).sort(),PARTNERS.map(p=>p.slug).sort());
  assert.deepEqual(DEPARTMENT_GROUPS.flatMap(g=>g.slugs).sort(),BROWSE_DEPARTMENTS.map(d=>d.slug).sort());
  for(const p of PARTNERS){
@@ -69,7 +69,7 @@ test("existing owner navigation stays valid and legacy customisations survive ne
  assert.ok(updated.groups.some(g=>g.links.some(l=>l.href==="/catalogue")));
  assert.ok(updated.groups.some(g=>g.links.some(l=>l.href==="/partners")));
 });
-test("original design and 21 unique themes persist",()=>{
+test("original design and 26 unique themes persist",()=>{
  const shared=read("app/catalogue/page.module.css");
  const retailer=read("app/partners/partners.module.css");
  const host=read("app/partners/[slug]/page.tsx");
@@ -78,7 +78,7 @@ test("original design and 21 unique themes persist",()=>{
  assert.match(retailer,/AVUQO visual continuity/);
  assert.match(retailer,/var\(--glow\)/);
  assert.match(host,/--accent/);
- assert.equal(new Set(PARTNERS.map(p=>p.accent+p.deep+p.glow)).size,21);
+ assert.equal(new Set(PARTNERS.map(p=>p.accent+p.deep+p.glow)).size,26);
 });
 
 test("cumulative handovers preserve all previous project work, source and branch snapshots",()=>{

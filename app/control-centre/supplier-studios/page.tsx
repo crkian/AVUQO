@@ -25,7 +25,7 @@ export default async function SupplierStudiosReview(){
   <header className={styles.hero}>
    <p className={styles.kicker}>OWNER OPERATIONS / {role.toUpperCase()} / EDITORIAL QUALITY</p>
    <h1>Every supplier deserves a remarkable shop window.</h1>
-   <p>Review the 21 individually authored AVUQO retailer studios, their bespoke visual direction, buying guides and customer journeys. These are AVUQO editorial treatments, not representations of official brand identity or merchant endorsement.</p>
+   <p>Review the 26 individually authored AVUQO retailer studios, their bespoke visual direction, buying guides and customer journeys. These are AVUQO editorial treatments, not representations of official brand identity or merchant endorsement.</p>
    <div className={styles.metrics}>
     <div><b>{studios.length}</b><span>Individual studio designs</span></div>
     <div><b>{studios.reduce((n,s)=>n+s.editorial.chapters.length,0)}</b><span>Distinct buyer-guide modules</span></div>

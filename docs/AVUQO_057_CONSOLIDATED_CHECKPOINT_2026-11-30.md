@@ -1,3 +1,7 @@
+## 30 November 2026 | Owner-confirmed 26-programme expansion (v0.5.7 candidate)
+
+Owner confirms all 26 programmes in advertiser-directory (2).csv accepted for integration and authorised supplier assets within programme terms. Five new: WorldSIM 104675 (directory feed no), Lush Lobster 130141 (yes), Willow Parking 121428 (yes), Rit Concept 131305 (yes), brickzonehub 121692 (no). Resolved Simply MOT 126889, Broadband Genie 12213, BroadbandCoop/MobileCoop 30943, Your Co-op Energy 86971. Public registry, editorial studios, taxonomy and owner register expanded; source-level rights, current stock, exact GBP, authentic tracking URLs and promotion eligibility still require evidence. Directory URLs are official referrals only, not invented affiliate links. Native tyre synthetic acceptance passed CI 46496184180 job 142121592993; production SQL latency and migration remain outstanding. No new DB grants, schedules or production build. Continue existing PR #366 only.
+
 # AVUQO 0.5.7 consolidated checkpoint
 
 Started from main d798314356f01cc20f64e5a9d45d78ec69fe07bd; production 0.5.6 remains 5ed419e1f43c2626ce7243c4431887bf8b53dafa. This is not an acceptance or release claim.

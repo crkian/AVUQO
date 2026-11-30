@@ -1020,5 +1020,49 @@
     "production": "not applied",
     "plan": "pending",
     "public_inventory": "not verified"
+  },
+  "owner_26_programme_attestation_20261130": {
+    "status": "owner_confirmed_candidate",
+    "source": "advertiser-directory (2).csv",
+    "total": 26,
+    "additional": [
+      {
+        "name": "WorldSIM",
+        "id": "104675",
+        "feed_enabled": "no",
+        "scope": "All eligible travel and mobile connectivity plans"
+      },
+      {
+        "name": "Lush Lobster Affiliate Program (UK)",
+        "id": "130141",
+        "feed_enabled": "yes",
+        "scope": "All eligible gifts and retail products"
+      },
+      {
+        "name": "Willow Parking Ltd",
+        "id": "121428",
+        "feed_enabled": "yes",
+        "scope": "All eligible airport parking quotes"
+      },
+      {
+        "name": "Rit Concept",
+        "id": "131305",
+        "feed_enabled": "yes",
+        "scope": "All eligible furniture and soft furnishings"
+      },
+      {
+        "name": "brickzonehub",
+        "id": "121692",
+        "feed_enabled": "no",
+        "scope": "All eligible toys and games"
+      }
+    ],
+    "resolved_ids": {
+      "Simply MOT (UK)": "126889",
+      "Broadband Genie": "12213",
+      "BroadbandCoop & MobileCoop": "30943",
+      "Your Co-op Energy": "86971"
+    },
+    "summary": "Owner confirmed all 26 CSV programmes accepted and authorised for integration on 30 November 2026; 5 new programmes and 4 previously unresolved IDs. Directory feedEnabled is discovery metadata, not observed stock or feed count. Native tyre synthetic acceptance passed CI run 46496184180 job 142121592993 (three success markers). Production performance and new programme feed/source/affiliate/product evidence remain outstanding."
   }
 }

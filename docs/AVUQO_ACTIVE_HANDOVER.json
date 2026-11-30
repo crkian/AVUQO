@@ -2320,9 +2320,9 @@
       ]
     },
     "all_supplier_coverage": {
-      "date_utc": "2026-11-25",
+      "date_utc": "2026-11-30",
       "status": "partial",
-      "rule": "All eligible supplier products, variants and services, independently of deals; recognise promotions separately and connect them to correct product, basket, contract or booking eligibility.",
+      "rule": "All eligible supplier products, variants and services, independently of deals; recognise promotions separately and connect them to correct product, basket, contract or booking eligibility. Owner confirmed all 26 CSV programmes accepted and authorised for integration on 30 November 2026; 5 new programmes and 4 previously unresolved IDs. Directory feedEnabled is discovery metadata, not observed stock or feed count. Native tyre synthetic acceptance passed CI run 46496184180 job 142121592993 (three success markers). Production performance and new programme feed/source/affiliate/product evidence remain outstanding.",
       "production": {
         "sha": "d7f8b96af774c33e01a5957397bcea56f9b65027",
         "deployment": "dpl_3Ut4yGpVaeBz8FR49vhU3BvWViGU",
@@ -2364,7 +2364,7 @@
         },
         {
           "programme_name": "Broadband Genie",
-          "external_account_id": null,
+          "external_account_id": "12213",
           "feeds": 0,
           "listings": null,
           "pending": 0,
@@ -2372,13 +2372,13 @@
           "approvals": 0,
           "matching": 0,
           "scope": "Broadband comparison and white-label journey",
-          "next": "Resolve advertiser ID and approved white-label access; postcode eligibility",
+          "next": "Advertiser ID resolved; and approved white-label access; postcode eligibility",
           "status": "source_discovery_pending",
           "promotional_monitoring": "automatic communications ingestion outstanding"
         },
         {
           "programme_name": "BroadbandCoop & MobileCoop",
-          "external_account_id": null,
+          "external_account_id": "30943",
           "feeds": 0,
           "listings": null,
           "pending": 0,
@@ -2386,7 +2386,7 @@
           "approvals": 0,
           "matching": 0,
           "scope": "Both broadband and mobile ranges",
-          "next": "Resolve advertiser ID; postcode, allowances, contract terms",
+          "next": "Advertiser ID resolved; postcode, allowances, contract terms",
           "status": "source_discovery_pending",
           "promotional_monitoring": "automatic communications ingestion outstanding"
         },
@@ -2560,7 +2560,7 @@
         },
         {
           "programme_name": "Simply MOT (UK)",
-          "external_account_id": null,
+          "external_account_id": "126889",
           "feeds": 0,
           "listings": null,
           "pending": 0,
@@ -2568,7 +2568,7 @@
           "approvals": 0,
           "matching": 0,
           "scope": "MOT booking and other evidenced garage services",
-          "next": "Resolve advertiser ID; vehicle, garage, slot and quote",
+          "next": "Advertiser ID resolved; vehicle, garage, slot and quote",
           "status": "source_discovery_pending",
           "promotional_monitoring": "automatic communications ingestion outstanding"
         },
@@ -2616,7 +2616,7 @@
         },
         {
           "programme_name": "Your Co-op Energy",
-          "external_account_id": null,
+          "external_account_id": "86971",
           "feeds": 0,
           "listings": null,
           "pending": 0,
@@ -2624,7 +2624,77 @@
           "approvals": 0,
           "matching": 0,
           "scope": "All eligible energy tariffs and services",
-          "next": "Resolve advertiser ID; usage, region, standing/unit rates and quote",
+          "next": "Advertiser ID resolved; usage, region, standing/unit rates and quote",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "WorldSIM",
+          "external_account_id": "104675",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible travel and mobile connectivity plans",
+          "next": "Owner accepted; directory feed enabled: no. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "Lush Lobster Affiliate Program (UK)",
+          "external_account_id": "130141",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible gifts and retail products",
+          "next": "Owner accepted; directory feed enabled: yes. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "Willow Parking Ltd",
+          "external_account_id": "121428",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible airport parking quotes",
+          "next": "Owner accepted; directory feed enabled: yes. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "Rit Concept",
+          "external_account_id": "131305",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible furniture and soft furnishings",
+          "next": "Owner accepted; directory feed enabled: yes. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "brickzonehub",
+          "external_account_id": "121692",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible toys and games",
+          "next": "Owner accepted; directory feed enabled: no. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
           "status": "source_discovery_pending",
           "promotional_monitoring": "automatic communications ingestion outstanding"
         }
@@ -8961,7 +9031,7 @@
     "status": "candidate",
     "summary": "Measured tyre digest bottleneck, guarded query-plan migration, bounded retailer sitemap shards, dormant static registered-destination checks; no production mutation.",
     "measurements": "15,261ms baseline exact-size; 234ms scalar digest prototype; 6,689ms scalar manufacturer to 1,165ms projection; guarded size facet 4,953ms and price-low query 6,119ms. Cache/load varies; sustained proof pending.",
-    "next": "Complete native parity and repeatable latency, Pneus explicit GBP and exact comparison, broader inventory, exact retailer website pricing, product-level destination audit, mobile acceptance, original specification crosswalk and one release.",
+    "next": "Native synthetic parity passed; complete repeatable production latency, Pneus explicit GBP and exact comparison, broader inventory, exact retailer website pricing, product-level destination audit, mobile acceptance, original specification crosswalk and one release.",
     "report": "docs/AVUQO_057_CONSOLIDATED_CHECKPOINT_2026-11-30.md"
   },
   "catalogue_reliability_checkpoint_20261130": {
@@ -8973,5 +9043,49 @@
     "release_version": "0.5.6",
     "report": "docs/AVUQO_056_CONSOLIDATED_ACCEPTANCE_2026-11-30.md",
     "next": "Production acceptance, sustained tyre latency and complete sitemap coverage; supplier expansion and all preceding requirements remain open."
+  },
+  "owner_26_programme_attestation_20261130": {
+    "status": "owner_confirmed_candidate",
+    "source": "advertiser-directory (2).csv",
+    "total": 26,
+    "additional": [
+      {
+        "name": "WorldSIM",
+        "id": "104675",
+        "feed_enabled": "no",
+        "scope": "All eligible travel and mobile connectivity plans"
+      },
+      {
+        "name": "Lush Lobster Affiliate Program (UK)",
+        "id": "130141",
+        "feed_enabled": "yes",
+        "scope": "All eligible gifts and retail products"
+      },
+      {
+        "name": "Willow Parking Ltd",
+        "id": "121428",
+        "feed_enabled": "yes",
+        "scope": "All eligible airport parking quotes"
+      },
+      {
+        "name": "Rit Concept",
+        "id": "131305",
+        "feed_enabled": "yes",
+        "scope": "All eligible furniture and soft furnishings"
+      },
+      {
+        "name": "brickzonehub",
+        "id": "121692",
+        "feed_enabled": "no",
+        "scope": "All eligible toys and games"
+      }
+    ],
+    "resolved_ids": {
+      "Simply MOT (UK)": "126889",
+      "Broadband Genie": "12213",
+      "BroadbandCoop & MobileCoop": "30943",
+      "Your Co-op Energy": "86971"
+    },
+    "summary": "Owner confirmed all 26 CSV programmes accepted and authorised for integration on 30 November 2026; 5 new programmes and 4 previously unresolved IDs. Directory feedEnabled is discovery metadata, not observed stock or feed count. Native tyre synthetic acceptance passed CI run 46496184180 job 142121592993 (three success markers). Production performance and new programme feed/source/affiliate/product evidence remain outstanding."
   }
 }
