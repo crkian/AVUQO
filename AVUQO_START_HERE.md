@@ -1,3 +1,7 @@
+## 30 November 2026 | Navigation and category discoverability — `0.5.5`
+
+Shared navigation, searchable destination directory, breadcrumbs, 25 department shopping links and scoped tyre facet requests. Recovered against main 014c39c without discarding newer SEO/promotion work. Local candidate; production acceptance pending. No supplier eligibility, rights, database migrations or schedules changed. See docs/AVUQO_NAVIGATION_AND_CATEGORY_ACCEPTANCE_2026-11-30.md for acceptance scope and remaining work.
+
 ## 29 November 2026 | Candidate shopping security and verification checkpoint
 
 Next.js and matching ESLint config pinned to 16.4.6 with lockfile after initial build stopped on a dependency security advisory. Production dependency audit: 0 vulnerabilities. Fresh CI-configured local production build passed. Targeted shopping regressions 21/21; broad tests 809/822, same 13 failures as exact baseline 808/821. No new failing tests; legacy suite failures remain tracked and are not represented as green. Application version 0.5.4 candidate; production verification and GitHub CI pending.

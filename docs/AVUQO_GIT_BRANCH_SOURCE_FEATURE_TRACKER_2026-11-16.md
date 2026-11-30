@@ -2,9 +2,10 @@
 
 30 November reliability batch: explicit catalogue XML endpoint, legacy permanent redirect, independent tyre facet loading with five-second request bounds and eight-second product request bound, size-specific brand filtering, regression tests. Production DB spot checks at 11:22 UTC returned 593 size combinations and 24,322 supplier listings; 205/55 R16 returned 29 manufacturers and 491 listings; exact Michelin and unfiltered queries succeeded. Counts are not distinct public pages. No SQL optimisation or sustained latency proof; no DB mutations. Pending CI and production acceptance, complete sitemap coverage, Pneus, affiliate destination monitoring, price reconciliation, AUTO-CAT and live Control Centre register.
 
-## 30 November 2026 | Consolidated catalogue reliability checkpoint
 
-30 November consolidated reliability candidate. PR364 production READY dpl_GuFViv2HYMvQRcgXuenSxz6AVDD2 at 014c39c1ac29ef4db0a6b5f2605027a5ac128d64. Live Petlibro offer canonical metadata and campaign visible; GBP 215.99 observed 09:40 UTC. /products/sitemap.xml still 404 and /tyres/shop timed out. Candidate explicit /catalogue-sitemap.xml XML route and robots reference use existing admitted discovery, bounded not complete. Original master PDF directly extracted (26 pages): operating principle automated operation, complete visibility, human override; canonical products and broken affiliate link requirements retained. Batch builds on main only after consolidated CI; outstanding tyre query repair, Pneus, affiliate destination integrity, exact promotional prices, complete sharded sitemap, old sitemap redirect, AUTO-CAT-01–07 and live Development Register. No production database or schedule changes. Candidate not tested/deployed.
+## 30 November 2026 | Navigation and category discoverability — `0.5.5`
+
+Shared navigation, searchable destination directory, breadcrumbs, 25 department shopping links and scoped tyre facet requests. Recovered against main 014c39c without discarding newer SEO/promotion work. Local candidate; production acceptance pending. No supplier eligibility, rights, database migrations or schedules changed. See docs/AVUQO_NAVIGATION_AND_CATEGORY_ACCEPTANCE_2026-11-30.md for acceptance scope and remaining work.
 
 ## 29 November 2026 | Combined SEO, promotions and affiliate continuity
 

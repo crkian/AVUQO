@@ -5,6 +5,7 @@ import { LogOut, Shield, Menu, X, Heart, ShoppingBasket, Store } from "lucide-re
 import MegaNav from "./MegaNav";
 import MobileDock from "./MobileDock";
 import MarketplaceRibbon from "../marketplace/MarketplaceRibbon";
+import LocationBreadcrumb from "./LocationBreadcrumb";
 import {DEFAULT_NAVIGATION,parseNavigation} from "../../lib/content/navigation";
 import {Search as SearchIcon} from "lucide-react";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -87,8 +88,7 @@ export default function Header() {
             placeholder="Search products, guides, groceries..." maxLength={120}
             list="avuqo-search-suggestions"/>
           <datalist id="avuqo-search-suggestions">
-            <option value="Groceries"/><option value="Technology"/><option value="Travel"/>
-            <option value="Home"/><option value="Broadband"/>
+            <option value="Groceries"/><option value="Washing machine"/><option value="Mobile phones"/><option value="Tyres"/><option value="205/55 R16"/><option value="Garden furniture"/><option value="Petlibro"/><option value="Tools"/><option value="Broadband"/><option value="Travel"/>
           </datalist>
           <button type="submit" aria-label="Search">Search</button>
         </form>
@@ -129,6 +129,7 @@ export default function Header() {
       </div>
     </header>
     <Suspense fallback={null}><MarketplaceRibbon/></Suspense>
+    <Suspense fallback={null}><LocationBreadcrumb/></Suspense>
     <Suspense fallback={null}><MobileDock signedIn={!!email}/></Suspense>
     </>
   );

@@ -3,6 +3,13 @@ import assert from "node:assert/strict";
 import {chooseProductTemplate} from "../lib/products/templates.ts";
 import {tyreBrandSlug,resolveTyreBrand,tyreEvidence,tyreSizeHref,
  tyreSizeQuery,tyreCollections,tyreBrandNames} from "../lib/tyres/catalogue.ts";
+import * as catalogue from "../lib/tyres/catalogue.ts";
+test("only relevant tyre facet queries run for complete or unfiltered searches",()=>{
+ assert.equal(typeof catalogue.tyreShopReadPlan,"function");
+ assert.deepEqual(catalogue.tyreShopReadPlan({w:null,p:null,r:null,valid:true}),{products:true,sizeFacets:true,brandFacets:false});
+ assert.deepEqual(catalogue.tyreShopReadPlan({w:205,p:55,r:16,valid:true}),{products:true,sizeFacets:false,brandFacets:true});
+ assert.deepEqual(catalogue.tyreShopReadPlan({w:205,p:null,r:null,valid:false}),{products:false,sizeFacets:false,brandFacets:false});
+});
 test("brand slugs are predictable, stable and cannot silently merge collisions",()=>{
  assert.equal(tyreBrandSlug("BF Goodrich"),"bf-goodrich");
  assert.equal(tyreBrandSlug("HANKOOK"),"hankook");

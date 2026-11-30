@@ -6,7 +6,7 @@ import styles from "./CategoryJourneys.module.css";
 export default function CategoryJourneys({slug}:{slug:string}){
  const department=departmentBySlug(slug);
  const paths=department?departmentJourneys(department):
-  {explore:"/categories",shop:"/products",compare:"/marketplace/compare",whosWho:"/whos-who"};
+  {explore:"/categories",shop:"/shop",compare:"/marketplace/compare",whosWho:"/whos-who"};
  const cards=[
   {title:"Explore",desc:"Ideas and expertise",href:paths.explore},
   {title:"Shop",desc:"Eligible products only",href:paths.shop},

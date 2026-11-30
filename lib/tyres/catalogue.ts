@@ -64,3 +64,7 @@ export function tyreSizeHref(e:TyreEvidence){
  if(!e.width||!e.profile||!e.rim)return "/preview/tyres/sizes";
  return `/preview/tyres/sizes?width=${e.width}&profile=${e.profile}&rim=${e.rim}`;
 }
+export function tyreShopReadPlan(size:{w:number|null;p:number|null;r:number|null;valid:boolean}){
+ const exact=Boolean(size.w&&size.p&&size.r);
+ return {products:size.valid,sizeFacets:size.valid&&!exact,brandFacets:size.valid&&exact};
+}

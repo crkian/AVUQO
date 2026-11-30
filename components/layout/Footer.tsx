@@ -43,6 +43,7 @@ export default function Footer() {
             </nav>
           ))}
         </div>
+        <nav className="avuqo-footer__disclosure" aria-label="Find your way"><strong>Find your way:</strong> <Link href="/shop">Shop products</Link> · <Link href="/categories">All categories</Link> · <Link href="/partners">Retailers</Link> · <Link href="/explore-avuqo">Website directory</Link> · <Link href="/lists">Shopping lists</Link></nav>
         <div className="avuqo-footer__disclosure"><strong>Our promise:</strong> {content.disclosure} <Link href="/affiliate-disclosure">How affiliate links work</Link>.</div>
         <div className="avuqo-footer__bottom"><span>© 2026 AVUQO. All rights reserved. <CookieSettingsButton /> · <Link href="/cookie-preferences">Cookie details</Link> · <Link href="/privacy-centre">Privacy centre</Link> · <Link href="/accessibility">Accessibility</Link></span><span>UK-focused value discovery · Prices and availability can change. Check merchant details before buying.</span></div>
       </div>
