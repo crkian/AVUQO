@@ -120,3 +120,13 @@ test("snapshot version identity rejects unknown filenames and mismatched digests
  assert.throws(()=>pneusNormalizationVersion("GENAWIN__26513__PNEUS_GBP_V2_"+suffix,"b".repeat(64)));
  assert.throws(()=>pneusNormalizationVersion("unknown",digest));
 });
+
+test("same-digest legacy imports are flagged rather than duplicated or claimed GBP-normalized",()=>{
+ const code=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
+ const prior=code.slice(code.indexOf("const {data:prior,error:priorError}"),code.indexOf("const path=pneusPrivateObjectKey(digest)"));
+ assert.ok(prior.includes('.eq("snapshot_sha256",digest)'));
+ assert.ok(prior.includes('pneusNormalizationVersion(priorRun.filename,digest)'));
+ assert.ok(prior.includes('version==="legacy"?"legacy_snapshot_requires_gbp_reprocessing"'));
+ assert.ok(prior.includes('private_only:true,no_publication:true'));
+ assert.doesNotMatch(prior,/\.insert\(|\.update\(|\.delete\(/);
+});
