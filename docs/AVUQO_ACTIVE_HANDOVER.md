@@ -1,5 +1,10 @@
 ## 30 November 2026 | Live 26-programme backend reconciliation
 
+## Mandatory GBP platform policy (30 November 2026)
+
+Owner reconfirmed 30 November 2026: AVUQO is UK-first and GBP is the platform-wide operating and customer-facing currency. Apply to all approved retailers, shopping, bargains, tyres, groceries, travel, experiences, delivery/fitting, affiliate revenue and Control Centre financial reporting. For missing currency use GBP where exact UK feed/programme pricing basis is established; preserve raw source and record basis. Never relabel explicit foreign currency; if conversion is supported retain original currency, rate, timestamp and provenance. Currency default does not waive current price, stock, identity, rights, tracking or emergency controls. Extend existing UK currency policy and ingestion paths, not a parallel system. Implementation and tests outstanding.
+
+
 ## 30 November 2026: production tyre digest reader installation
 
 Production Supabase migration `20261130202556` installed from repository `20261130192249_tyre_current_digest_read_plan.sql`; do not replay before history reconciliation. Three readers verified optimised, service-role only, original security modes preserved. Full-row parity 49 name results, 49 price-low second page, 29 brand facets, 592 size facets, zero differences. Candidate warm plan times 113 ms / 1.22 s / 1.25 s; earlier exact search 3.62 s. Post-install counts 49/29/592. Public tyre shop rendered 48 verified listings and showroom rendered; interactive/mobile checks outstanding. Manual rollback: `docs/rollback/20261130_tyre_current_digest_read_plan_rollback.sql` at `695680971ca5f0ec35a24acc29f67725cecbc9ba`. No application deployment. Next: reconcile migration history, Pneus authenticated GBP and exact variant evidence, wider inventory and combined release acceptance.
