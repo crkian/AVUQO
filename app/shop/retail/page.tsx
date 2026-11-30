@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {publicPageMetadata} from "../../../lib/site/seo";
 import {ArrowRight,Package,ShieldCheck} from "lucide-react";
 import {connection} from "next/server";
 import Header from "../../../components/layout/Header";
@@ -9,7 +10,11 @@ import {PARTNERS} from "../../../lib/partners/advertiser-directory";
 import styles from "../page.module.css";
 // Decide eligibility before streaming HTML; no prerendered price or soft 404.
 export const instant = false;
-export const metadata={title:"Verified retail offers | AVUQO",robots:{index:false,follow:true}};
+export async function generateMetadata({searchParams}:{searchParams:Promise<RetailQuery>}){
+ const input=await searchParams;
+ const filtered=Object.values(input).some(v=>Array.isArray(v)?v.some(Boolean):Boolean(v));
+ return publicPageMetadata({title:"Everyday shopping and retailer prices",description:"Browse current eligible UK retail products by department and retailer. Check product details, availability and prices.",path:"/shop/retail",index:!filtered});
+}
 const money=(n:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
 export default async function RetailShelf({searchParams}:{searchParams:Promise<RetailQuery>}){
  await connection();
@@ -30,7 +35,7 @@ export default async function RetailShelf({searchParams}:{searchParams:Promise<R
  <div className={styles.filterActions}><button type="submit">Search</button><Link href="/shop">Back to shopping</Link></div></form>
  <div className={styles.resultsHeading}><h2>{data.enabled?`${data.offers.length} verified offers on this page`:"Retail prices temporarily unavailable"}</h2><p>Item prices only; delivery may be extra. Use retailer and product filters to narrow large catalogues.</p></div>
  <div className={styles.grid}>{data.offers.map(offer=><article key={offer.offerId} className={styles.card}>
- <Link className={styles.cardPrimary} href={"/shop/offer/"+offer.offerId}><span className={styles.image}>{offer.gallery[0]?<img src={offer.gallery[0]} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<Package size={40} strokeWidth={1.25} aria-hidden="true"/>}</span><span className={styles.cardBody}><small className={styles.brand}>{offer.brand??offer.merchantName}</small><strong>{offer.title}</strong><small>{offer.merchantName}</small>{offer.model&&<small>{offer.model}</small>}<span className={styles.price}>{money(offer.price)}</span><small className={styles.retailStock}><ShieldCheck size={13} aria-hidden="true"/>{offer.stock==="in_stock"?"Supplier reports in stock":"Supplier reports limited stock"}</small><small>SKU {offer.sku}</small><span className={styles.view}>View product details</span></span></Link></article>)}</div>
+ <Link className={styles.cardPrimary} href={"/products/"+offer.slug}><span className={styles.image}>{offer.gallery[0]?<img src={offer.gallery[0]} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<Package size={40} strokeWidth={1.25} aria-hidden="true"/>}</span><span className={styles.cardBody}><small className={styles.brand}>{offer.brand??offer.merchantName}</small><strong>{offer.title}</strong><small>{offer.merchantName}</small>{offer.model&&<small>{offer.model}</small>}<span className={styles.price}>{money(offer.price)}</span><small className={styles.retailStock}><ShieldCheck size={13} aria-hidden="true"/>{offer.stock==="in_stock"?"Supplier reports in stock":"Supplier reports limited stock"}</small><small>SKU {offer.sku}</small><span className={styles.view}>View product details</span></span></Link></article>)}</div>
  {!data.enabled&&<div role="status" className={styles.noItems}><h3>Retail prices are currently unavailable.</h3><p>AVUQO cannot display current offers until its publication and source checks succeed. Your search and filters have been retained.</p><div><Link href={href(data.page)}>Try again</Link><Link href="/partners">Browse retailer studios</Link><Link href="/categories">Browse departments</Link></div></div>}
  {data.enabled&&!data.offers.length&&<div role="status" className={styles.noItems}><h3>No currently verified retail offers on this page.</h3><p>Explore the retailer studio or other suppliers without assuming current prices or stock.</p><div>{selectedPartner&&<Link href={"/partners/"+selectedPartner.slug}>Retailer studio</Link>}<Link href="/shop/retail">All eligible retail listings</Link><Link href="/partners">All retailer and service studios</Link></div></div>}
  <nav className={styles.pagination} aria-label="Retail offer pages">{data.page>1?<Link href={href(data.page-1)}>Previous</Link>:<span/>}<span>Page {data.page}</span>{data.hasNext?<Link href={href(data.page+1)}>Next</Link>:<span/>}</nav>

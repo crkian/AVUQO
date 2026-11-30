@@ -3,6 +3,7 @@
  * originate in specific advertiser emails or publicly inspected official sites.
  * Undocumented affiliate deep-links and unsupported GBP prices are never made up.
  */
+import {RETAILER_SALES} from "../promotions/retailer-sales.ts";
 export type PartnerKind="retail"|"mobile"|"broadband"|"travel"|"motoring"|"energy"|"services";
 export type PartnerLink={label:string;href:string;kind:"approved_awin"|"official";detail?:string};
 export type Partner={
@@ -83,6 +84,7 @@ export function studioForVerifiedMerchant(merchantName:string):Partner|null{
 export type PartnerPromotion={id:string;slug:string;title:string;detail:string;cta:string;href:string;code?:string;startsAt?:string;endsAt?:string;source:string;featured?:boolean};
 /** These are merchant announcements, not independently observed AVUQO price drops. */
 export const PARTNER_PROMOTIONS:readonly PartnerPromotion[]=[
+ ...RETAILER_SALES.filter(sale=>sale.advertiserId==="77952").map(sale=>({id:sale.id,slug:"petlibro",title:"Petlibro: Black Friday and Cyber Monday",detail:"Selected device, bundle and accessory promotions. Codes and prices vary by product and variant; check the official campaign for current eligibility. No blanket discount or exact item reduction is established.",cta:"View Petlibro sale",href:sale.retailerUrl,startsAt:sale.start,endsAt:sale.end,source:sale.evidence,featured:true})),
  {id:"holiday-extras-2026-offer",slug:"holiday-extras",title:"Holiday Extras: eligible booking discounts",detail:"The advertiser's welcome pack advertises up to 25% off a named Gatwick car park, with 10% offers on some other products. Airports, availability and exclusions apply. The embedded affiliate-link discount appears when you search with Holiday Extras; no AVUQO booking prices are quoted.",cta:"Search Holiday Extras",href:HOLIDAY_EXTRAS_AWIN,source:"Holiday Extras welcome pack and discount document, November 2026",featured:true},
  {id:"tooled-up-einhell-2026",slug:"tooled-up",title:"Tooled Up: 15% off qualifying Einhell orders",detail:"Spend £50 or more on Einhell products in one transaction, then enter EIN15PCDD at checkout. One code per order; subject to availability and retailer terms.",cta:"See Einhell offer",href:TOOLED_EINHELL_AWIN,code:"EIN15PCDD",startsAt:"2026-11-16T09:30:00Z",endsAt:"2026-12-31T00:00:00Z",source:"Tooled Up Awin promotional email, 16 November 2026",featured:true},
  {id:"tooled-up-black-friday-2026",slug:"tooled-up",title:"Tooled Up: Black Friday weekly drops",detail:"Retailer campaign runs to 6 December with weekly stock-limited offers. CLAIMFIFTY gives £50 off orders £500+, or CLAIMSEVFY gives £75 off £750+. One voucher per order, not both.",cta:"Explore the retailer campaign",href:TOOLED_BLACK_FRIDAY_AWIN,startsAt:"2026-11-09T09:30:00Z",endsAt:"2026-12-07T00:00:00Z",source:"Tooled Up Awin promotional email, 9 November 2026"},

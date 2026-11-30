@@ -9,3 +9,16 @@ test("dated promotions belong to exact studio and do not change price",()=>{asse
 test("retail shelf preserves admission and provides retailer and category journeys",()=>{assert.match(shelf,/ordinaryShoppingPage/);assert.doesNotMatch(shelf,/if\(!data\.enabled\)redirect/);assert.match(shelf,/!data\.enabled&&<div role="status"/);assert.match(shelf,/href=\{href\(data\.page\)\}>Try again/);assert.match(catalogue,/const empty=\{enabled:false,offers:\[\]/);assert.match(catalogue,/catch\{return empty;\}/);assert.match(shelf,/href="\/partners"/);assert.match(shelf,/href="\/categories"/);assert.match(shelf,/offer\.gallery\[0\]/);assert.match(shelf,/offer\.stock/)});
 
 import "./partner-shelf-layout.test.mjs";
+
+test("canonical ordinary products have indexable individual metadata and supplier offer duplicates remain canonicalised",()=>{
+ const product=readFileSync("app/products/[slug]/page.tsx","utf8");
+ const offer=readFileSync("app/shop/offer/[offerId]/page.tsx","utf8");
+ const sitemap=readFileSync("app/products/sitemap.ts","utf8");
+ assert.match(product,/publicPageMetadata\(\{title:ordinary.title.slice/);
+ assert.match(product,/ordinary.gallery\[0\]/);
+ assert.match(offer,/path:"\/products\/"\+offer.slug,index:false/);
+ assert.match(shelf,/href=\{"\/products\/"\+offer.slug\}/);
+ assert.match(sitemap,/ordinaryShoppingPage\(\{merchant:p.slug\}\)/);
+ assert.match(sitemap,/new Set/);
+ assert.match(sitemap,/page.enabled/);
+});

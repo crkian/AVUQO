@@ -26,7 +26,7 @@ test("supplied own-publisher tracking links cannot be replaced with another publ
  assert.equal(PARTNER_BY_SLUG.get("lyca-mobile")?.advertiserId,"128157");
 });
 test("date-bound PlayPress and Tooled Up promotions expire, undated Holiday Extras terms are not a live price",()=>{
- assert.equal(activePartnerPromotions(new Date("2026-11-19T22:00:00Z")).length,4);
+ assert.deepEqual(activePartnerPromotions(new Date("2026-11-19T22:00:00Z")).map(p=>p.slug).sort(),["holiday-extras","petlibro","playpress-toys","tooled-up","tooled-up"]);
  assert.ok(activePartnerPromotions(new Date("2027-01-02T00:00:00Z")).every(x=>x.slug==="holiday-extras"));
  assert.ok(PARTNER_PROMOTIONS.every(x=>!x.detail.match(/£\d+\.\d+\s*(today|current)/i)));
  assert.ok(PARTNER_PROMOTIONS.some(x=>x.code==="PLAY10"));
