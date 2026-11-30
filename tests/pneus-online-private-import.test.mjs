@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {pneusPrivateSourceGate,locatePneusFeed,validatePneusIdentity,pneusPrivateObjectKey,
- pneusPrivateHeader,preparePneusPrivateBatch,preparePneusUkGbpBatch}
+ pneusPrivateHeader,preparePneusPrivateBatch,preparePneusUkGbpBatch,pneusNormalizationVersion}
  from "../lib/awin/pneus-online-private.ts";
 
 const programme={advertiser_id:"15236",joined_programme_observed:true,
@@ -71,8 +71,9 @@ test("Pneus source without currency is archived only as excluded private evidenc
  assert.equal(row.metadata.release_approved,false);
  assert.equal(row.metadata.canonical_category_approved,false);
  const code=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
- assert.match(code,/preparePneusPrivateBatch\(PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,header,batch\)/);
- assert.match(code,/if\(!sourceCurrencyExplicit&&excluded!==count\)/);
+ assert.match(code,/preparePneusUkGbpBatch\(PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,header,batch\)/);
+ assert.match(code,/pneusNormalizationVersion\(run.filename,job.snapshot_sha256\)/);
+ assert.match(code,/version==="gbp_v2"\?preparePneusUkGbpBatch:preparePneusPrivateBatch/);
  assert.match(code,/no_publication:true/);
 });
 test("Pneus exact advertiser and explicit currency cannot be forged",()=>{
@@ -110,4 +111,12 @@ test("GBP v2 preserves explicit currencies and rejects unrelated feeds",()=>{
  assert.ok(eur.reasons.includes("unexpected_currency"));
  assert.throws(()=>preparePneusUkGbpBatch("15236","26514",leanHeader,[privateRow]),/pneus_exact_feed_required/);
  assert.equal(preparePneusPrivateBatch("15236","26513",leanHeader,[privateRow])[0].currency,"");
+});
+
+test("snapshot version identity rejects unknown filenames and mismatched digests",()=>{
+ const digest="a".repeat(64),suffix=digest.slice(0,32)+".csv.gz";
+ assert.equal(pneusNormalizationVersion("GENAWIN__26513__PNEUS_AUTO_"+suffix,digest),"legacy");
+ assert.equal(pneusNormalizationVersion("GENAWIN__26513__PNEUS_GBP_V2_"+suffix,digest),"gbp_v2");
+ assert.throws(()=>pneusNormalizationVersion("GENAWIN__26513__PNEUS_GBP_V2_"+suffix,"b".repeat(64)));
+ assert.throws(()=>pneusNormalizationVersion("unknown",digest));
 });
