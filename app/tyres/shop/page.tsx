@@ -6,6 +6,7 @@ import Header from "../../../components/layout/Header";
 import Footer from "../../../components/layout/Footer";
 import {createAdminClient} from "../../../lib/supabase/admin";
 import styles from "./page.module.css";
+import {tyreShopReadPlan} from "../../../lib/tyres/catalogue";
 import SizeSelectors from "./SizeSelectors";
 
 export const instant=false;
@@ -69,15 +70,16 @@ async function products(w:number|null,p:number|null,r:number|null,page:number,br
    Number(x.price)>0&&validImage(x.image_url)&&validAffiliate(x.affiliate_url)),available:true,hasNext:data.length>48};
  }catch{return {entries:[],available:false,hasNext:false};}
 }
-async function TyreFilters({params,pending}:{params:ReturnType<typeof queryParams>;pending:Promise<[SizeFacet[],string[]]>}){
- const [facets,brands]=await pending;
+async function TyreFilters({params,pending,entries,plan}:{params:ReturnType<typeof queryParams>;pending:Promise<[SizeFacet[],string[]]>;entries:Tyre[];plan:ReturnType<typeof tyreShopReadPlan>}){
+ const [facets,matchedBrands]=await pending;
+ const brands=[...new Set([...matchedBrands,...entries.flatMap(t=>t.brand&&t.brand.length<=80?[t.brand]:[])])].sort();
  const matchingFacets=facets.filter(f=>(!params.w||f.width===params.w)&&(!params.p||f.profile===params.p)&&(!params.r||f.rim===params.r));
  const matchingCount=matchingFacets.reduce((sum,f)=>sum+Number(f.listing_count),0);
  return <>
-   <p className={styles.count}>{facets.length?facets.length+" current supplier size combinations":"Current size inventory unavailable; use an exact size link or try again."}</p>
+   <p className={styles.count}>{facets.length?facets.length+" current supplier size combinations":plan.sizeFacets?"Current size inventory unavailable; choose dimensions manually.":"Enter or change the exact dimensions to find matching tyre prices."}</p>
    <form method="get" action="/tyres/shop" className={styles.filters}>
     <SizeSelectors key={JSON.stringify([params.w,params.p,params.r])} facets={facets.map(({width,profile,rim})=>({width,profile,rim}))} initial={{width:params.w,profile:params.p,rim:params.r}}/>
-    <label>Manufacturer<input name="brand" type="search" list="verified-tyre-brands" defaultValue={params.brand} placeholder="All manufacturers" maxLength={80}/><datalist id="verified-tyre-brands">{brands.map(brand=><option key={brand} value={brand}/>)}</datalist></label>
+    <label>Manufacturer<input name="brand" type="search" list="verified-tyre-brands" defaultValue={params.brand} placeholder="Type any manufacturer" maxLength={80}/><datalist id="verified-tyre-brands">{brands.map(brand=><option key={brand} value={brand}/>)}</datalist></label>
     <label>Sort by<select name="sort" defaultValue={params.sort}><option value="name">Product name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
     <button type="submit">Find tyres</button>
     <Link href="/tyres/shop">All available sizes</Link>
@@ -89,8 +91,9 @@ async function TyreFilters({params,pending}:{params:ReturnType<typeof queryParam
 export default async function TyreShop({searchParams}:{searchParams:Promise<Filters>}){
  await connection();
  const raw=await searchParams,params=queryParams(raw);
- const facetReads=Promise.all([sizeFacets(),brandFacets(params.w,params.p,params.r)]);
- const result=await (params.valid?products(params.w,params.p,params.r,params.page,params.brand,params.sort):Promise.resolve({entries:[],available:true,hasNext:false}));
+ const plan=tyreShopReadPlan(params);
+ const facetReads=Promise.all([plan.sizeFacets?sizeFacets():Promise.resolve([]),plan.brandFacets?brandFacets(params.w,params.p,params.r):Promise.resolve([])]);
+ const result=await (plan.products?products(params.w,params.p,params.r,params.page,params.brand,params.sort):Promise.resolve({entries:[],available:true,hasNext:false}));
  const entries=result.entries;
  const next=result.hasNext&&params.page<2000,shown=entries;
  const href=(n:number)=>{
@@ -109,7 +112,7 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
    <h1>Find the exact tyre size.</h1>
    <p className={styles.lead}>Browse supplier tyre SKUs with current authenticated GBP unit prices, genuine source photographs and tracked retailer links. Check the full specification and suitability for your vehicle before buying.</p>
    <p><Link href="/tyres/find">Technical variant finder</Link> · <Link href="/tyres/compare">Compare exact models</Link> · <Link href="/shop/retail">Other retailer shopping</Link></p>
-   <Suspense fallback={<p role="status" className={styles.notice}>Checking current size and manufacturer filters…</p>}><TyreFilters params={params} pending={facetReads}/></Suspense>
+   <Suspense fallback={<p role="status" className={styles.notice}>Checking current size and manufacturer filters…</p>}><TyreFilters params={params} pending={facetReads} entries={entries} plan={plan}/></Suspense>
    {!params.valid&&<p role="alert" className={styles.notice}>Select all three dimensions, or clear all filters. A partial size is not a complete tyre match.</p>}
    <p className={styles.notice}><strong>Important:</strong> Supplier product prices exclude delivery, fitting, balancing, valves and disposal unless the retailer confirms those charges. A matching tyre size alone does not certify vehicle fitment, load or speed requirements. Products shown here are retailer listings, not AVUQO-scored deals.</p>
    {result.available&&<p className={styles.count}>{shown.length} currently source-verified products on this page</p>}
