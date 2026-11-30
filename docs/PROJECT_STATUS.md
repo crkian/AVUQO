@@ -1,5 +1,10 @@
 ## 30 November 2026 | Live 26-programme backend reconciliation
 
+## 30 November 2026: production tyre digest reader installation
+
+Production Supabase migration `20261130202556` installed from repository `20261130192249_tyre_current_digest_read_plan.sql`; do not replay before history reconciliation. Three readers verified optimised, service-role only, original security modes preserved. Full-row parity 49 name results, 49 price-low second page, 29 brand facets, 592 size facets, zero differences. Candidate warm plan times 113 ms / 1.22 s / 1.25 s; earlier exact search 3.62 s. Post-install counts 49/29/592. Public tyre shop rendered 48 verified listings and showroom rendered; interactive/mobile checks outstanding. Manual rollback: `docs/rollback/20261130_tyre_current_digest_read_plan_rollback.sql` at `695680971ca5f0ec35a24acc29f67725cecbc9ba`. No application deployment. Next: reconcile migration history, Pneus authenticated GBP and exact variant evidence, wider inventory and combined release acceptance.
+
+
 Guarded Supabase transaction inserted five new programmes and resolved four existing null advertiser IDs without duplication. Independent query confirmed 26 programmes, 26 unique IDs, 26 owner publication approvals and 26 accepted memberships. New source discovery and exact item evidence remain pending; no application deployment. Candidate CI passed at b3b007e8602f710db8f34f7dae0da25f6b49ec9a (run 46500688209). Continue PR #366.
 
 ## 30 November 2026 | Owner-confirmed 26-programme expansion (v0.5.7 candidate)
