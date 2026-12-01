@@ -185,3 +185,12 @@ Remaining: inspect rotation consumers, native database acceptance, full binding 
 Version-aware staging candidate now aligns 100,000-row limit with worker and validates exact journal/archive/filename/session binding on inserts and updates. Native synthetic migration, idempotency, version isolation, private execute grants, failure rollback and two-session concurrency acceptance are included in the existing CI runner.
 
 Both completed successfully; do not treat as new native fixture acceptance. Previous HEAD 5941a10b685c840f6588f39f9068b30683d7a1ef. No production mutation or deployment; PR 366 remains draft. Verify new native and quality jobs, actual service-role grants and historical binding compatibility before migration installation; archive rotation and supplier replay acceptance remain outstanding.
+
+
+## 1 December 2026 | Pneus native acceptance and release preflight
+
+Tested commit 756335ffff26fc9eb8ef26acbc92d8b8acef97b4: quality run 46751969528 and secrets run 46751969480 passed, including native PostgreSQL and two-session concurrency. Read-only live check: 49 snapshot jobs, zero binding mismatches, max 20,016 rows, one pending job, all required service-role grants present and one owner. Distinct digest recovery additionally validates journal normalization version before archive download, bounded cron diagnostic, read-only preflight query and regression contract.
+
+Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.
+
+Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised.

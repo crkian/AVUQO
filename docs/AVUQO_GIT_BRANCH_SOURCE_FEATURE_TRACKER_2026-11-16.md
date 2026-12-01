@@ -1572,3 +1572,12 @@ Branch consolidation, 28 November 2026: owner directs main-only development. Inv
 ## Historical branch reference recovery (28 November 2026)
 
 28 November branch consolidation: preserve 19 original taxonomy, design, eBay test and affiliate SQL reference blobs under docs/historical/branch-recovery with inert .reference extensions and exact source manifest. Do not treat these as current implementation, approved branding or migration authority. All 39 non-main branches compared; secret scanning and archive-removal branch changes match main exactly; tyre build branch had zero unique commits at inventory. These three are initial retirement candidates, subject to rechecking refs and PR status. Other divergent code remains under semantic review. No branch deletion operation exposed; no deletion or database writes performed. Owner directs main-only development. Prior baseline 9d21d82b6d674a41258f2d415f961e7628d1cedb; production and functional test acceptance outstanding.
+
+
+## 1 December 2026 | Pneus native acceptance and release preflight
+
+Tested commit 756335ffff26fc9eb8ef26acbc92d8b8acef97b4: quality run 46751969528 and secrets run 46751969480 passed, including native PostgreSQL and two-session concurrency. Read-only live check: 49 snapshot jobs, zero binding mismatches, max 20,016 rows, one pending job, all required service-role grants present and one owner. Distinct digest recovery additionally validates journal normalization version before archive download, bounded cron diagnostic, read-only preflight query and regression contract.
+
+Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.
+
+Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised.

@@ -33,13 +33,13 @@ export async function recoverPneusSnapshot(slot:"latest"|"previous"){
   if(!await permitted(db))return recoveryResponse({status:"source_rights_or_controls_blocked"},403);
   stage="journal";
   const {data:jobs,error}=await db.from("awin_bulk_import_jobs")
-   .select("id,created_at,state,private_import_id,snapshot_sha256,snapshot_object_key,validated_total,committed_rows")
+   .select("id,created_at,state,private_import_id,snapshot_sha256,snapshot_object_key,validated_total,committed_rows,normalization_version")
    .eq("advertiser_id","15236").eq("feed_id","26513").eq("state","completed")
    .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(1);
   let job=jobs?.[0];
   if(!error&&job&&slot==="previous"){
    const previous=await db.from("awin_bulk_import_jobs")
-    .select("id,created_at,state,private_import_id,snapshot_sha256,snapshot_object_key,validated_total,committed_rows")
+    .select("id,created_at,state,private_import_id,snapshot_sha256,snapshot_object_key,validated_total,committed_rows,normalization_version")
     .eq("advertiser_id","15236").eq("feed_id","26513").eq("state","completed")
     .neq("snapshot_sha256",job.snapshot_sha256)
     .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(1);
@@ -60,6 +60,8 @@ export async function recoverPneusSnapshot(slot:"latest"|"previous"){
    run.status!=="private_review"||run.permission_status!=="unverified"||run.total_count!==job.validated_total||
    !journal.completed_at||journal.committed_count!==job.validated_total||journal.source_digest!==job.snapshot_sha256)
    return recoveryResponse({status:"journal_binding_mismatch"},409);
+  const version=pneusNormalizationVersion(run.filename,job.snapshot_sha256);
+  if(version!==job.normalization_version)return recoveryResponse({status:"journal_binding_mismatch"},409);
   stage="archive";
   if(!await permitted(db))return recoveryResponse({status:"source_rights_or_controls_blocked"},403);
   const {data:blob,error:storageError}=await db.storage.from(PNEUS_PRIVATE_BUCKET).download(job.snapshot_object_key);
@@ -67,7 +69,7 @@ export async function recoverPneusSnapshot(slot:"latest"|"previous"){
    return recoveryResponse({status:"archive_unavailable_or_size_limit"},409);
   stage="replay";
   const snapshot=await replayPneusSnapshot({compressed:new Uint8Array(await blob.arrayBuffer()),
-   sha256:job.snapshot_sha256,expectedRows:job.validated_total,observedAt:job.created_at,normalizationVersion:pneusNormalizationVersion(run.filename,job.snapshot_sha256)});
+   sha256:job.snapshot_sha256,expectedRows:job.validated_total,observedAt:job.created_at,normalizationVersion:version});
   stage="legacy_parity";
   const start=Date.now(),seen=new Set<string>();
   let checked=0,matched=0,mismatched=0,missing=0;
