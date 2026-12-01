@@ -4,10 +4,10 @@ import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "../../../../lib/supabase/admin";
 import {approvedAwinDownloadUrl} from "../../../../lib/awin/approved-feed-url";
 import {sourceIngestionFailures,evaluateSourceControls} from "../../../../lib/pipeline/source-readiness";
-import {preparePneusPrivateBatch,preparePneusUkGbpBatch,pneusNormalizationVersion,pneusPrivateHeader} from "../../../../lib/awin/pneus-online-private";
+import {preparePneusPrivateBatch,preparePneusUkGbpBatch,pneusNormalizationVersion,pneusSnapshotDisposition,pneusPrivateHeader} from "../../../../lib/awin/pneus-online-private";
 import {csvRowsFromChunks} from "../../../../lib/feed-imports/stream-csv";
 import {recordPrivateCronAttempt} from "../../../../lib/awin/private-cron-recorder";
-import {PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,PNEUS_NAME,PNEUS_PRIVATE_BUCKET,
+import {PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,PNEUS_PRIVATE_BUCKET,
  PNEUS_MAX_DOWNLOADED,PNEUS_MAX_EXPANDED,PNEUS_MAX_ROWS,PNEUS_BATCH_SIZE,
  pneusPrivateSourceGate,locatePneusFeed,validatePneusIdentity,pneusPrivateObjectKey
 } from "../../../../lib/awin/pneus-online-private";
@@ -107,7 +107,7 @@ async function inspect(text:string){
 }
 type Job={id:string;state:string;private_import_id:string;validated_total:number;
  snapshot_sha256:string;snapshot_object_key:string;next_sequence:number;committed_rows:number;
- lease_expires_at:string|null};
+ lease_expires_at:string|null;normalization_version:"legacy"|"gbp_v2"};
 type Admin=ReturnType<typeof createAdminClient>;
 async function readySource(db:Admin){
  const [{data:source,error:sourceError},{data:programme,error:programmeError},
@@ -150,18 +150,25 @@ async function stageSnapshot(db:Admin,key:string,publisher:string){
  const stats=await inspect(text);
 
  const {data:prior,error:priorError}=await db.from("awin_bulk_import_jobs")
-  .select("id,state,private_import_id").eq("advertiser_id",PNEUS_ADVERTISER_ID)
-  .eq("feed_id",PNEUS_FEED_ID).eq("snapshot_sha256",digest).maybeSingle();
+  .select("id,state,private_import_id,normalization_version,snapshot_object_key,validated_total").eq("advertiser_id",PNEUS_ADVERTISER_ID)
+  .eq("feed_id",PNEUS_FEED_ID).eq("snapshot_sha256",digest);
  if(priorError)throw Error("job_lookup_failed");
- if(prior){
-  const {data:priorRun,error:priorRunError}=await db.from("feed_import_runs")
-   .select("filename,merchant_id").eq("id",prior.private_import_id).maybeSingle();
-  if(priorRunError||!priorRun||priorRun.merchant_id!==PNEUS_ADVERTISER_ID)
+ const versions: {id:string;state:string;version:"legacy"|"gbp_v2"}[]=[];
+ for(const job of prior??[]){
+  const [{data:run,error:runError},{data:session,error:sessionError}]=await Promise.all([
+   db.from("feed_import_runs").select("filename,merchant_id").eq("id",job.private_import_id).maybeSingle(),
+   db.from("large_feed_import_sessions").select("source_digest").eq("import_id",job.private_import_id).maybeSingle()
+  ]);
+  if(runError||sessionError||!run||!session||run.merchant_id!==PNEUS_ADVERTISER_ID||
+   session.source_digest!==digest||job.snapshot_object_key!==pneusPrivateObjectKey(digest)||job.validated_total!==stats.count)
    throw Error("pneus_normalization_binding_invalid");
-  const version=pneusNormalizationVersion(priorRun.filename,digest);
-  return {status:version==="legacy"?"legacy_snapshot_requires_gbp_reprocessing":prior.state==="completed"?"already_staged":"existing_snapshot",
-   normalization_version:version,job_id:prior.id,records:stats.count,private_only:true,no_publication:true};
+  const version=pneusNormalizationVersion(run.filename,digest);
+  if(version!==job.normalization_version)throw Error("pneus_normalization_binding_invalid");
+  versions.push({id:job.id,state:job.state,version});
  }
+ const disposition=pneusSnapshotDisposition(versions);
+ if(disposition.action==="reuse")return {status:disposition.state==="completed"?"already_staged":"existing_snapshot",
+  normalization_version:"gbp_v2",job_id:disposition.jobId,records:stats.count,private_only:true,no_publication:true};
 
  const path=pneusPrivateObjectKey(digest);
  const {error:storageError}=await db.storage.from(PNEUS_PRIVATE_BUCKET)
@@ -179,37 +186,18 @@ async function stageSnapshot(db:Admin,key:string,publisher:string){
   .select("user_id").eq("role","owner").limit(2);
  if(ownerError||!owners||owners.length!==1)throw Error("owner_attribution_unavailable");
 
- const {data:run,error:runError}=await db.from("feed_import_runs")
-  .insert({created_by:owners[0].user_id,merchant_id:PNEUS_ADVERTISER_ID,
-   merchant_name:PNEUS_NAME,filename:"GENAWIN__26513__PNEUS_GBP_V2_"+digest.slice(0,32)+".csv.gz",
-   status:"importing",permission_status:"unverified",total_count:0,review_count:0,excluded_count:0})
-  .select("id").single();
- if(runError||!run)throw Error("private_run_creation_failed");
- const {error:sessionError}=await db.from("large_feed_import_sessions")
-  .insert({import_id:run.id,source_digest:digest});
- if(sessionError){
-  await db.from("feed_import_runs").delete().eq("id",run.id);
-  throw Error("private_import_session_failed");
- }
- const {data:job,error:jobError}=await db.from("awin_bulk_import_jobs").insert({
-  advertiser_id:PNEUS_ADVERTISER_ID,feed_id:PNEUS_FEED_ID,
-  state:"snapshot_ready",snapshot_sha256:digest,snapshot_object_key:path,
-  observed_rows:stats.count,validated_total:stats.count,
-  chunk_size:PNEUS_BATCH_SIZE,private_import_id:run.id
- }).select("id").single();
- if(jobError||!job){
-  // Do not leave an orphaned import if competing cron invocations raced.
-  await db.from("large_feed_import_sessions").delete().eq("import_id",run.id);
-  await db.from("feed_import_runs").delete().eq("id",run.id);
-  throw Error("private_bulk_job_creation_failed");
- }
- return {status:"snapshot_ready",job_id:job.id,records:stats.count,review:stats.review,excluded:stats.excluded,
-  source_currency_explicit:stats.sourceCurrencyExplicit,no_publication:true};
+ const {data:job,error:jobError}=await db.rpc("stage_pneus_gbp_snapshot",
+  {p_digest:digest,p_rows:stats.count,p_owner:owners[0].user_id});
+ if(jobError||!job||typeof job.id!=="string")throw Error("private_bulk_job_creation_failed");
+ return {status:job.reused?(job.state==="completed"?"already_staged":"existing_snapshot"):"snapshot_ready",
+  job_id:job.id,normalization_version:"gbp_v2",reprocessing:disposition.reprocessing,records:stats.count,
+  review:stats.review,excluded:stats.excluded,source_currency_explicit:stats.sourceCurrencyExplicit,no_publication:true};
 }
 async function processSnapshot(db:Admin,job:Job,started:number){
  const {data:run,error:runError}=await db.from("feed_import_runs").select("filename,merchant_id").eq("id",job.private_import_id).maybeSingle();
  if(runError||!run||run.merchant_id!==PNEUS_ADVERTISER_ID)throw Error("pneus_normalization_binding_invalid");
  const version=pneusNormalizationVersion(run.filename,job.snapshot_sha256);
+ if(version!==job.normalization_version||job.snapshot_object_key!==pneusPrivateObjectKey(job.snapshot_sha256))throw Error("pneus_normalization_binding_invalid");
  const normalize=version==="gbp_v2"?preparePneusUkGbpBatch:preparePneusPrivateBatch;
  const {data:lease,error:claimError}=await db.rpc("claim_private_awin_bulk_job",
   {p_job_id:job.id,p_lease_seconds:110});
@@ -296,7 +284,7 @@ async function runPrivatePneus(){
     private_only:true,no_database_writes:true,no_product_downloads:true});
   stage="job_lookup";
   const {data:pending,error}=await db.from("awin_bulk_import_jobs")
-   .select("id,state,private_import_id,validated_total,snapshot_sha256,snapshot_object_key,next_sequence,committed_rows,lease_expires_at")
+   .select("id,state,private_import_id,validated_total,snapshot_sha256,snapshot_object_key,next_sequence,committed_rows,lease_expires_at,normalization_version")
    .eq("advertiser_id",PNEUS_ADVERTISER_ID).eq("feed_id",PNEUS_FEED_ID)
    .in("state",["snapshot_ready","running","retryable"])
    .order("created_at",{ascending:true}).limit(1);

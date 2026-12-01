@@ -35,8 +35,17 @@ export async function recoverPneusSnapshot(slot:"latest"|"previous"){
   const {data:jobs,error}=await db.from("awin_bulk_import_jobs")
    .select("id,created_at,state,private_import_id,snapshot_sha256,snapshot_object_key,validated_total,committed_rows")
    .eq("advertiser_id","15236").eq("feed_id","26513").eq("state","completed")
-   .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(2);
-  const job=jobs?.[slot==="latest"?0:1];
+   .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(1);
+  let job=jobs?.[0];
+  if(!error&&job&&slot==="previous"){
+   const previous=await db.from("awin_bulk_import_jobs")
+    .select("id,created_at,state,private_import_id,snapshot_sha256,snapshot_object_key,validated_total,committed_rows")
+    .eq("advertiser_id","15236").eq("feed_id","26513").eq("state","completed")
+    .neq("snapshot_sha256",job.snapshot_sha256)
+    .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(1);
+   if(previous.error)return recoveryResponse({status:"completed_snapshot_unavailable"},409);
+   job=previous.data?.[0];
+  }
   if(error||!job||job.state!=="completed"||!Number.isSafeInteger(job.validated_total)||
    job.validated_total<1||job.validated_total>25000||job.committed_rows!==job.validated_total||
    !/^[a-f0-9]{64}$/.test(job.snapshot_sha256)||job.snapshot_object_key!==pneusPrivateObjectKey(job.snapshot_sha256))

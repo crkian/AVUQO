@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {pneusPrivateSourceGate,locatePneusFeed,validatePneusIdentity,pneusPrivateObjectKey,
- pneusPrivateHeader,preparePneusPrivateBatch,preparePneusUkGbpBatch,pneusNormalizationVersion}
+ pneusPrivateHeader,preparePneusPrivateBatch,preparePneusUkGbpBatch,pneusNormalizationVersion,pneusSnapshotDisposition}
  from "../lib/awin/pneus-online-private.ts";
 
 const programme={advertiser_id:"15236",joined_programme_observed:true,
@@ -121,12 +121,16 @@ test("snapshot version identity rejects unknown filenames and mismatched digests
  assert.throws(()=>pneusNormalizationVersion("unknown",digest));
 });
 
-test("same-digest legacy imports are flagged rather than duplicated or claimed GBP-normalized",()=>{
+test("versioned staging allows legacy reprocessing and reuses GBP v2",()=>{
+ const legacy={id:"old",state:"completed",version:"legacy"};
+ const current={id:"new",state:"completed",version:"gbp_v2"};
+ assert.deepEqual(pneusSnapshotDisposition([]),{action:"stage",reprocessing:false});
+ assert.deepEqual(pneusSnapshotDisposition([legacy]),{action:"stage",reprocessing:true});
+ assert.deepEqual(pneusSnapshotDisposition([legacy,current]),{action:"reuse",jobId:"new",state:"completed"});
+ assert.throws(()=>pneusSnapshotDisposition([current,{...current,id:"duplicate"}]));
  const code=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
- const prior=code.slice(code.indexOf("const {data:prior,error:priorError}"),code.indexOf("const path=pneusPrivateObjectKey(digest)"));
- assert.ok(prior.includes('.eq("snapshot_sha256",digest)'));
- assert.ok(prior.includes('pneusNormalizationVersion(priorRun.filename,digest)'));
- assert.ok(prior.includes('version==="legacy"?"legacy_snapshot_requires_gbp_reprocessing"'));
- assert.ok(prior.includes('private_only:true,no_publication:true'));
- assert.doesNotMatch(prior,/\.insert\(|\.update\(|\.delete\(/);
+ assert.match(code,/pneusSnapshotDisposition\(versions\)/);
+ assert.match(code,/db\.rpc\("stage_pneus_gbp_snapshot"/);
+ assert.match(code,/version!==job\.normalization_version/);
+ assert.doesNotMatch(code,/\.insert\(/);
 });
