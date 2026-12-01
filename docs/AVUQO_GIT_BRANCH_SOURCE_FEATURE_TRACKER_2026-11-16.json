@@ -6647,5 +6647,15 @@
       "observed_on": "2026-11-30",
       "product_level_evidence_pending": true
     }
+  },
+  "pneus_versioned_native_candidate_20261201": {
+    "status": "partial",
+    "summary": "Version-aware staging candidate now aligns 100,000-row limit with worker and validates exact journal/archive/filename/session binding on inserts and updates. Native synthetic migration, idempotency, version isolation, private execute grants, failure rollback and two-session concurrency acceptance are included in the existing CI runner.",
+    "prior_head": "5941a10b685c840f6588f39f9068b30683d7a1ef",
+    "prior_quality_run": 46747146510,
+    "prior_secrets_run": 46747146711,
+    "prior_checks": "Both completed successfully; do not treat as new native fixture acceptance.",
+    "production": "No production mutation or deployment; PR 366 remains draft.",
+    "next": "Verify new native and quality jobs, actual service-role grants and historical binding compatibility before migration installation; archive rotation and supplier replay acceptance remain outstanding."
   }
 }
