@@ -152,3 +152,11 @@ export function pneusNormalizationVersion(filename:unknown,digest:string):"legac
  if(filename==="GENAWIN__26513__PNEUS_GBP_V2_"+suffix)return "gbp_v2";
  throw Error("pneus_normalization_binding_invalid");
 }
+
+/** Choose a versioned import without replacing historical source evidence. */
+export function pneusSnapshotDisposition(jobs:readonly {id:string;state:string;version:"legacy"|"gbp_v2"}[]){
+ const current=jobs.filter(job=>job.version==="gbp_v2");
+ if(current.length>1)throw Error("pneus_normalization_binding_invalid");
+ if(current[0])return {action:"reuse" as const,jobId:current[0].id,state:current[0].state};
+ return {action:"stage" as const,reprocessing:jobs.some(job=>job.version==="legacy")};
+}
