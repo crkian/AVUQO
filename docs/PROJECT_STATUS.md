@@ -1950,3 +1950,8 @@ Candidate uses immutable SHA-256 keyed normalized-row payloads, independent SKU 
 ## 2 December 2026 | Terminal private import reconciliation
 
 Candidate claim RPC now atomically reconciles already finished exact Pneus private imports with an expired/no active lease, validated source binding, matching record counts and review/excluded totals. Ordinary claim ceiling and source controls preserved; terminal-only repair can recover exhausted attempts without reopening imports. Worker returns terminal outcome without reappend or download and resumes by committed row count rather than rounded chunk capacity. Native acceptance and live read-only reconciliation preflight still required. No production mutation or deployment. PR 366 consolidated batch.
+
+
+## 2 December 2026 | Native terminal reconciliation acceptance
+
+Added isolated PostgreSQL fixture exercising the actual candidate claim RPC with expired and active leases, exhausted retries, emergency stop, invalid row parity, terminal journal recovery, repeat rejection and role grants. Hardened null handling for request and checkpoint validation. Fixture is wired into native CI, not yet executed or accepted. No live mutation or deployment; batch PR 366 only. Real pending job preflight and wider retailer coverage remain outstanding.

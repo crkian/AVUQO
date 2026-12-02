@@ -17,7 +17,7 @@ declare
  s public.large_feed_import_sessions%rowtype;
  v_token uuid;
 begin
- if p_job_id is null or p_lease_seconds not between 30 and 120 then
+ if p_job_id is null or p_lease_seconds is null or p_lease_seconds not between 30 and 120 then
   raise exception 'Invalid private lease request';
  end if;
  select * into j from public.awin_bulk_import_jobs where id=p_job_id for update;
@@ -57,16 +57,16 @@ begin
   where c.control_key='global_emergency_stop' and c.enabled=true
  ) then raise exception 'Awin source ingestion or emergency stop blocks private bulk claim'; end if;
  select * into r from public.feed_import_runs where id=j.private_import_id for update;
- if r.id is null or r.merchant_id<>j.advertiser_id
-    or r.filename not like ('GENAWIN__'||j.feed_id||'__%')
-    or r.status not in ('importing','private_review') or r.permission_status<>'unverified'
+ if r.id is null or r.merchant_id is distinct from j.advertiser_id
+    or r.filename is null or r.filename not like ('GENAWIN__'||j.feed_id||'__%')
+    or r.status is null or r.status not in ('importing','private_review') or r.permission_status is distinct from 'unverified'
  then raise exception 'Private import identity/status mismatch'; end if;
  select * into s from public.large_feed_import_sessions
  where import_id=j.private_import_id for update;
  if s.import_id is null
-    or s.source_digest<>j.snapshot_sha256
-    or s.next_sequence<j.next_sequence
-    or s.committed_count<j.committed_rows
+    or s.source_digest is distinct from j.snapshot_sha256
+    or s.next_sequence is null or s.next_sequence<j.next_sequence
+    or s.committed_count is null or s.committed_count<j.committed_rows
     or s.committed_count>j.validated_total
     or s.committed_count>250*s.next_sequence
  then raise exception 'Private import checkpoint mismatch'; end if;
