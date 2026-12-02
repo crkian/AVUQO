@@ -118,11 +118,12 @@ export async function stageLiveAwinCanonicalCandidates(
   .select("id,import_id,merchant_product_id,title,price,currency,brand,category,status,metadata,image_url")
   .eq("import_id",input.importId).eq("merchant_id",input.advertiser)
   .eq("status","review")
-  .contains("metadata",{live_feed_digest:input.digest});
+  .contains("metadata",{live_feed_digest:input.digest,feed_id:input.feed,live_feed_verification:"exact_authenticated_feed_digest_rechecked"})
+  .gte("metadata->>live_feed_verified_at",new Date(Date.now()-15*60_000).toISOString());
  // When a rotating cohort submits exact newly verified SKUs, do NOT let
  // an earlier digest-matched cohort monopolise the first 100 rows.
  if(input.merchantProductIds)query=query.in("merchant_product_id",input.merchantProductIds);
- const {data:rows,error}=await query.order("created_at",{ascending:false}).limit(100);
+ const {data:rows,error}=await query.order("metadata->>live_feed_verified_at",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:true}).limit(100);
  if(error)return {status:"private_review_unavailable",eligible:0,canonicalAccepted:0,canonicalRejected:0};
  const checked=Date.now();
  const ready=(rows??[]).map(r=>toFreshVerifiedAwinRaw(r,input.advertiser,input.feed,input.digest,checked))

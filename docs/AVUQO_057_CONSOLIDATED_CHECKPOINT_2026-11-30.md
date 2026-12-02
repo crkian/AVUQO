@@ -86,3 +86,7 @@ Expanded conservative retail classification with specific furniture, appliances,
 ## 2 December 2026 | Programme discovery reconciliation candidate
 
 Reconciled the owner-facing Awin discovery register with the 26-programme roster while preserving the original 16 historical observations. Ten additional identities are shown separately from source-registry membership confirmation; no source rights or feed publication permissions inferred. Updated reconciliation, dashboard labels and regression coverage. Prior classification batch fc4580b passed quality run 46967550660 and secrets run 46967550491. New CI pending; no live inventory or deployment claimed.
+
+## 2 December 2026 | Exact fresh conversion candidate window
+
+Quality run 46970626145 failed two stale 16-programme count assertions; security passed. Updated feed matrix and private import regression counts and owner matrix label. Canonical conversion now filters exact feed metadata and sorts fresh verification timestamps first before its bounded read, preventing older or other-feed rows from consuming the 100-row candidate window. Existing identity, rights, currency and publication gates unchanged. CI pending; no live inventory change or deployment claimed.

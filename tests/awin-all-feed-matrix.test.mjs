@@ -10,8 +10,8 @@ const feeds=[
 ];
 test("all accepted advertiser programmes are represented even without available feeds",()=>{
  const m=buildAwinFeedMatrix(feeds);
- assert.equal(joinedAwinAdvertisers.length,16);
- assert.equal(m.groups.length,16);
+ assert.equal(joinedAwinAdvertisers.length,26);
+ assert.equal(m.groups.length,26);
  assert.equal(m.programmesWithFeeds,2);
  assert.equal(m.feedsCount,3);
  assert.ok(m.groups.some(g=>g.count===0));
@@ -40,7 +40,7 @@ test("live Control Centre uses existing owner-only server route and formats safe
  assert.match(page,/requireControlCentreAccess\(\)/);
  assert.match(page,/robots:\{index:false,follow:false\}/);
  assert.match(route,/getUser\(\)/);
- assert.match(form,/All 16 accepted programmes/);
+ assert.match(form,/All 26 accepted programmes/);
  assert.match(form,/Copy filtered redacted feed CSV/);
  assert.match(form,/buildAwinFeedMatrix/);
  assert.match(form,/No active feed in supplied inventory/);

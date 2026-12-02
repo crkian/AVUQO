@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {joinedAwinAdvertisers,joinedInSource,joinedName} from "../lib/awin/joined-catalogue.ts";
 
-test("all sixteen observed joined advertisers can be selected for private import",()=>{
- assert.equal(joinedAwinAdvertisers.length,16);
+test("all 26 owner-confirmed advertisers can be selected for private import",()=>{
+ assert.equal(joinedAwinAdvertisers.length,26);
  assert.equal(joinedName("12715"),"Tyres UK");
  assert.equal(joinedName("15236"),"Tyres Pneus Online UK");
  assert.equal(joinedName("77952"),"Petlibro UK Affiliate Program");
  assert.equal(joinedName("69178"),null);
+ assert.equal(joinedName("131305"),"Rit Concept");
+ assert.equal(joinedInSource({},"131305"),false);
 });
 test("private import requires exact joined status in current source registry",()=>{
  const sample={awin_advertisers:[{advertiser_id:"12715",joined_programme_observed:true},{advertiser_id:"15236",joined_programme_observed:false}]};
