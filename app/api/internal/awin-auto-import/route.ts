@@ -25,6 +25,7 @@ const approvedFeedPairs=new Map([
  ["736:48599","Cadbury Gifts Direct UK shopping feed (private only)"],
  ["45747:F1356","Craft Buddy Google-retail feed (private only)"],
  ["45747:109997","Craft Buddy standard retail feed (private only)"],
+ ["131305:F5200","Rit Concept Google retail feed (private only)"],
  ["101445:F5142","PlayPress Toys UK Google retail feed (private only)"],
  ["101445:96428","PlayPress Toys UK standard retail feed (private only)"],
  ["77952:109051","Petlibro UK sale feed (private only)"],
@@ -248,9 +249,9 @@ export async function POST(request:NextRequest){
  if(advertiser==="31539"&&!mozillionPhysicalFeedAllowed(advertiser,feed,
    feedRow[idx("Feed Name")]??""))
   return reply({error:"Mozillion non-handset or renamed feed blocked from physical import"},422);
- if(!((/^(F1356|F5142)$/.test(feed)&&
+ if(!((/^(F1356|F5142|F5200)$/.test(feed)&&
   /^google$/i.test(feedRow[idx("Datafeed Format")]?.trim()??""))||
-  (!/^(F1356|F5142)$/.test(feed)&&
+  (!/^(F1356|F5142|F5200)$/.test(feed)&&
    /^(awin|standard)$/i.test(feedRow[idx("Datafeed Format")]?.trim()??""))))
   return reply({error:"Feed format not supported by pilot"},422);
  let downloaded:Uint8Array,filename:string;
@@ -291,7 +292,7 @@ export async function POST(request:NextRequest){
   // raw columns. All rows are projected to <=120 validated fields before staging.
   const rawColumnBound=(advertiser==="31539"&&feed==="74135")||
    ((advertiser==="45747"&&feed==="F1356")||
-    (advertiser==="101445"&&feed==="F5142"))?256:120;
+    (advertiser==="101445"&&feed==="F5142")||(advertiser==="131305"&&feed==="F5200"))?256:120;
   for await(const row of parseRows(csv,delimiter,rawColumnBound)){
    if(!header){header=row.map(v=>v.trim());rawColumnCount=header.length;parseStage="rows";}
    else{

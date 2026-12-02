@@ -59,7 +59,8 @@ export function normalizePilotAwinFeed(advertiser:string,feedId:string,header:st
   return {header:projected,rows:projectedRows,currencySource:"feed_column" as const};
  }
  if((advertiser==="45747"&&feedId==="F1356")||
-    (advertiser==="101445"&&feedId==="F5142")){
+    (advertiser==="101445"&&feedId==="F5142")||
+    (advertiser==="131305"&&feedId==="F5200")){
   if(header.length<6||header.length>256||new Set(header).size!==header.length)
    throw Error("invalid_google_retail_columns");
   const required=["advertiser_id","id","title","price","availability","aw_deep_link"];

@@ -3,6 +3,7 @@ import {useState} from "react";
 const tasks=[
  ["petlibro","Petlibro"],["mozillion","Mozillion"],
  ["cadbury","Cadbury Gifts"],["craftbuddy","Craft Buddy"],
+ ["rit_concept","Rit Concept · Google"],
  ["playpress_google","PlayPress Toys · Google"],["playpress_standard","PlayPress Toys · Awin"],
  ["petlibro_sale","Petlibro · Sale feed"],["petlibro_hero","Petlibro · Hero SKUs"],
  ["petlibro_standard","Petlibro · Standard feed"],
@@ -72,7 +73,7 @@ export default function OwnerAwinRunNow(){
   }catch{
    setResults(v=>({...v,[task]:"Private task unavailable. Check server logs."}));
   }finally{
-   if(task==="portfolio_stage_next")setRotationStep(v=>(v+1)%10);
+   if(task==="portfolio_stage_next")setRotationStep(v=>(v+1)%11);
    setBusy(null);
   }
  }

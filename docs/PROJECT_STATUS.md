@@ -1995,3 +1995,7 @@ Quality run 46970626145 failed two stale 16-programme count assertions; security
 ## 2 December 2026 | Expanded-roster feed boundary
 
 Quality run 46971185807 failed a stale digest-only bridge assertion; security passed. Updated assertion to require exact digest, feed ID and authenticated verification. Hardened shared general feed parser for the expanded 26-programme roster: explicitly route newly recorded service advertisers and dedicated tyre suppliers away from ordinary physical-product classification, and reject mismatched supplied data_feed_id before private record creation. No new feed is approved or public stock claimed. This is a prerequisite for wider authenticated adapters, not completed retailer admission. CI pending.
+
+## 2 December 2026 | Rit Concept bounded feed candidate
+
+Added observed Rit Concept exact Google pair 131305:F5200 (4,995 listed on 2 Dec) to bounded private importer, Google schema projection, scheduled rotation and owner Run Now. Canonical bridge allows this exact pair only with explicit GBP evidence and positive product-specific classification; no default department for this retailer. Existing authenticated digest, stock, publisher and source gates retained. Rotation expanded to 11 positions. Lush Lobster F4553 (15,671 listed) remains large-feed candidate. SQL conversion queue and database-side import admission have not been expanded or verified; runtime preflight and CI pending, no public inventory growth claimed.
