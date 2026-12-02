@@ -68,6 +68,32 @@ begin
  if not exists(select 1 from avuqo_compact_shadow.versioned_snapshots where digest=new.digest and normalization_version=new.normalization_version and sealed_at is not null) then raise exception 'unsealed versioned archive' using errcode='23514'; end if;
  return null;
 end $$;
+create function avuqo_compact_shadow.guard_versioned_snapshot() returns trigger
+language plpgsql security invoker set search_path=pg_catalog as $
+declare n bigint; e bigint;
+begin
+ if tg_op='DELETE' then raise exception 'versioned snapshot deletion prohibited' using errcode='23514'; end if;
+ if tg_op='INSERT' then
+  if new.sealed_at is not null then raise exception 'cannot insert sealed versioned snapshot' using errcode='23514'; end if;
+  return new;
+ end if;
+ if old.sealed_at is not null or new.sealed_at is null or (to_jsonb(old)-'sealed_at') is distinct from (to_jsonb(new)-'sealed_at') then raise exception 'versioned snapshot immutable' using errcode='23514'; end if;
+ select count(*),count(*) filter(where normalized_row->>'status'='excluded') into n,e
+ from avuqo_compact_shadow.versioned_memberships where digest=old.digest and normalization_version=old.normalization_version;
+ if n<>old.expected_rows or e<>old.expected_excluded then raise exception 'versioned snapshot incomplete' using errcode='23514'; end if;
+ return new;
+end $;
+create function avuqo_compact_shadow.guard_versioned_member_insert() returns trigger
+language plpgsql security invoker set search_path=pg_catalog as $
+declare s avuqo_compact_shadow.versioned_snapshots%rowtype;
+begin
+ select * into s from avuqo_compact_shadow.versioned_snapshots where digest=new.digest and normalization_version=new.normalization_version for update;
+ if not found or s.sealed_at is not null then raise exception 'versioned membership not writable' using errcode='23514'; end if;
+ if new.normalized_row->>'merchant_product_id' is distinct from new.sku or new.normalized_row is distinct from avuqo_compact_shadow.legacy_row(s.import_id,new.sku) then raise exception 'versioned membership parity mismatch' using errcode='23514'; end if;
+ return new;
+end $;
+create trigger versioned_snapshot_immutable before insert or update or delete on avuqo_compact_shadow.versioned_snapshots for each row execute function avuqo_compact_shadow.guard_versioned_snapshot();
+create trigger versioned_member_insert before insert on avuqo_compact_shadow.versioned_memberships for each row execute function avuqo_compact_shadow.guard_versioned_member_insert();
 create constraint trigger versioned_commit_guard after insert or update on avuqo_compact_shadow.versioned_snapshots deferrable initially deferred for each row execute function avuqo_compact_shadow.require_versioned_seal();
 create trigger versioned_members_immutable before update or delete on avuqo_compact_shadow.versioned_memberships for each row execute function avuqo_compact_shadow.deny_mutation();
 revoke all on all functions in schema avuqo_compact_shadow from public,anon,authenticated,service_role;

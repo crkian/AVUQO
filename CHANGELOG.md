@@ -1949,3 +1949,8 @@ Candidate migration preserves the digest-only dormant database pilot as legacy-o
 ## 2 December 2026 | Durable version-keyed archive candidate
 
 Added separate private version-keyed snapshot and membership tables, DBA-only begin/append/seal functions, exact journal/session/archive binding, normalized row parity, deferred seal and immutable membership guard. Existing v1 untouched. This is a full-row parity evidence candidate, not yet pooled compact storage; native tests, snapshot mutation guards, runtime replay and CI acceptance remain required. No migration applied, retention authorised or public release. Continue PR 366 as consolidated batch.
+
+
+## 2 December 2026 | Versioned archive native acceptance candidate
+
+Added snapshot sealing/immutability and membership insertion parity guards, plus native synthetic two-version round trip, tamper rejection and privilege checks in the existing CI runner. External rights predicate is stubbed in this fixture; real rights and supplier replay remain separate acceptance requirements. No production migration or storage cutover. Full-row storage remains an interim design, compact pooling outstanding. PR 366 consolidated only; latest CI not yet verified.
