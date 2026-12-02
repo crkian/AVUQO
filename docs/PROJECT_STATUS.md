@@ -1991,3 +1991,7 @@ Reconciled the owner-facing Awin discovery register with the 26-programme roster
 ## 2 December 2026 | Exact fresh conversion candidate window
 
 Quality run 46970626145 failed two stale 16-programme count assertions; security passed. Updated feed matrix and private import regression counts and owner matrix label. Canonical conversion now filters exact feed metadata and sorts fresh verification timestamps first before its bounded read, preventing older or other-feed rows from consuming the 100-row candidate window. Existing identity, rights, currency and publication gates unchanged. CI pending; no live inventory change or deployment claimed.
+
+## 2 December 2026 | Expanded-roster feed boundary
+
+Quality run 46971185807 failed a stale digest-only bridge assertion; security passed. Updated assertion to require exact digest, feed ID and authenticated verification. Hardened shared general feed parser for the expanded 26-programme roster: explicitly route newly recorded service advertisers and dedicated tyre suppliers away from ordinary physical-product classification, and reject mismatched supplied data_feed_id before private record creation. No new feed is approved or public stock claimed. This is a prerequisite for wider authenticated adapters, not completed retailer admission. CI pending.

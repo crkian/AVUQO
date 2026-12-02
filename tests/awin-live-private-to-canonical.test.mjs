@@ -59,7 +59,7 @@ test("bridge uses the one existing scoring pipeline and cannot auto-publish firs
  assert.equal(awinRecheckLimit("51"),20);
  // Every canonical batch must be bound to the digest that an authenticated
  // Awin download just verified, regardless of historical created_at order.
- assert.match(stage,/\.contains\("metadata",\{live_feed_digest:input\.digest\}\)/);
+ assert.match(stage,/\.contains\("metadata",\{live_feed_digest:input\.digest,feed_id:input\.feed,live_feed_verification:"exact_authenticated_feed_digest_rechecked"\}\)/);
  assert.match(stage,/if\(!privateMode&&!activeMode\)/);
  assert.match(worker,/attestUnchangedLiveRows/);
  assert.match(worker,/\.is\("reviewed_at",null\)\.eq\("currency","GBP"\)/);
