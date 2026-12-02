@@ -1983,3 +1983,7 @@ Quality run 46965191950: build, deployment safety and secret checks passed; nati
 ## 2 December 2026 | Retail classification and shopping navigation candidate
 
 Expanded conservative retail classification with specific furniture, appliances, audio, photography, craft materials, pet accessories, sports and office product evidence; retained ambiguity review and existing rules. Retailer studios now expose department-filtered shopping links derived from independently admitted ordinary offers on the current page, and department shelves link to canonical product URLs. No source approvals, publication gates, inventory claims or database changes. CI and browser acceptance pending; wider feed conversion and ordinary admission remain open.
+
+## 2 December 2026 | Programme discovery reconciliation candidate
+
+Reconciled the owner-facing Awin discovery register with the 26-programme roster while preserving the original 16 historical observations. Ten additional identities are shown separately from source-registry membership confirmation; no source rights or feed publication permissions inferred. Updated reconciliation, dashboard labels and regression coverage. Prior classification batch fc4580b passed quality run 46967550660 and secrets run 46967550491. New CI pending; no live inventory or deployment claimed.
