@@ -1934,3 +1934,8 @@ Tested commit 756335ffff26fc9eb8ef26acbc92d8b8acef97b4: quality run 46751969528 
 Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.
 
 Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised.
+
+
+## 2 December 2026 | Pneus dual-normalization archive candidate
+
+Offline compact evidence now carries explicit normalization versions and supports independent legacy/GBP v2 reconstruction from one physical digest. Cross-normalization retailer deltas are rejected. Synthetic round-trip and tampering tests added to existing CI suite. Durable compact DB remains dormant and digest-only; no storage cutover, deletion or publication authorised. Previous candidate 0ec486f passed quality and secrets workflows. Pending private job and wider supplier expansion remain outstanding. Keep consolidated PR 366 and update permanent records alongside implementation; new CI pending.

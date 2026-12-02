@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {gzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
-import {replayPneusSnapshot,restorePneusRow,comparePneusSnapshots,buildPneusShadowLedger,restorePneusLedgerSnapshot,pneusCanonicalWriterBatches} from "../lib/awin/pneus-compact-shadow.mjs";
+import {replayPneusSnapshot,restorePneusRow,comparePneusSnapshots,buildPneusShadowLedger,restorePneusLedgerSnapshot,pneusCanonicalWriterBatches,buildPneusNormalizationPair,restorePneusNormalizationPair} from "../lib/awin/pneus-compact-shadow.mjs";
 import {preparePneusPrivateBatch} from "../lib/awin/pneus-online-private.ts";
 const header=["merchant_id","merchant_product_id","product_name","search_price","in_stock",
  "last_updated","description","delivery_cost","aw_deep_link"];
@@ -133,4 +133,22 @@ test("GBP v2 replay preserves original snapshot digest and legacy normalization"
  }
  assert.deepEqual(await replayPneusSnapshot({...source,normalizationVersion:"gbp_v2"}),current);
  await assert.rejects(replayPneusSnapshot({...source,normalizationVersion:"unknown"}),/invalid_shadow_normalization_version/);
+});
+
+test("same physical archive independently restores legacy and GBP normalization without price deltas",async()=>{
+ const i=input([row("same"),row("other","92.00")]);
+ const legacy=await replayPneusSnapshot(i),current=await replayPneusSnapshot({...i,normalizationVersion:"gbp_v2"});
+ const pair=JSON.parse(JSON.stringify(buildPneusNormalizationPair(legacy,current)));
+ assert.equal(pair.retentionAuthorized,false);
+ assert.equal(pair.snapshots[0].sha256,pair.snapshots[1].sha256);
+ for(const original of [legacy,current]){
+  const restored=restorePneusNormalizationPair(pair,original.normalizationVersion);
+  for(const sku of original.members.keys())assert.deepEqual(restorePneusRow(restored,sku),restorePneusRow(original,sku));
+ }
+ assert.throws(()=>comparePneusSnapshots(legacy,current),/shadow_cross_version_comparison/);
+ assert.throws(()=>buildPneusNormalizationPair(current,legacy),/shadow_normalization_pair_invalid/);
+ const tampered=structuredClone(pair);tampered.snapshots[1].members[0][0]="wrong-sku";
+ assert.throws(()=>restorePneusNormalizationPair(tampered,"gbp_v2"),/shadow_normalization_membership_mismatch/);
+ const corrupted=structuredClone(pair);corrupted.snapshots[1].excluded++;
+ assert.throws(()=>restorePneusNormalizationPair(corrupted,"legacy"),/shadow_exclusion_count_mismatch/);
 });
