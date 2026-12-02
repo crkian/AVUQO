@@ -1975,3 +1975,7 @@ Expanded bounded oldest-first private live recheck discovery from 300 rows to at
 ## 2 December 2026 | Bounded multi-cohort catalogue conversion
 
 Existing minute conversion worker now processes up to three distinct cohorts per claimed run when the existing AWIN_CATALOGUE_SCALE_ENABLED opt-in is enabled (up to 150 selected rows versus 50). Default remains one cohort of 20. Rotates slots, deduplicates exact cohorts, stops on rejection and does not start new work after a 90-second budget. Existing atomic claim and canonical gates retained. Aggregated multi-feed counts are not attributed to a single retailer. No actual live growth or CI acceptance claimed; no production deployment. Existing release line only. Next: ordinary catalogue, category and navigation coverage.
+
+## 2 December 2026 | Consolidated CI repair candidate
+
+Quality run 46965191950: build, deployment safety and secret checks passed; native compact archive SQL failed on two malformed dollar delimiters, retailer rotation and live recheck tests expected superseded source shapes. Corrected both SQL function delimiters and aligned regression assertions with exact newest observation, 1–5,000 row eligibility, global automation gate and four 300-row bounded discovery windows. Existing rights and write limits retained. CI required; no live inventory growth, production migration or deployment claimed. Next: ordinary catalogue admission, category coverage and navigation on PR #366.

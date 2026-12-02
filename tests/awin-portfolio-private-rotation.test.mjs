@@ -12,7 +12,11 @@ test("scheduled private cohort only selects observed accepted physical retail fe
  assert.match(worker,/membership_status==="accepted"/);
  assert.match(worker,/\.from\("awin_feed_update_observations"\)/);
  assert.match(worker,/freshCutoff=now-48\*3600_000/);
- assert.match(worker,/Number\(o\.listed_products\)<=5000/);
+ assert.match(worker,/\.find\(o=>o\.advertiser_id===pair\.advertiser&&o\.feed_id===pair\.feed\)/);
+ assert.match(worker,/Number\.isSafeInteger\(Number\(observed\.listed_products\)\)/);
+ assert.match(worker,/Number\(observed\.listed_products\)<1\|\|Number\(observed\.listed_products\)>5000/);
+ assert.match(worker,/process\.env\.AWIN_AUTO_IMPORT_ENABLED!=="true"/);
+ assert.match(worker,/\.order\("observed_at",\{ascending:false\}\)/);
  for(const pair of ["101445","77952","45747","736","31539"])assert.ok(worker.includes(pair));
  for(const restricted of ["12715","15236","3496","128157","118401"])
   assert.doesNotMatch(worker,new RegExp('advertiser:"'+restricted+'"'));

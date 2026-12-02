@@ -64,7 +64,12 @@ test("bridge uses the one existing scoring pipeline and cannot auto-publish firs
  assert.match(worker,/attestUnchangedLiveRows/);
  assert.match(worker,/\.is\("reviewed_at",null\)\.eq\("currency","GBP"\)/);
  assert.match(worker,/\.order\("metadata->>live_feed_verified_at",\{ascending:true,nullsFirst:true\}\)/);
- assert.match(worker,/\.order\("merchant_product_id",\{ascending:true\}\)\.limit\(300\)/);
+ assert.match(worker,/const windowSize=300;/);
+ assert.match(worker,/const maxPages=4;/);
+ assert.match(worker,/for\(let page=0;page<maxPages;page\+\+\)/);
+ assert.match(worker,/\.order\("merchant_product_id",\{ascending:true\}\)\.order\("id",\{ascending:true\}\)/);
+ assert.match(worker,/\.range\(page\*windowSize,\(page\+1\)\*windowSize-1\)/);
+ assert.match(worker,/if\(seenIds\.has\(old\.id\)\)continue/);
  assert.match(worker,/if\(verifiedSkus\.length>=budget\)break/);
  assert.match(worker,/awinRecheckLimit\(process\.env\.AWIN_PRIVATE_RECHECK_LIMIT\)/);
  assert.match(worker,/merchantProductIds:verifiedSkus/);
