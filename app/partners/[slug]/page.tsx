@@ -14,6 +14,7 @@ import {PartnerStudioHero,PartnerStudioNavigation,PartnerStudioNotebook,PartnerS
 import {PARTNERS,partnerFor,activePartnerPromotions,isApprovedPartnerLink,partnerHref} from "../../../lib/partners/advertiser-directory";
 import {departmentsForPartner,partnersForDepartment} from "../../../lib/partners/catalogue-taxonomy";
 import styles from "../partners.module.css";
+import {departmentBySlug} from "../../../lib/categories/browse-tree";
 import PartnerQuoteJourney from "../../../components/partners/PartnerQuoteJourney";
 
 type Props={params:Promise<{slug:string}>};
@@ -76,6 +77,7 @@ export default async function PartnerDetail({params}:Props){
  const theme={"--accent":partner.accent,"--deep":partner.deep,"--glow":partner.glow} as CSSProperties;
  const namedLinks=partner.links.filter(isApprovedPartnerLink);
  const categories=departmentsForPartner(partner.slug);
+ const stockedDepartments=[...new Set((ordinary?.offers??[]).map(o=>o.department))].flatMap(key=>{const d=departmentBySlug(key);return d?[d]:[];});
  const related=categories.length?partnersForDepartment(categories[0].slug).filter(p=>p.slug!==partner.slug).slice(0,5):[];
  return <><Header/>
   <main className={styles.page} style={theme}>
@@ -87,6 +89,7 @@ export default async function PartnerDetail({params}:Props){
    <PartnerStudioProducts partner={partner} studio={studio} products={studioProducts}/>
    {(partner.kind==="retail"||partner.slug==="mozillion")&&partner.advertiserId&&<div className={styles.shell}><Link href={"/shop/retail?merchant="+encodeURIComponent(partner.slug)}>Browse current ordinary shopping listings from {partner.name}</Link></div>}
    <div className={styles.shell+" "+styles.main}>
+    {stockedDepartments.length>0&&<section className={styles.section} aria-label="Shop current retailer departments"><h2>Shop this retailer by department</h2><p className={styles.sectionIntro}>Departments represented by eligible ordinary offers on this studio page.</p><div className={styles.relatedStores}>{stockedDepartments.map(d=><Link key={d.slug} className={styles.relatedStore} href={"/shop/retail?"+new URLSearchParams({merchant:partner.slug,department:d.slug}).toString()}><strong>{d.name}</strong><span aria-hidden="true">›</span></Link>)}</div></section>}
     <PartnerQuoteJourney partner={partner}/>
     <div className={styles.twoCols}>
      <section className={styles.section}>

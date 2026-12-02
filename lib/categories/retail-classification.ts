@@ -2,6 +2,18 @@
  * title is a fallback, and ambiguous evidence is explicitly reviewable.
  * No service, tyre quote or publication permission is inferred. */
 const RULES: readonly [string,string,RegExp][]=[
+ ["home","Furniture",/\b(?:sofas?|armchairs?|wardrobes?|bookcases?|sideboards?|dining tables?|chests of drawers|bed frames?|mattresses)\b/i],
+ ["home","Domestic appliances",/\b(?:washing machines?|dishwashers?|tumble dryers?|fridge freezers?|microwaves?|air fryers?|kettles?|toasters?)\b/i],
+ ["tech","Photography & video",/\b(?:digital cameras?|camera lenses|tripods?|camcorders?|action cameras?)\b/i],
+ ["tech","Audio & Hi-Fi",/\b(?:soundbars?|bluetooth speakers?|amplifiers?|turntables?|hi.fi)\b/i],
+ ["crafts","Craft supplies & materials",/\b(?:crochet hooks?|knitting needles?|embroidery hoops?|watercolour paints?|polymer clay|resin moulds?)\b/i],
+ ["pets","Pet accessories",/\b(?:aquarium filters?|cat trees?|scratching posts?|dog leads?|dog harnesses?|pet carriers?)\b/i],
+ ["sports-fitness","Sports equipment",/\b(?:tennis rackets?|cricket bats?|golf clubs?|exercise bikes?|treadmills?|kettlebells?)\b/i],
+ ["office-stationery","Office supplies",/\b(?:desk organisers?|document folders?|label makers?|laminators?|printer paper)\b/i],
+ ["fashion","Bags & accessories",/\b(?:handbags?|rucksacks?|wallets?|purses?|sunglasses)\b/i],
+ ["beauty","Haircare & styling",/\b(?:hair dryers?|hair straighteners?|curling irons?|shampoo|conditioner)\b/i],
+ ["baby-nursery","Baby essentials",/\b(?:pushchairs?|prams?|baby monitors?|changing mats?|nappy bags?)\b/i],
+ ["health-wellbeing","Personal care equipment",/\b(?:electric toothbrushes?|blood pressure monitors?|contact lens cases?)\b/i],
  ["pets","Pet feeding & care",/\b(?:pet|cat|dog|kitten|puppy)\s*(?:care|food|feeder|fountain|litter|collar|bed|filter|feeding|hydration)\b|\bpet supplies\b/i],
  ["crafts","Craft supplies & kits",/\b(?:diamond painting|crystal art|papercraft|craft kits?|craft supplies|scrapbooking|embroidery|cross stitch|sewing kits?)\b/i],
  ["toys-games","Toys & games",/\b(?:toys?|board games?|jigsaw puzzles?|playsets?|play sets?|building blocks|action figures|construction toys)\b/i],
