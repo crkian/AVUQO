@@ -1930,3 +1930,8 @@ Offline compact evidence now carries explicit normalization versions and support
 ## 2 December 2026 | Compact v1 durable writer safety
 
 Candidate migration preserves the digest-only dormant database pilot as legacy-only using exact journal/import/digest/count binding. GBP v2 is intentionally rejected by v1; the offline dual-version ledger remains available. No historical rewrite, deletion, grants, source cutover or public admission. Added native synthetic tests covering legacy compatibility, GBP v2 rejection, mismatched import rejection and private grants, wired into existing native CI. New CI and production migration acceptance pending. Full version-keyed durable writer, private import reconciliation and catalogue expansion remain outstanding. Batch release PR 366 only.
+
+
+## 2 December 2026 | Durable version-keyed archive candidate
+
+Added separate private version-keyed snapshot and membership tables, DBA-only begin/append/seal functions, exact journal/session/archive binding, normalized row parity, deferred seal and immutable membership guard. Existing v1 untouched. This is a full-row parity evidence candidate, not yet pooled compact storage; native tests, snapshot mutation guards, runtime replay and CI acceptance remain required. No migration applied, retention authorised or public release. Continue PR 366 as consolidated batch.
