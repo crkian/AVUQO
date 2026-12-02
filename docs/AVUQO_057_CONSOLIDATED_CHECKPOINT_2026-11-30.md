@@ -59,3 +59,8 @@ Added isolated PostgreSQL fixture exercising the actual candidate claim RPC with
 ## 2 December 2026 | Retailer refresh expansion and native CI correction
 
 Quality run 46952607618 failed native PostgreSQL parsing of versioned archive migration line 64; build, lint, deployment safety and compact recovery passed. Parenthesised CASE expressions in both versioned archive and terminal claim candidates. Expanded existing general private Awin daily rotation from four to all ten exact approved feed pairs, including Cadbury, Craft Buddy and additional Petlibro feeds; existing membership, format, source and rights gates retained. No new supplier permissions, no automatic publication, no claim of new live products. New CI required. No new branch; existing PR 366 candidate retained until release acceptance.
+
+
+## 2 December 2026 | Retailer portfolio freshness and automatic control
+
+Corrected active portfolio scheduler to use newest exact feed observation before format/size eligibility. Stale compatible observations no longer mask newer incompatible/oversized feeds. Automatic rotation now obeys AWIN_AUTO_IMPORT_ENABLED before invoking manual stage. Existing permissions retained; no new public product count claimed. Existing release line only, production unchanged, CI required.

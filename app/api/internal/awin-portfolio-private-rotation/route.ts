@@ -42,6 +42,7 @@ async function runRotation(request:NextRequest,attemptId:string){
  // Cron uses zero offset. The signed-in owner gateway can pass a bounded
  // ordinal to inspect a different supported feed after a validation failure.
  // The ordinal never supplies a feed URL, advertiser or arbitrary feed ID.
+ if(process.env.AWIN_AUTO_IMPORT_ENABLED!=="true")return reply({status:"disabled",private_only:true,no_publication:true});
  const offsetString=new URL(request.url).searchParams.get("offset");
  const offset=offsetString===null?0:Number(offsetString);
  if((offsetString!==null&&!/^[0-9]$/.test(offsetString))||
@@ -83,10 +84,8 @@ async function runRotation(request:NextRequest,attemptId:string){
    connectorConfigured:Boolean(process.env.AWIN_PUBLISHER_ID&&process.env.AWIN_DATAFEED_API_KEY)
   }).length)return false;
   if(!accepted.has(pair.advertiser))return false;
-  const observed=(observations??[]).find(o=>
-   o.advertiser_id===pair.advertiser&&o.feed_id===pair.feed&&
-   typeof o.feed_format==="string"&&o.feed_format.toLowerCase()===pair.kind.toLowerCase()&&
-   Number(o.listed_products)>0&&Number(o.listed_products)<=5000);
+  const observed=(observations??[]).find(o=>o.advertiser_id===pair.advertiser&&o.feed_id===pair.feed);
+  if(!observed||typeof observed.feed_format!=="string"||observed.feed_format.toLowerCase()!==pair.kind.toLowerCase()||!Number.isSafeInteger(Number(observed.listed_products))||Number(observed.listed_products)<1||Number(observed.listed_products)>5000)return false;
   const checked=Date.parse(observed?.observed_at??"");
   return !!observed&&Number.isFinite(checked)&&checked>=freshCutoff&&checked<=now+300000;
  });
