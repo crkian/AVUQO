@@ -39,3 +39,8 @@ Added separate private version-keyed snapshot and membership tables, DBA-only be
 ## 2 December 2026 | Versioned archive native acceptance candidate
 
 Added snapshot sealing/immutability and membership insertion parity guards, plus native synthetic two-version round trip, tamper rejection and privilege checks in the existing CI runner. External rights predicate is stubbed in this fixture; real rights and supplier replay remain separate acceptance requirements. No production migration or storage cutover. Full-row storage remains an interim design, compact pooling outstanding. PR 366 consolidated only; latest CI not yet verified.
+
+
+## 2 December 2026 | Versioned archive payload pooling
+
+Candidate uses immutable SHA-256 keyed normalized-row payloads, independent SKU memberships and hash-verified reconstruction. Native fixture covers separate normalization payloads and reuse across SKUs. Whole-row pooling only; storage savings not measured. CI and real supplier replay pending. No production migration, retention or public publication; PR 366 consolidated only.

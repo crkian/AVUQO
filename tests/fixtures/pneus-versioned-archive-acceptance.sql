@@ -45,7 +45,11 @@ begin
   exception when check_violation then null; end;
  end loop;
  if (select count(*) from avuqo_compact_shadow.versioned_snapshots where digest=d and sealed_at is not null)<>2 then raise exception 'Two versions not independently sealed'; end if;
- if (select count(distinct normalized_row->>'currency') from avuqo_compact_shadow.versioned_memberships where digest=d)<>2 then raise exception 'Version parity lost'; end if;
+ if (select count(distinct avuqo_compact_shadow.restore_versioned_row(row_hash,sku)->>'currency') from avuqo_compact_shadow.versioned_memberships where digest=d)<>2 then raise exception 'Version parity lost'; end if;
+ if (select count(*) from avuqo_compact_shadow.versioned_row_payloads)<>2 then raise exception 'Expected two payloads'; end if;
+ payload:=avuqo_compact_shadow.legacy_row(g.private_import_id,'sku');
+ if avuqo_compact_shadow.pool_versioned_row(payload) is distinct from avuqo_compact_shadow.pool_versioned_row(payload||'{"merchant_product_id":"other-sku"}') then raise exception 'Payload reuse failed'; end if;
+ if (select count(*) from avuqo_compact_shadow.versioned_row_payloads)<>2 then raise exception 'Duplicate payload'; end if;
  if has_function_privilege('service_role','avuqo_compact_shadow.begin_versioned_snapshot(uuid,text,text)','execute') then raise exception 'Unexpected API grant'; end if;
 end $test$;
 set constraints all immediate;

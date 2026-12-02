@@ -12,10 +12,37 @@ create table avuqo_compact_shadow.versioned_snapshots (
  sealed_at timestamptz,
  primary key(digest,normalization_version)
 );
+create table avuqo_compact_shadow.versioned_row_payloads (
+ hash text primary key check(hash ~ '^[a-f0-9]{64}$'),
+ payload jsonb not null check(jsonb_typeof(payload)='object' and not (payload ? 'merchant_product_id'))
+);
+alter table avuqo_compact_shadow.versioned_row_payloads enable row level security;
+revoke all on avuqo_compact_shadow.versioned_row_payloads from public,anon,authenticated,service_role;
+create trigger versioned_payload_immutable before update or delete on avuqo_compact_shadow.versioned_row_payloads for each row execute function avuqo_compact_shadow.deny_mutation();
+create function avuqo_compact_shadow.pool_versioned_row(p_row jsonb) returns text
+language plpgsql security invoker set search_path=pg_catalog as $$
+declare v jsonb; h text; stored jsonb;
+begin
+ if jsonb_typeof(p_row) is distinct from 'object' or jsonb_typeof(p_row->'merchant_product_id') is distinct from 'string' then raise exception 'invalid versioned payload' using errcode='23514'; end if;
+ v:=p_row-'merchant_product_id';
+ h:=encode(sha256(convert_to('pneus-versioned-row-v1'||chr(10)||v::text,'UTF8')),'hex');
+ insert into avuqo_compact_shadow.versioned_row_payloads values(h,v) on conflict(hash) do nothing;
+ select payload into stored from avuqo_compact_shadow.versioned_row_payloads where hash=h;
+ if stored is distinct from v then raise exception 'versioned payload collision' using errcode='23514'; end if;
+ return h;
+end $$;
+create function avuqo_compact_shadow.restore_versioned_row(p_hash text,p_sku text) returns jsonb
+language plpgsql stable security invoker set search_path=pg_catalog as $$
+declare v jsonb;
+begin
+ select payload into v from avuqo_compact_shadow.versioned_row_payloads where hash=p_hash;
+ if not found or encode(sha256(convert_to('pneus-versioned-row-v1'||chr(10)||v::text,'UTF8')),'hex') is distinct from p_hash then raise exception 'versioned payload mismatch' using errcode='23514'; end if;
+ return v||jsonb_build_object('merchant_product_id',p_sku);
+end $$;
 create table avuqo_compact_shadow.versioned_memberships (
  digest text not null, normalization_version text not null,
  sku text not null check(length(sku) between 1 and 250 and sku=btrim(sku)),
- normalized_row jsonb not null check(jsonb_typeof(normalized_row)='object'),
+ row_hash text not null references avuqo_compact_shadow.versioned_row_payloads(hash),
  primary key(digest,normalization_version,sku),
  foreign key(digest,normalization_version) references avuqo_compact_shadow.versioned_snapshots(digest,normalization_version)
 );
@@ -47,7 +74,7 @@ begin
  for x in select value from jsonb_array_elements(p_rows) loop
  sku:=x->>'merchant_product_id';
  if sku is null or x->>'merchant_id' is distinct from '15236' or x->'metadata'->>'feed_id' is distinct from '26513' or x->'metadata'->>'release_approved' is distinct from 'false' or x->'metadata'->>'tyre_fitment_verified' is distinct from 'false' or x->'metadata'->>'source_image_rights_confirmed' is distinct from 'false' or x->'metadata'->>'source_description_rights_confirmed' is distinct from 'false' or x is distinct from avuqo_compact_shadow.legacy_row(s.import_id,sku) then raise exception 'versioned row parity or rights mismatch' using errcode='23514'; end if;
- insert into avuqo_compact_shadow.versioned_memberships values(p_digest,p_version,sku,x);
+ insert into avuqo_compact_shadow.versioned_memberships values(p_digest,p_version,sku,avuqo_compact_shadow.pool_versioned_row(x));
  end loop;
  return jsonb_array_length(p_rows);
 end $$;
@@ -58,8 +85,8 @@ begin
  perform avuqo_compact_shadow.require_pneus_rights();
  select * into s from avuqo_compact_shadow.versioned_snapshots where digest=p_digest and normalization_version=p_version for update;
  if not found or s.sealed_at is not null then raise exception 'versioned snapshot not writable' using errcode='23514'; end if;
- select count(*),count(*) filter(where normalized_row->>'status'='excluded') into n,e from avuqo_compact_shadow.versioned_memberships where digest=p_digest and normalization_version=p_version;
- if n<>s.expected_rows or e<>s.expected_excluded or (select count(*) from public.feed_import_records where import_id=s.import_id)<>n or exists(select 1 from avuqo_compact_shadow.versioned_memberships m where m.digest=p_digest and m.normalization_version=p_version and m.normalized_row is distinct from avuqo_compact_shadow.legacy_row(s.import_id,m.sku)) then raise exception 'versioned seal parity mismatch' using errcode='23514'; end if;
+ select count(*),count(*) filter(where avuqo_compact_shadow.restore_versioned_row(row_hash,sku)->>'status'='excluded') into n,e from avuqo_compact_shadow.versioned_memberships where digest=p_digest and normalization_version=p_version;
+ if n<>s.expected_rows or e<>s.expected_excluded or (select count(*) from public.feed_import_records where import_id=s.import_id)<>n or exists(select 1 from avuqo_compact_shadow.versioned_memberships m where m.digest=p_digest and m.normalization_version=p_version and avuqo_compact_shadow.restore_versioned_row(m.row_hash,m.sku) is distinct from avuqo_compact_shadow.legacy_row(s.import_id,m.sku)) then raise exception 'versioned seal parity mismatch' using errcode='23514'; end if;
  update avuqo_compact_shadow.versioned_snapshots set sealed_at=clock_timestamp() where digest=p_digest and normalization_version=p_version;
  return n::integer;
 end $$;
@@ -78,7 +105,7 @@ begin
   return new;
  end if;
  if old.sealed_at is not null or new.sealed_at is null or (to_jsonb(old)-'sealed_at') is distinct from (to_jsonb(new)-'sealed_at') then raise exception 'versioned snapshot immutable' using errcode='23514'; end if;
- select count(*),count(*) filter(where normalized_row->>'status'='excluded') into n,e
+ select count(*),count(*) filter(where avuqo_compact_shadow.restore_versioned_row(row_hash,sku)->>'status'='excluded') into n,e
  from avuqo_compact_shadow.versioned_memberships where digest=old.digest and normalization_version=old.normalization_version;
  if n<>old.expected_rows or e<>old.expected_excluded then raise exception 'versioned snapshot incomplete' using errcode='23514'; end if;
  return new;
@@ -89,7 +116,7 @@ declare s avuqo_compact_shadow.versioned_snapshots%rowtype;
 begin
  select * into s from avuqo_compact_shadow.versioned_snapshots where digest=new.digest and normalization_version=new.normalization_version for update;
  if not found or s.sealed_at is not null then raise exception 'versioned membership not writable' using errcode='23514'; end if;
- if new.normalized_row->>'merchant_product_id' is distinct from new.sku or new.normalized_row is distinct from avuqo_compact_shadow.legacy_row(s.import_id,new.sku) then raise exception 'versioned membership parity mismatch' using errcode='23514'; end if;
+ if avuqo_compact_shadow.restore_versioned_row(new.row_hash,new.sku) is distinct from avuqo_compact_shadow.legacy_row(s.import_id,new.sku) then raise exception 'versioned membership parity mismatch' using errcode='23514'; end if;
  return new;
 end $;
 create trigger versioned_snapshot_immutable before insert or update or delete on avuqo_compact_shadow.versioned_snapshots for each row execute function avuqo_compact_shadow.guard_versioned_snapshot();
