@@ -181,7 +181,7 @@ export async function POST(request:NextRequest){
  if(!/^[A-Za-z0-9_-]{16,200}$/.test(key)||!/^[0-9]{3,15}$/.test(publisher))
   return reply({error:"Awin feed credentials not configured"},503);
  const scheduled=request.method==="GET";
- const pilotKeys=["77952:103580","31539:74135","101445:F5142","101445:96428"];
+ const pilotKeys=Array.from(approvedFeedPairs.keys());
  const scheduledPair=pilotKeys[Math.floor(Date.now()/86400000)%pilotKeys.length];
  const advertiser=scheduled?scheduledPair.split(":")[0]:(url.searchParams.get("advertiser_id")??"");
  const feed=scheduled?scheduledPair.split(":")[1]:(url.searchParams.get("feed_id")??"");

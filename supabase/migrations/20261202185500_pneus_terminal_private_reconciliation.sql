@@ -75,7 +75,7 @@ begin
   if j.advertiser_id is distinct from '15236' or j.feed_id is distinct from '26513'
    or j.snapshot_object_key is distinct from 'pneus-online/15236/26513/'||j.snapshot_sha256||'.csv.gz'
    or j.normalization_version not in ('legacy','gbp_v2')
-   or r.filename is distinct from 'GENAWIN__26513__PNEUS_'||case when j.normalization_version='legacy' then 'AUTO_' else 'GBP_V2_' end||left(j.snapshot_sha256,32)||'.csv.gz'
+   or r.filename is distinct from 'GENAWIN__26513__PNEUS_'||(case when j.normalization_version='legacy' then 'AUTO_' else 'GBP_V2_' end)||left(j.snapshot_sha256,32)||'.csv.gz'
    or s.completed_at is null or s.source_digest is distinct from j.snapshot_sha256
    or s.committed_count is distinct from j.validated_total or r.total_count is distinct from j.validated_total
    or (select count(*) from public.feed_import_records f where f.import_id=r.id)<>j.validated_total

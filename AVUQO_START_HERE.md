@@ -253,3 +253,8 @@ Candidate claim RPC now atomically reconciles already finished exact Pneus priva
 ## 2 December 2026 | Native terminal reconciliation acceptance
 
 Added isolated PostgreSQL fixture exercising the actual candidate claim RPC with expired and active leases, exhausted retries, emergency stop, invalid row parity, terminal journal recovery, repeat rejection and role grants. Hardened null handling for request and checkpoint validation. Fixture is wired into native CI, not yet executed or accepted. No live mutation or deployment; batch PR 366 only. Real pending job preflight and wider retailer coverage remain outstanding.
+
+
+## 2 December 2026 | Retailer refresh expansion and native CI correction
+
+Quality run 46952607618 failed native PostgreSQL parsing of versioned archive migration line 64; build, lint, deployment safety and compact recovery passed. Parenthesised CASE expressions in both versioned archive and terminal claim candidates. Expanded existing general private Awin daily rotation from four to all ten exact approved feed pairs, including Cadbury, Craft Buddy and additional Petlibro feeds; existing membership, format, source and rights gates retained. No new supplier permissions, no automatic publication, no claim of new live products. New CI required. No new branch; existing PR 366 candidate retained until release acceptance.
