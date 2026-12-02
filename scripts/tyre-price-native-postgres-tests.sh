@@ -5,6 +5,7 @@ set -Eeuo pipefail
 run_sql(){ psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -U postgres -d avuqo_tyres_ci_synthetic -f "$1"; }
 run_sql tests/fixtures/pneus-gbp-transaction-acceptance.sql
 run_sql tests/fixtures/pneus-versioned-staging.sql
+run_sql tests/fixtures/pneus-compact-legacy-write-guard.sql
 bash scripts/pneus-versioned-native-concurrency.sh
 run_sql tests/fixtures/tyre-price-local-schema.sql
 run_sql supabase/migrations/20261117225500_verified_tyres_uk_shop.sql

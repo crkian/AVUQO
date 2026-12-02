@@ -199,3 +199,8 @@ Verify new CI; resolve pending job safely, review compact shadow digest-only ret
 ## 2 December 2026 | Pneus dual-normalization archive candidate
 
 Offline compact evidence now carries explicit normalization versions and supports independent legacy/GBP v2 reconstruction from one physical digest. Cross-normalization retailer deltas are rejected. Synthetic round-trip and tampering tests added to existing CI suite. Durable compact DB remains dormant and digest-only; no storage cutover, deletion or publication authorised. Previous candidate 0ec486f passed quality and secrets workflows. Pending private job and wider supplier expansion remain outstanding. Keep consolidated PR 366 and update permanent records alongside implementation; new CI pending.
+
+
+## 2 December 2026 | Compact v1 durable writer safety
+
+Candidate migration preserves the digest-only dormant database pilot as legacy-only using exact journal/import/digest/count binding. GBP v2 is intentionally rejected by v1; the offline dual-version ledger remains available. No historical rewrite, deletion, grants, source cutover or public admission. Added native synthetic tests covering legacy compatibility, GBP v2 rejection, mismatched import rejection and private grants, wired into existing native CI. New CI and production migration acceptance pending. Full version-keyed durable writer, private import reconciliation and catalogue expansion remain outstanding. Batch release PR 366 only.

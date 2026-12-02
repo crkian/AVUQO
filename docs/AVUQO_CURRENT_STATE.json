@@ -1114,5 +1114,11 @@
     "candidate_changes": "Distinct digest recovery additionally validates journal normalization version before archive download, bounded cron diagnostic, read-only preflight query and regression contract.",
     "release_policy": "Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.",
     "next": "Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised."
-  }
+  },
+  "pneus_compact_v1_guard_20261202": {
+  "status": "partial",
+  "summary": "Offline normalization pair supported; digest-keyed dormant compact v1 guarded to legacy only. Native test added.",
+  "production": "Unchanged; no cutover or retention.",
+  "next": "CI, durable version-keyed writer, private pending job reconciliation, wider catalogue expansion."
+}
 }
