@@ -25,6 +25,7 @@ const approvedFeedPairs=new Map([
  ["736:48599","Cadbury Gifts Direct UK shopping feed (private only)"],
  ["45747:F1356","Craft Buddy Google-retail feed (private only)"],
  ["45747:109997","Craft Buddy standard retail feed (private only)"],
+ ["130141:F4553","Lush Lobster Google large retail feed (private only)"],
  ["131305:F5200","Rit Concept Google retail feed (private only)"],
  ["101445:F5142","PlayPress Toys UK Google retail feed (private only)"],
  ["101445:96428","PlayPress Toys UK standard retail feed (private only)"],
@@ -249,16 +250,19 @@ export async function POST(request:NextRequest){
  if(advertiser==="31539"&&!mozillionPhysicalFeedAllowed(advertiser,feed,
    feedRow[idx("Feed Name")]??""))
   return reply({error:"Mozillion non-handset or renamed feed blocked from physical import"},422);
- if(!((/^(F1356|F5142|F5200)$/.test(feed)&&
+ if(!((/^(F1356|F5142|F5200|F4553)$/.test(feed)&&
   /^google$/i.test(feedRow[idx("Datafeed Format")]?.trim()??""))||
-  (!/^(F1356|F5142|F5200)$/.test(feed)&&
+  (!/^(F1356|F5142|F5200|F4553)$/.test(feed)&&
    /^(awin|standard)$/i.test(feedRow[idx("Datafeed Format")]?.trim()??""))))
   return reply({error:"Feed format not supported by pilot"},422);
+ const largeLush=advertiser==="130141"&&feed==="F4553";
+ if(largeLush&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return reply({status:"large_feed_disabled",private_only:true},409);
+ const importDeadline=Date.now()+210_000;
  let downloaded:Uint8Array,filename:string;
  try{
   const downloadUrl=approvedAwinDownloadUrl(feedRow[idx("URL")]??"",key,feed,publisher);
   const fetched=await fetch(downloadUrl,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
-  downloaded=await boundedResponse(fetched,MAX_COMPRESSED);
+  downloaded=await boundedResponse(fetched,largeLush?12_000_000:MAX_COMPRESSED);
   filename="";
  }catch(e){
   const message=e instanceof Error?e.message:"";
@@ -273,8 +277,8 @@ export async function POST(request:NextRequest){
  let csv:string;
  try{
   const isGzip=downloaded[0]===0x1f&&downloaded[1]===0x8b;
-  const plain=isGzip?gunzipSync(downloaded,{maxOutputLength:MAX_DECOMPRESSED}):downloaded;
-  if(plain.length>MAX_DECOMPRESSED)throw Error("too_large");
+  const plain=isGzip?gunzipSync(downloaded,{maxOutputLength:largeLush?64_000_000:MAX_DECOMPRESSED}):downloaded;
+  if(plain.length>(largeLush?64_000_000:MAX_DECOMPRESSED))throw Error("too_large");
   csv=new TextDecoder("utf-8",{fatal:true}).decode(plain);
   digest=sourceDigest(plain);
   filename="AUTO__"+digest.slice(0,32)+".csv.gz";
@@ -292,12 +296,12 @@ export async function POST(request:NextRequest){
   // raw columns. All rows are projected to <=120 validated fields before staging.
   const rawColumnBound=(advertiser==="31539"&&feed==="74135")||
    ((advertiser==="45747"&&feed==="F1356")||
-    (advertiser==="101445"&&feed==="F5142")||(advertiser==="131305"&&feed==="F5200"))?256:120;
+    (advertiser==="101445"&&feed==="F5142")||(advertiser==="131305"&&feed==="F5200")||largeLush)?256:120;
   for await(const row of parseRows(csv,delimiter,rawColumnBound)){
    if(!header){header=row.map(v=>v.trim());rawColumnCount=header.length;parseStage="rows";}
    else{
     if(row.length!==header.length)throw Error("invalid_fields");
-    rows.push(row);if(rows.length>MAX_ROWS)throw Error("too_many_rows");
+    rows.push(row);if(rows.length>(largeLush?20_000:MAX_ROWS))throw Error("too_many_rows");
    }
   }
   if(!header||!rows.length)throw Error("empty_feed");
@@ -415,6 +419,7 @@ export async function POST(request:NextRequest){
   return reply({error:"Private import is not writable"},409);
  let committed=session.committed_count;
  for(let i=session.next_sequence;i<Math.ceil(rows.length/250);i++){
+  if(largeLush&&Date.now()>importDeadline)return reply({status:"private_import_resumable",saved_records:committed,run_id:runId,private_only:true},202);
   // An owner stop can be applied while a larger import is processing. Leave
   // an interrupted session resumable rather than finishing after a stop.
   if(!(await privateStagingAllowed(db)))

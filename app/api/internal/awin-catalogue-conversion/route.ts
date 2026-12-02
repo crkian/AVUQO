@@ -24,10 +24,10 @@ export async function GET(request:NextRequest){
  const processedFeeds=new Set<string>();
  let status="conversion_failed",http=503;
  try{
-  const slot=Math.floor(start/60000)%6;
+  const slot=Math.floor(start/60000)%8;
   const seen=new Set<string>();
   for(let n=0;n<maxCohorts&&Date.now()<deadline;n++){
-   const {data,error}=await db.rpc("next_awin_catalogue_conversion",{p_slot:(slot+n)%6,p_limit:batch});
+   const {data,error}=await db.rpc("next_awin_catalogue_conversion",{p_slot:(slot+n)%8,p_limit:batch});
    if(error){status="conversion_queue_unavailable";throw Error("queue unavailable");}
    const next=(data as Cohort[]|null)?.[0];
    if(!next){if(!cohort){status="no_current_unconverted_rows";http=200;}continue;}

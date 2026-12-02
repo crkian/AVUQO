@@ -15,7 +15,7 @@ import type {RawSourceOffer,PipelineRunSummary} from "../../types/pipeline";
 const PHYSICAL=new Map([
  ["77952","home"],["31539","tech"],["736","gifts"],["45747","home"],["101445","gifts"],["496","tools"]
 ]);
-const ritConceptPair=(advertiser:string,feed:string)=>advertiser==="131305"&&feed==="F5200";
+const expandedRetailPair=(advertiser:string,feed:string)=>(advertiser==="131305"&&feed==="F5200")||(advertiser==="130141"&&feed==="F4553");
 const stock=(v:unknown)=>{
  const x=String(v??"").trim().toLowerCase().replace(/[\s-]+/g,"_");
  return ["in_stock","instock","available"].includes(x)?"in_stock":
@@ -36,7 +36,7 @@ export function toFreshVerifiedAwinRaw(
  const m=rec(row.metadata),verified=String(m.live_feed_verified_at??"");
  const classification=classifyRetailProduct({category:row.category,path:typeof m.merchant_category_path==="string"?m.merchant_category_path:null,title:row.title});
  // Only clear evidence may refine the existing routing; unknown suppliers remain blocked.
- const category=ritConceptPair(advertiser,feed)?(classification.status==="classified"&&m.source_currency_explicit===true&&m.currency_source==="feed_column"?classification.department:undefined):PHYSICAL.has(advertiser)?(classification.department??fallback):undefined;
+ const category=expandedRetailPair(advertiser,feed)?(classification.status==="classified"&&m.source_currency_explicit===true&&m.currency_source==="feed_column"?classification.department:undefined):PHYSICAL.has(advertiser)?(classification.department??fallback):undefined;
  const checked=Date.parse(verified);
  const amount=Number(row.price);
  const link=typeof m.verified_awin_deep_link==="string"?m.verified_awin_deep_link:null;
@@ -59,7 +59,7 @@ export function toFreshVerifiedAwinRaw(
  // download. Historical stored import creation timestamps are NEVER renewed.
  return {
   sourceRecordId:advertiser+":"+row.merchant_product_id,
-  merchantName:advertiser==="131305"?"Rit Concept":advertiser==="77952"?"Petlibro UK Affiliate Program":
+  merchantName:advertiser==="130141"?"Lush Lobster Affiliate Program (UK)":advertiser==="131305"?"Rit Concept":advertiser==="77952"?"Petlibro UK Affiliate Program":
    advertiser==="31539"?"Mozillion":advertiser==="736"?"Cadbury Gifts Direct":
    advertiser==="101445"?"PlayPress Toys UK":advertiser==="496"?"Tooled Up":"Craft Buddy Shop",
   merchantExternalId:advertiser,title:row.title,
@@ -88,7 +88,7 @@ export async function stageLiveAwinCanonicalCandidates(
   importId:string;advertiser:string;feed:string;digest:string;limit?:number;
   merchantProductIds?:string[]
  }):Promise<{status:string;eligible:number;canonicalAccepted:number;canonicalRejected:number}>{
- if((!PHYSICAL.has(input.advertiser)&&!ritConceptPair(input.advertiser,input.feed))||!/^[0-9]{2,12}$/.test(input.advertiser)||
+ if((!PHYSICAL.has(input.advertiser)&&!expandedRetailPair(input.advertiser,input.feed))||!/^[0-9]{2,12}$/.test(input.advertiser)||
     !/^[a-zA-Z0-9_-]{1,30}$/.test(input.feed)||
     !/^[a-f0-9]{64}$/.test(input.digest))
   return {status:"unsupported_private_feed",eligible:0,canonicalAccepted:0,canonicalRejected:0};

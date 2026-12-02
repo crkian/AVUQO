@@ -8,7 +8,7 @@ export type Format="awin-csv"|"google-retail";
 const ownPublisher="3135746";
 // Service and contract feeds require a separate rights, term, pricing and category adapter.
 const serviceAdvertisers=new Set(["3496","23296","25022","36276","37738","115559","118401","128157","126889","12213","30943","86971","104675","121428"]);
-const specialistTyreAdvertisers=new Set(["12715","15236"]);
+
 const serviceFeeds=new Set(["97136","97090"]);
 const get=(r:RawRow,...keys:string[])=>keys.map(k=>(r[k]??"").trim()).find(Boolean)??"";
 const safeHttps=(value:string)=>{try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password&&u.href.length<=2048?u.href:null;}catch{return null;}};
@@ -55,8 +55,7 @@ export function prepareGeneralBatch(merchant:string,feedId:string,header:string[
   const availability=observedAvailability.value;
   const reasons:string[]=[];
   const serviceOrContract=serviceAdvertisers.has(merchant)||serviceFeeds.has(feedId);
-  const specialistTyre=specialistTyreAdvertisers.has(merchant);
-  if(specialistTyre)reasons.push("specialist_tyre_adapter_required");
+
   if(serviceOrContract)reasons.push("service_contract_adapter_pending");
   if(!title)reasons.push("missing_title");
   if(!price)reasons.push("invalid_or_zero_price");
@@ -106,9 +105,9 @@ export function prepareGeneralBatch(merchant:string,feedId:string,header:string[
     supplied_image_gallery:images,
     image_usage_status:"awaiting_advertiser_terms_verification",
     canonical_category_approved:false,category_classification_status:"needs_review",
-    suggested_catalogue_classification:serviceOrContract||specialistTyre?null:classifyRetailProduct({category,path:get(r,"merchant_product_category_path","product_type"),title}),
+    suggested_catalogue_classification:serviceOrContract?null:classifyRetailProduct({category,path:get(r,"merchant_product_category_path","product_type"),title}),
     permission_status:"unverified",price_observation_kind:"private_import",
-    listing_kind:serviceOrContract?"service_or_contract":specialistTyre?"specialist_tyre":"physical_product",
+    listing_kind:serviceOrContract?"service_or_contract":"physical_product",
     product_type_hint:format==="google-retail"?"google-retail":"awin-general"
    }
   };

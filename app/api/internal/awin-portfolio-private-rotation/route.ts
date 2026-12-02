@@ -19,6 +19,7 @@ const reply=(data:unknown,status=200)=>NextResponse.json(data,{
 const PAIRS=[
  {advertiser:"101445",feed:"F5142",kind:"Google"},
  {advertiser:"131305",feed:"F5200",kind:"Google"},
+ {advertiser:"130141",feed:"F4553",kind:"Google"},
  {advertiser:"101445",feed:"96428",kind:"Awin"},
  {advertiser:"77952",feed:"109051",kind:"Awin"},
  {advertiser:"77952",feed:"109652",kind:"Awin"},
@@ -46,8 +47,8 @@ async function runRotation(request:NextRequest,attemptId:string){
  if(process.env.AWIN_AUTO_IMPORT_ENABLED!=="true")return reply({status:"disabled",private_only:true,no_publication:true});
  const offsetString=new URL(request.url).searchParams.get("offset");
  const offset=offsetString===null?0:Number(offsetString);
- if((offsetString!==null&&!/^(?:[0-9]|10)$/.test(offsetString))||
-    !Number.isSafeInteger(offset)||offset<0||offset>10)
+ if((offsetString!==null&&!/^(?:[0-9]|10|11)$/.test(offsetString))||
+    !Number.isSafeInteger(offset)||offset<0||offset>11)
   return reply({error:"Invalid rotation offset"},400);
  const db=createAdminClient();
  const [{data:source,error:sourceError},{data:controls,error:controlError},
@@ -85,8 +86,10 @@ async function runRotation(request:NextRequest,attemptId:string){
    connectorConfigured:Boolean(process.env.AWIN_PUBLISHER_ID&&process.env.AWIN_DATAFEED_API_KEY)
   }).length)return false;
   if(!accepted.has(pair.advertiser))return false;
+  const largeLush=pair.advertiser==="130141"&&pair.feed==="F4553";
+  if(largeLush&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return false;
   const observed=(observations??[]).find(o=>o.advertiser_id===pair.advertiser&&o.feed_id===pair.feed);
-  if(!observed||typeof observed.feed_format!=="string"||observed.feed_format.toLowerCase()!==pair.kind.toLowerCase()||!Number.isSafeInteger(Number(observed.listed_products))||Number(observed.listed_products)<1||Number(observed.listed_products)>5000)return false;
+  if(!observed||typeof observed.feed_format!=="string"||observed.feed_format.toLowerCase()!==pair.kind.toLowerCase()||!Number.isSafeInteger(Number(observed.listed_products))||Number(observed.listed_products)<1||Number(observed.listed_products)>(largeLush?20_000:5000))return false;
   const checked=Date.parse(observed?.observed_at??"");
   return !!observed&&Number.isFinite(checked)&&checked>=freshCutoff&&checked<=now+300000;
  });
