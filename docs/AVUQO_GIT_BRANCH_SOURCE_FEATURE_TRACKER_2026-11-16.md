@@ -1581,3 +1581,8 @@ Tested commit 756335ffff26fc9eb8ef26acbc92d8b8acef97b4: quality run 46751969528 
 Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.
 
 Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised.
+
+
+## 2 December 2026 | Terminal private import reconciliation
+
+Candidate claim RPC now atomically reconciles already finished exact Pneus private imports with an expired/no active lease, validated source binding, matching record counts and review/excluded totals. Ordinary claim ceiling and source controls preserved; terminal-only repair can recover exhausted attempts without reopening imports. Worker returns terminal outcome without reappend or download and resumes by committed row count rather than rounded chunk capacity. Native acceptance and live read-only reconciliation preflight still required. No production mutation or deployment. PR 366 consolidated batch.

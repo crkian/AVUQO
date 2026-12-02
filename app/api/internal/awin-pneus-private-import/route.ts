@@ -203,6 +203,7 @@ async function processSnapshot(db:Admin,job:Job,started:number){
   {p_job_id:job.id,p_lease_seconds:110});
  if(claimError)throw Error("private_bulk_claim_rejected");
  if(!lease)return {status:"already_claimed_or_not_ready",job_id:job.id,private_only:true,no_publication:true};
+ if(lease.terminal_reconciled===true)return {status:"completed",job_id:job.id,committed:Number(lease.committed_rows),total:job.validated_total,terminal_reconciled:true,private_only:true,no_publication:true};
  const token=String(lease.lease_token??"");
  let progress=Number(lease.committed_rows??0);
  let released=false;
@@ -217,7 +218,8 @@ async function processSnapshot(db:Admin,job:Job,started:number){
   const text=csvText(plain),delimiter=delimiterOf(text);
   let header:string[]|null=null,batch:string[][]=[],scanned=0;
   let sequence=Number(lease.next_sequence??0);
-  const skip=sequence*PNEUS_BATCH_SIZE;
+  const skip=progress;
+  if(!Number.isSafeInteger(skip)||skip<0||skip>job.validated_total||sequence!==Math.ceil(skip/PNEUS_BATCH_SIZE))throw Error("snapshot_checkpoint_not_complete");
   async function flush(){
    if(!header||!batch.length)return;
    if(await readySource(db)!=="ready")throw Error("permission_revoked");

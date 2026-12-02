@@ -1945,3 +1945,8 @@ Added snapshot sealing/immutability and membership insertion parity guards, plus
 ## 2 December 2026 | Versioned archive payload pooling
 
 Candidate uses immutable SHA-256 keyed normalized-row payloads, independent SKU memberships and hash-verified reconstruction. Native fixture covers separate normalization payloads and reuse across SKUs. Whole-row pooling only; storage savings not measured. CI and real supplier replay pending. No production migration, retention or public publication; PR 366 consolidated only.
+
+
+## 2 December 2026 | Terminal private import reconciliation
+
+Candidate claim RPC now atomically reconciles already finished exact Pneus private imports with an expired/no active lease, validated source binding, matching record counts and review/excluded totals. Ordinary claim ceiling and source controls preserved; terminal-only repair can recover exhausted attempts without reopening imports. Worker returns terminal outcome without reappend or download and resumes by committed row count rather than rounded chunk capacity. Native acceptance and live read-only reconciliation preflight still required. No production mutation or deployment. PR 366 consolidated batch.

@@ -6684,5 +6684,6 @@
   "summary": "Offline normalization pair supported; digest-keyed dormant compact v1 guarded to legacy only. Native test added.",
   "production": "Unchanged; no cutover or retention.",
   "next": "CI, durable version-keyed writer, private pending job reconciliation, wider catalogue expansion."
-}
+},
+ "pneus_terminal_reconciliation_20261202": {"status":"candidate","archive":"Version-keyed whole-row pooling and synthetic tests committed; CI unverified","reconciliation":"Terminal exact Pneus repair and committed-row resume implemented; native tests pending","production":"unchanged","next":"Native acceptance, read-only preflight, retailer catalogue expansion"}
 }
