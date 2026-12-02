@@ -14,32 +14,43 @@ export async function GET(request:NextRequest){
  const db=createAdminClient();
  const start=Date.now();
  const batch=process.env.AWIN_CATALOGUE_SCALE_ENABLED==="true"?50:20;
+ const maxCohorts=process.env.AWIN_CATALOGUE_SCALE_ENABLED==="true"?3:1;
+ const deadline=start+90_000;
  const {data:attempt,error:claimError}=await db.rpc("claim_awin_catalogue_conversion");
  if(claimError)return reply({status:"conversion_claim_unavailable"},503);
  if(!attempt)return reply({status:"already_running"});
  let cohort:Cohort|undefined;
  let accepted=0,selected=0;
+ const processedFeeds=new Set<string>();
  let status="conversion_failed",http=503;
  try{
-  const {data,error}=await db.rpc("next_awin_catalogue_conversion",{p_slot:Math.floor(Date.now()/60000)%6,p_limit:batch});
-  if(error){status="conversion_queue_unavailable";throw Error("queue unavailable");}
-  cohort=(data as Cohort[]|null)?.[0];
-  if(!cohort){status="no_current_unconverted_rows";http=200;}
-  else{
-   selected=cohort.merchant_product_ids.length;
+  const slot=Math.floor(start/60000)%6;
+  const seen=new Set<string>();
+  for(let n=0;n<maxCohorts&&Date.now()<deadline;n++){
+   const {data,error}=await db.rpc("next_awin_catalogue_conversion",{p_slot:(slot+n)%6,p_limit:batch});
+   if(error){status="conversion_queue_unavailable";throw Error("queue unavailable");}
+   const next=(data as Cohort[]|null)?.[0];
+   if(!next){if(!cohort){status="no_current_unconverted_rows";http=200;}continue;}
+   const key=JSON.stringify([next.import_id,next.advertiser,next.feed,next.digest,next.merchant_product_ids.slice().sort()]);
+   if(seen.has(key))continue;
+   seen.add(key);
+   cohort=next;
+   processedFeeds.add(cohort.advertiser+":"+cohort.feed);
+   selected+=cohort.merchant_product_ids.length;
    status="conversion_stage_failed";
    const result=await stageLiveAwinCanonicalCandidates(db,{importId:cohort.import_id,advertiser:cohort.advertiser,feed:cohort.feed,digest:cohort.digest,merchantProductIds:cohort.merchant_product_ids,limit:batch});
-   accepted=result.canonicalAccepted;
+   accepted+=result.canonicalAccepted;
    status=result.status==="canonical_held"?"canonical_held":result.status==="no_fresh_exact_feed_rows"?"no_fresh_exact_feed_rows":"canonical_conversion_rejected";
    http=status==="canonical_conversion_rejected"?503:200;
+   if(http!==200)break;
   }
  }catch{http=503;}
  const {error:finishError}=await db.from("awin_private_cron_attempts").update({
   state:http===200?"completed":"rejected",outcome_code:status,http_status:http,
   finished_at:new Date().toISOString(),duration_ms:Math.min(3600000,Date.now()-start),
-  advertiser_id:cohort?.advertiser??null,feed_id:cohort?.feed??null,
+  advertiser_id:processedFeeds.size===1?cohort?.advertiser??null:null,feed_id:processedFeeds.size===1?cohort?.feed??null:null,
   live_verified_rows:selected,canonical_accepted:accepted
  }).eq("id",attempt).eq("state","started");
  if(finishError)return reply({status:"conversion_audit_unavailable"},503);
- return reply({status,selected,canonical_accepted:accepted,no_direct_publication:true},http);
+ return reply({status,selected,canonical_accepted:accepted,feeds_processed:processedFeeds.size,no_direct_publication:true},http);
 }

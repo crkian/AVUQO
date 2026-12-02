@@ -1984,3 +1984,8 @@ Corrected active portfolio scheduler to use newest exact feed observation before
 ## 2 December 2026 | General retailer eligible row discovery throughput
 
 Expanded bounded oldest-first private live recheck discovery from 300 rows to at most 1,200 per feed invocation, reading before timestamp updates and deduplicating record IDs. Existing configurable 20/default, 50/max verification write budget, exact current feed digest, stock, GBP, affiliate link, rights and source-control checks remain unchanged. Intended to avoid starvation from ineligible rows at the front of a feed. No actual catalogue increase asserted until CI and live metrics verify it. Existing PR 366 release line; no production deployment. Next: category and navigation coverage and measured conversion throughput.
+
+
+## 2 December 2026 | Bounded multi-cohort catalogue conversion
+
+Existing minute conversion worker now processes up to three distinct cohorts per claimed run when the existing AWIN_CATALOGUE_SCALE_ENABLED opt-in is enabled (up to 150 selected rows versus 50). Default remains one cohort of 20. Rotates slots, deduplicates exact cohorts, stops on rejection and does not start new work after a 90-second budget. Existing atomic claim and canonical gates retained. Aggregated multi-feed counts are not attributed to a single retailer. No actual live growth or CI acceptance claimed; no production deployment. Existing release line only. Next: ordinary catalogue, category and navigation coverage.
