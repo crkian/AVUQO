@@ -58,23 +58,34 @@ async function attestUnchangedLiveRows(
  const idPos=header.indexOf(header.includes("merchant_product_id")?"merchant_product_id":"id");
  if(idPos<0||!/^[a-f0-9]{64}$/.test(digest))throw Error("unbound_live_recheck");
  const originals=new Map(rows.map(r=>[r[idPos]?.trim(),r]));
- const {data:stored,error}=await db.from("feed_import_records")
-  .select("id,import_id,merchant_product_id,title,price,currency,status,metadata,reviewed_at")
-  .eq("import_id",runId).eq("merchant_id",advertiser).eq("status","review")
-  // A feed may begin with review rows that lack confirmed stock/link. Inspect
-  // a bounded wider window to find up to 20 exact eligible rechecks instead
-  // of starving the bridge on the first 20 arbitrary stored rows.
-  .is("reviewed_at",null).eq("currency","GBP")
+ const budget=awinRecheckLimit(process.env.AWIN_PRIVATE_RECHECK_LIMIT);
+ const windowSize=300;
+ const maxPages=4;
+ const eligibleRows=[];
+ // Fetch a bounded oldest-first cohort before writing any verification timestamps.
+ // Offset pagination is safe against this worker's own updates because all reads
+ // finish before writes; other workers can only reduce coverage, not bypass parity.
+ for(let page=0;page<maxPages;page++){
+  const {data:stored,error}=await db.from("feed_import_records")
+   .select("id,import_id,merchant_product_id,title,price,currency,status,metadata,reviewed_at")
+   .eq("import_id",runId).eq("merchant_id",advertiser).eq("status","review")
+   .is("reviewed_at",null).eq("currency","GBP")
    .eq("metadata->>tracking_link_verified","true")
    .in("metadata->>availability",["in_stock","instock","available","low_stock","limited","in stock","low stock"])
    .order("metadata->>live_feed_verified_at",{ascending:true,nullsFirst:true})
-   .order("merchant_product_id",{ascending:true}).limit(300);
- if(error)throw Error("live_recheck_private_rows_unavailable");
+   .order("merchant_product_id",{ascending:true}).order("id",{ascending:true})
+   .range(page*windowSize,(page+1)*windowSize-1);
+  if(error)throw Error("live_recheck_private_rows_unavailable");
+  eligibleRows.push(...(stored??[]));
+  if(!stored||stored.length<windowSize)break;
+ }
  const now=new Date().toISOString();
  const verifiedSkus:string[]=[];
  if(!(await privateStagingAllowed(db)))return verifiedSkus;
- const budget=awinRecheckLimit(process.env.AWIN_PRIVATE_RECHECK_LIMIT);
- for(const old of stored??[]){
+ const seenIds=new Set<string>();
+ for(const old of eligibleRows){
+  if(seenIds.has(old.id))continue;
+  seenIds.add(old.id);
   if(verifiedSkus.length>0&&verifiedSkus.length%10===0&&!(await privateStagingAllowed(db)))break;
   const cells=originals.get(old.merchant_product_id);
   if(!cells)continue;

@@ -1965,3 +1965,8 @@ Quality run 46952607618 failed native PostgreSQL parsing of versioned archive mi
 ## 2 December 2026 | Retailer portfolio freshness and automatic control
 
 Corrected active portfolio scheduler to use newest exact feed observation before format/size eligibility. Stale compatible observations no longer mask newer incompatible/oversized feeds. Automatic rotation now obeys AWIN_AUTO_IMPORT_ENABLED before invoking manual stage. Existing permissions retained; no new public product count claimed. Existing release line only, production unchanged, CI required.
+
+
+## 2 December 2026 | General retailer eligible row discovery throughput
+
+Expanded bounded oldest-first private live recheck discovery from 300 rows to at most 1,200 per feed invocation, reading before timestamp updates and deduplicating record IDs. Existing configurable 20/default, 50/max verification write budget, exact current feed digest, stock, GBP, affiliate link, rights and source-control checks remain unchanged. Intended to avoid starvation from ineligible rows at the front of a feed. No actual catalogue increase asserted until CI and live metrics verify it. Existing PR 366 release line; no production deployment. Next: category and navigation coverage and measured conversion throughput.
