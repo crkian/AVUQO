@@ -256,7 +256,7 @@ export async function POST(request:NextRequest){
    /^(awin|standard)$/i.test(feedRow[idx("Datafeed Format")]?.trim()??""))))
   return reply({error:"Feed format not supported by pilot"},422);
  const largeLush=advertiser==="130141"&&feed==="F4553";
- if(largeLush&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return reply({status:"large_feed_disabled",private_only:true},409);
+ if(largeLush&&!preflight&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return reply({status:"large_feed_disabled",private_only:true},409);
  const importDeadline=Date.now()+210_000;
  let downloaded:Uint8Array,filename:string;
  try{
@@ -285,6 +285,7 @@ export async function POST(request:NextRequest){
  }catch{return reply({error:"Unsupported or oversized compressed feed"},422);}
  let header:string[]|null=null;let rows:string[][]=[];
  let rawColumnCount=0;
+ let preflightReview=0,preflightExcluded=0,preflightEligibleEvidence=0;
  let currencySource:PilotCurrencySource="feed_column";
  let parseStage:"header"|"rows"|"normalize"|"validate"="header";
  let detectedDelimiter:"comma"|"tab"|"semicolon"|"pipe"="comma";
@@ -310,7 +311,15 @@ export async function POST(request:NextRequest){
   header=normalized.header;rows=normalized.rows;currencySource=normalized.currencySource;
   parseStage="validate";
   // Validate *all* rows before a single write; unsupported feeds remain untouched.
-  for(let i=0;i<rows.length;i+=250)prepareGeneralBatch(advertiser,feed,header,rows.slice(i,i+250));
+  for(let i=0;i<rows.length;i+=250){
+   const batch=prepareGeneralBatch(advertiser,feed,header,rows.slice(i,i+250));
+   if(preflight)for(const row of batch){
+    if(row.status!=="review"){preflightExcluded++;continue;}
+    preflightReview++;
+    const availability=String(row.metadata.availability??"").toLowerCase().replace(/[\\s-]+/g,"_");
+    if(currencySource==="feed_column"&&row.currency==="GBP"&&Number(row.price)>0&&row.metadata.tracking_link_verified===true&&row.metadata.listing_kind==="physical_product"&&row.metadata.image_present===true&&["in_stock","instock","available","low_stock","limited"].includes(availability))preflightEligibleEvidence++;
+   }
+  }
   const ids=new Set<string>();
   const idPosition=header.indexOf(header.includes("merchant_product_id")?"merchant_product_id":"id");
   for(const row of rows){
@@ -354,6 +363,7 @@ export async function POST(request:NextRequest){
  if(!name)return reply({error:"Unrecognised advertiser"},403);
  if(preflight)return reply({status:"preflight_passed",advertiser_id:advertiser,feed_id:feed,
   source_format:identifyFormat(header!),columns:header!.length,source_columns:rawColumnCount,rows:rows.length,
+  preflight_review:preflightReview,preflight_excluded:preflightExcluded,preflight_evidence_candidates:preflightEligibleEvidence,
   currency_source:currencySource,source_currency_explicit:currencySource==="feed_column",
   schema_status:profileAwinHeader(csv).status,
   schema_fields:profileAwinHeader(csv).fields,
@@ -419,7 +429,7 @@ export async function POST(request:NextRequest){
   return reply({error:"Private import is not writable"},409);
  let committed=session.committed_count;
  for(let i=session.next_sequence;i<Math.ceil(rows.length/250);i++){
-  if(largeLush&&Date.now()>importDeadline)return reply({status:"private_import_resumable",saved_records:committed,run_id:runId,private_only:true},202);
+  if(largeLush&&Date.now()>importDeadline)return reply({status:"private_import_resumable",saved_records:committed,run_id:runId,private_only:true,no_publication:true},202);
   // An owner stop can be applied while a larger import is processing. Leave
   // an interrupted session resumable rather than finishing after a stop.
   if(!(await privateStagingAllowed(db)))

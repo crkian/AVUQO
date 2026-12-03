@@ -59,6 +59,8 @@ export default function OwnerAwinRunNow(){
     " · quarantined "+(o.batch_quarantined??0)+" · other "+(o.batch_errors??0):"";
    const parsed=typeof o.parsed_rows==="number"&&Number.isSafeInteger(o.parsed_rows)
     ?" · parsed "+o.parsed_rows.toLocaleString("en-GB"):"";
+   const preflightCounts=typeof o.preflight_review==="number"?" · private review "+o.preflight_review+" · excluded "+(o.preflight_excluded??0)+" · evidence candidates "+(o.preflight_evidence_candidates??0):"";
+   const saved=typeof o.saved_records==="number"?" · saved "+o.saved_records+" rows (resume same snapshot)":"";
    const fresh=typeof o.live_verified_rows==="number"&&Number.isSafeInteger(o.live_verified_rows)
     ?" · fresh verified "+o.live_verified_rows.toLocaleString("en-GB"):"";
    const canonical=typeof o.canonical_status==="string"?
@@ -70,7 +72,7 @@ export default function OwnerAwinRunNow(){
    setResults(v=>({...v,[task]:(r.ok?"OK":"HTTP "+r.status)+": "+status+
     (diagnostic?" · "+diagnostic:"")+selected+importer+eligible+inventory+acceptedFeeds+changed+batch+tooled+pneus+tyres+parsed+
     (rows===null?"":" · "+rows.toLocaleString("en-GB")+" rows")+
-    fresh+canonical+staged+rejected+schema+(schemaFields?" · recognised "+schemaFields:"")+(safeHeaders?" · columns "+safeHeaders:"")}));
+    preflightCounts+saved+fresh+canonical+staged+rejected+schema+(schemaFields?" · recognised "+schemaFields:"")+(safeHeaders?" · columns "+safeHeaders:"")}));
   }catch{
    setResults(v=>({...v,[task]:"Private task unavailable. Check server logs."}));
   }finally{

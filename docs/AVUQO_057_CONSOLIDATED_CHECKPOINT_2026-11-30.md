@@ -102,3 +102,7 @@ Added observed Rit Concept exact Google pair 131305:F5200 (4,995 listed on 2 Dec
 ## 2 December 2026 | Expanded retail database and large-feed candidate
 
 Added candidate database conversion queue migration for Rit Concept 131305:F5200 and Lush Lobster 130141:F4553, with distinct rotating slots and explicit existing evidence gates. Lush Lobster uses exact-pair bounded 20,000-row, 12MB compressed/64MB decompressed authenticated import, existing 250-row resumable RPC, full-file validation, 210-second write cutoff, and opt-in AWIN_LUSH_LARGE_FEED_ENABLED; other limits unchanged. Owner Run Now and rotation wired. Restored historical private tyre row normalization after CI regressions in general import and Pneus archive parity; ordinary canonical allowlist still excludes tyres. Candidate only, no runtime schema proof, migration application, deployment or live catalogue claim. CI pending.
+
+## 3 December 2026 | Read-only retail acceptance diagnostics
+
+Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circular Lush Lobster acceptance gate: authenticated owner read-only preflight can now inspect the exact large feed while scheduled and manual writes remain opt-in. Added bounded preflight review/exclusion counts, explicit known-stock GBP tracking and image-presence evidence counts (not publication permissions), and resumable saved-row diagnostics. No production migration or deployment initiated; actual authenticated runtime results remain outstanding.
