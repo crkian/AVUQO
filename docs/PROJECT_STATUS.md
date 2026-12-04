@@ -2022,3 +2022,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-04: Batch: exact-feed attempt history prevents busy retailers hiding older rotation history; large Lush verified-row diagnostics preserve counts up to 20,000; retail classification adds furniture, lighting, kitchenware, bedding and storage evidence. Previous discovery fix passed both CI checks. New batch acceptance pending.
+
+
+- 2026-12-04: Candidate shopping discovery batch: added specific classification for televisions, gaming accessories, jewellery, garden equipment and baby clothing; added current-page department shortcuts preserving retailer, search and sort, with a clear-filters link and department breadcrumb. No public inventory increase, supplier permissions, database mutation or production promotion claimed. Previous 6bb8fee quality 47441885868 and secrets 47441885815 passed; new regression suite pending CI.

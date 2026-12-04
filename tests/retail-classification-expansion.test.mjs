@@ -18,3 +18,16 @@ test("retailer department links use admitted offers and canonical shopping route
  const department=readFileSync("app/categories/[department]/products/page.tsx","utf8");
  assert.ok(department.includes('href={"/products/"+o.slug}'));
 });
+
+test("additional specific retail families classify without overriding ambiguity",()=>{
+ for(const [title,department] of [["OLED TV","tech"],["Gaming controller","tech"],["Silver earrings","fashion"],["Garden hose","garden-outdoors"],["Baby sleepsuit","baby-nursery"]]){
+  const r=classifyRetailProduct({title});assert.equal(r.department,department,title);assert.equal(r.status,"classified");
+ }
+ assert.equal(classifyRetailProduct({title:"Garden furniture"}).status,"needs_review");
+});
+test("retail shelf shortcuts use admitted page departments and retain filters",()=>{
+ const shelf=readFileSync("app/shop/retail/page.tsx","utf8");
+ assert.ok(shelf.includes("data.offers.map(o=>o.department)"));
+ assert.ok(shelf.includes('merchant:data.merchant,department:slug,sort:data.sort,page:"1"'));
+ assert.ok(shelf.includes('href="/shop/retail">Clear filters'));
+});

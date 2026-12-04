@@ -2,6 +2,11 @@
  * title is a fallback, and ambiguous evidence is explicitly reviewable.
  * No service, tyre quote or publication permission is inferred. */
 const RULES: readonly [string,string,RegExp][]=[
+ ["tech","Televisions",/\b(?:smart tvs?|oled tvs?|qled tvs?|televisions?)\b/i],
+ ["tech","Gaming & accessories",/\b(?:games consoles?|gaming headsets?|gaming controllers?|gamepads?)\b/i],
+ ["fashion","Jewellery",/\b(?:necklaces?|bracelets?|earrings?|pendant necklaces?)\b/i],
+ ["garden-outdoors","Garden equipment",/\b(?:greenhouses?|garden hoses?|watering cans?|compost bins?|bird feeders?)\b/i],
+ ["baby-nursery","Baby clothing",/\b(?:baby bodysuits?|baby sleepsuits?|baby rompers?)\b/i],
  ["home","Furniture",/\b(?:coffee tables?|console tables?|bedside tables?|dining chairs?|ottomans?|recliners?|tv stands?|display cabinets?)\b/i],
  ["home","Lighting",/\b(?:pendant lights?|floor lamps?|table lamps?|ceiling lights?|wall lights?|chandeliers?)\b/i],
  ["home","Kitchenware",/\b(?:cookware|saucepans?|frying pans?|dinnerware|cutlery|bakeware)\b/i],
