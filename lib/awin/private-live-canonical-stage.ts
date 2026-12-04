@@ -15,6 +15,7 @@ import type {RawSourceOffer,PipelineRunSummary} from "../../types/pipeline";
 const PHYSICAL=new Map([
  ["77952","home"],["31539","tech"],["736","gifts"],["45747","home"],["101445","gifts"],["496","tools"]
 ]);
+const expandedRetailPair=(advertiser:string,feed:string)=>(advertiser==="131305"&&feed==="F5200")||(advertiser==="130141"&&feed==="F4553");
 const stock=(v:unknown)=>{
  const x=String(v??"").trim().toLowerCase().replace(/[\s-]+/g,"_");
  return ["in_stock","instock","available"].includes(x)?"in_stock":
@@ -35,7 +36,7 @@ export function toFreshVerifiedAwinRaw(
  const m=rec(row.metadata),verified=String(m.live_feed_verified_at??"");
  const classification=classifyRetailProduct({category:row.category,path:typeof m.merchant_category_path==="string"?m.merchant_category_path:null,title:row.title});
  // Only clear evidence may refine the existing routing; unknown suppliers remain blocked.
- const category=PHYSICAL.has(advertiser)?(classification.department??fallback):undefined;
+ const category=expandedRetailPair(advertiser,feed)?(classification.status==="classified"&&m.source_currency_explicit===true&&m.currency_source==="feed_column"?classification.department:undefined):PHYSICAL.has(advertiser)?(classification.department??fallback):undefined;
  const checked=Date.parse(verified);
  const amount=Number(row.price);
  const link=typeof m.verified_awin_deep_link==="string"?m.verified_awin_deep_link:null;
@@ -58,7 +59,7 @@ export function toFreshVerifiedAwinRaw(
  // download. Historical stored import creation timestamps are NEVER renewed.
  return {
   sourceRecordId:advertiser+":"+row.merchant_product_id,
-  merchantName:advertiser==="77952"?"Petlibro UK Affiliate Program":
+  merchantName:advertiser==="130141"?"Lush Lobster Affiliate Program (UK)":advertiser==="131305"?"Rit Concept":advertiser==="77952"?"Petlibro UK Affiliate Program":
    advertiser==="31539"?"Mozillion":advertiser==="736"?"Cadbury Gifts Direct":
    advertiser==="101445"?"PlayPress Toys UK":advertiser==="496"?"Tooled Up":"Craft Buddy Shop",
   merchantExternalId:advertiser,title:row.title,
@@ -87,7 +88,7 @@ export async function stageLiveAwinCanonicalCandidates(
   importId:string;advertiser:string;feed:string;digest:string;limit?:number;
   merchantProductIds?:string[]
  }):Promise<{status:string;eligible:number;canonicalAccepted:number;canonicalRejected:number}>{
- if(!PHYSICAL.has(input.advertiser)||!/^[0-9]{2,12}$/.test(input.advertiser)||
+ if((!PHYSICAL.has(input.advertiser)&&!expandedRetailPair(input.advertiser,input.feed))||!/^[0-9]{2,12}$/.test(input.advertiser)||
     !/^[a-zA-Z0-9_-]{1,30}$/.test(input.feed)||
     !/^[a-f0-9]{64}$/.test(input.digest))
   return {status:"unsupported_private_feed",eligible:0,canonicalAccepted:0,canonicalRejected:0};
@@ -118,15 +119,24 @@ export async function stageLiveAwinCanonicalCandidates(
   .select("id,import_id,merchant_product_id,title,price,currency,brand,category,status,metadata,image_url")
   .eq("import_id",input.importId).eq("merchant_id",input.advertiser)
   .eq("status","review")
-  .contains("metadata",{live_feed_digest:input.digest});
+  .contains("metadata",{live_feed_digest:input.digest,feed_id:input.feed,live_feed_verification:"exact_authenticated_feed_digest_rechecked"})
+  .gte("metadata->>live_feed_verified_at",new Date(Date.now()-15*60_000).toISOString());
  // When a rotating cohort submits exact newly verified SKUs, do NOT let
  // an earlier digest-matched cohort monopolise the first 100 rows.
  if(input.merchantProductIds)query=query.in("merchant_product_id",input.merchantProductIds);
- const {data:rows,error}=await query.order("created_at",{ascending:false}).limit(100);
+ const {data:rows,error}=await query.order("metadata->>live_feed_verified_at",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:true}).limit(100);
  if(error)return {status:"private_review_unavailable",eligible:0,canonicalAccepted:0,canonicalRejected:0};
  const checked=Date.now();
- const ready=(rows??[]).map(r=>toFreshVerifiedAwinRaw(r,input.advertiser,input.feed,input.digest,checked))
-  .filter((r):r is RawSourceOffer=>r!==null).slice(0,limit);
+ const ready:RawSourceOffer[]=[];
+ const seenSku=new Set<string>();
+ // Rows are newest-first; keep one eligible observation per exact supplier SKU.
+ for(const r of rows??[]){
+  const candidate=toFreshVerifiedAwinRaw(r,input.advertiser,input.feed,input.digest,checked);
+  if(!candidate||seenSku.has(candidate.sourceRecordId))continue;
+  seenSku.add(candidate.sourceRecordId);
+  ready.push(candidate);
+  if(ready.length>=limit)break;
+ }
  if(!ready.length)return {status:"no_fresh_exact_feed_rows",eligible:0,canonicalAccepted:0,canonicalRejected:0};
  const {runDealIntelligencePipeline}=await import("../pipeline/run");
  const result:PipelineRunSummary=await runDealIntelligencePipeline(db,{

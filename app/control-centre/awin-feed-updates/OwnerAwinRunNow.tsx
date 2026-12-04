@@ -2,7 +2,10 @@
 import {useState} from "react";
 const tasks=[
  ["petlibro","Petlibro"],["mozillion","Mozillion"],
- ["cadbury","Cadbury Gifts"],["craftbuddy","Craft Buddy"],
+ ["cadbury","Cadbury Gifts"],["craftbuddy","Craft Buddy · Google"],
+ ["craftbuddy_standard","Craft Buddy · Awin standard"],
+ ["lush_lobster","Lush Lobster · Large Google feed"],
+ ["rit_concept","Rit Concept · Google"],
  ["playpress_google","PlayPress Toys · Google"],["playpress_standard","PlayPress Toys · Awin"],
  ["petlibro_sale","Petlibro · Sale feed"],["petlibro_hero","Petlibro · Hero SKUs"],
  ["petlibro_standard","Petlibro · Standard feed"],
@@ -57,6 +60,8 @@ export default function OwnerAwinRunNow(){
     " · quarantined "+(o.batch_quarantined??0)+" · other "+(o.batch_errors??0):"";
    const parsed=typeof o.parsed_rows==="number"&&Number.isSafeInteger(o.parsed_rows)
     ?" · parsed "+o.parsed_rows.toLocaleString("en-GB"):"";
+   const preflightCounts=typeof o.preflight_review==="number"?" · private review "+o.preflight_review+" · excluded "+(o.preflight_excluded??0)+" · evidence candidates "+(o.preflight_evidence_candidates??0):"";
+   const saved=typeof o.saved_records==="number"&&(status==="private_import_resumable"||status==="private_rotation_resumable"||!r.ok)?" · saved "+o.saved_records+" rows (resume same snapshot)":"";
    const fresh=typeof o.live_verified_rows==="number"&&Number.isSafeInteger(o.live_verified_rows)
     ?" · fresh verified "+o.live_verified_rows.toLocaleString("en-GB"):"";
    const canonical=typeof o.canonical_status==="string"?
@@ -68,11 +73,11 @@ export default function OwnerAwinRunNow(){
    setResults(v=>({...v,[task]:(r.ok?"OK":"HTTP "+r.status)+": "+status+
     (diagnostic?" · "+diagnostic:"")+selected+importer+eligible+inventory+acceptedFeeds+changed+batch+tooled+pneus+tyres+parsed+
     (rows===null?"":" · "+rows.toLocaleString("en-GB")+" rows")+
-    fresh+canonical+staged+rejected+schema+(schemaFields?" · recognised "+schemaFields:"")+(safeHeaders?" · columns "+safeHeaders:"")}));
+    preflightCounts+saved+fresh+canonical+staged+rejected+schema+(schemaFields?" · recognised "+schemaFields:"")+(safeHeaders?" · columns "+safeHeaders:"")}));
   }catch{
    setResults(v=>({...v,[task]:"Private task unavailable. Check server logs."}));
   }finally{
-   if(task==="portfolio_stage_next")setRotationStep(v=>(v+1)%10);
+   if(task==="portfolio_stage_next")setRotationStep(v=>(v+1)%12);
    setBusy(null);
   }
  }

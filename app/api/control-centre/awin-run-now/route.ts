@@ -20,11 +20,14 @@ const result=(data:unknown,status=200)=>NextResponse.json(data,{
 const FEEDS:Record<string,readonly [string,string]>={
  petlibro:["77952","103580"],mozillion:["31539","74135"],
  cadbury:["736","48599"],craftbuddy:["45747","F1356"],
+ craftbuddy_standard:["45747","109997"],
+ lush_lobster:["130141","F4553"],
+ rit_concept:["131305","F5200"],
  playpress_google:["101445","F5142"],playpress_standard:["101445","96428"],
  petlibro_sale:["77952","109051"],petlibro_hero:["77952","109652"],
  petlibro_standard:["77952","119210"]
 };
-const OUTPUT_KEYS=["status","error","reason","failure_kind","diagnostic_stage","detected_delimiter","columns","parsed_rows","rows","records","seen_total","held_total","no_first_publication",
+const OUTPUT_KEYS=["preflight_review","preflight_excluded","preflight_evidence_candidates","saved_records","status","error","reason","failure_kind","diagnostic_stage","detected_delimiter","columns","parsed_rows","rows","records","seen_total","held_total","no_first_publication",
  "advertiser_id","feed_id","currency_source","source_currency_explicit",
  "live_verified_rows","canonical_status","canonical_eligible",
  "metadata_only","joined_feeds","changed_feeds","checked_advertisers","provider_endpoint",
@@ -116,7 +119,7 @@ export async function POST(request:NextRequest){
   const isBatchProbe=task==="portfolio_schema_probe_batch";
   const step=body.step;
   if(isPortfolio){
-   if(!Number.isSafeInteger(step)||typeof step!=="number"||step<0||step>9)
+   if(!Number.isSafeInteger(step)||typeof step!=="number"||step<0||step>11)
     return result({error:"Invalid bounded rotation step"},400);
   }else if(step!==undefined)return result({error:"Unexpected rotation step"},400);
   if(!isPilot&&!isTooledUp&&!isPneus&&!isTyresUk&&!isBridge&&!isInventory&&!isPortfolio&&!isSchemaProbe&&!isBatchProbe)return result({error:"Task not approved"},403);

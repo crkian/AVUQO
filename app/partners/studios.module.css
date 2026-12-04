@@ -468,3 +468,9 @@
 @media(max-width:1200px){.productGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.productGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.productBody{padding:12px}.productBody strong{font-size:14px}.productImage{height:180px}.itemPrice{font-size:20px}}
 @media(max-width:390px){.productGrid{grid-template-columns:minmax(0,1fr)}.productImage{height:220px}}
+
+.hero[data-scene="travelconnect"]{--studio-pattern:repeating-linear-gradient(25deg,transparent 0 24px,#467C9933 25px 27px),linear-gradient(135deg,#E0F2FB,#fbf7f1);--scene-transform:rotate(-4deg);--scene-radius:20px 80px 35px 22px}
+.hero[data-scene="giftedit"]{--studio-pattern:repeating-linear-gradient(48deg,transparent 0 29px,#B85E5033 30px 32px),linear-gradient(135deg,#FCE6DC,#fbf7f1);--scene-transform:rotate(-2deg);--scene-radius:32px 72px 40px 22px}
+.hero[data-scene="parkingtrip"]{--studio-pattern:repeating-linear-gradient(71deg,transparent 0 34px,#799A6433 35px 37px),linear-gradient(135deg,#EAF2DB,#fbf7f1);--scene-transform:rotate(0deg);--scene-radius:44px 64px 45px 22px}
+.hero[data-scene="furnishings"]{--studio-pattern:repeating-linear-gradient(94deg,transparent 0 39px,#A38A6D33 40px 42px),linear-gradient(135deg,#F2E8D9,#fbf7f1);--scene-transform:rotate(2deg);--scene-radius:56px 56px 50px 22px}
+.hero[data-scene="brickplay"]{--studio-pattern:repeating-linear-gradient(117deg,transparent 0 44px,#C18E3833 45px 47px),linear-gradient(135deg,#FFF2CB,#fbf7f1);--scene-transform:rotate(4deg);--scene-radius:68px 48px 55px 22px}

@@ -43,7 +43,7 @@ export function reconcileJoinedAwin(
   const ref=typeof permission?.approval_evidence_ref==="string"&&
    permission.approval_evidence_ref.trim().length>=8;
   const issues=[
-   ...(!membership?["Historical joined membership not observed in source registry"]:[]),
+   ...(!membership?["Joined membership not observed in source registry"]:[]),
    ...(!programme||programme.status!=="approved"?["Internal affiliate programme release is not approved"]:[]),
    ...(!feedRights?["Feed/price-data use permission not yet recorded"]:[]),
    ...(!ref?["Advertiser approval evidence reference missing"]:[]),

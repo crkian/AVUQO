@@ -1,4 +1,35 @@
 {
+  "pneus_snapshot_ci_acceptance_20261201": {
+    "status": "ci_passed_reprocessing_pending",
+    "summary": "1 December 2026: same-digest legacy Pneus snapshot detection implemented 934d1961fb295d5955090073c11f90cc0d4eec9d; regression af53888a1294df090cb1b791ea3cad1b3fc4e2e0. Full quality workflow 46524502808 and secrets 46524503120 passed. Legacy same-digest snapshots explicitly flagged, not duplicated or claimed GBP-normalized. Historical reprocessing not implemented; fresh authenticated GBP inventory and publication remain outstanding. PR 366 remains draft, mergeable, no deployment."
+  },
+  "owner_development_register_policy_20261130": {
+    "status": "owner_confirmed",
+    "url": "https://www.avuqo.com/control-centre/development-register",
+    "summary": "Every development batch must synchronise the existing Control Centre development register with the master handover, current state, Git feature tracker, changelog and consolidated checkpoint. Record implemented, tested and deployed states separately, supplier coverage, GBP policy, migrations, rollback, tests, commits, blockers and master specification gaps. Verify live register after consolidated deployment; never claim branch-only updates are live."
+  },
+  "pneus_gbp_native_acceptance_20261130": {
+    "status": "synthetic_transaction_passed",
+    "summary": "Native PostgreSQL job 142217303699 in workflow 46523121591 passed on correction 21387817bdb4380ddcae640eab15c1699e0c34e4. Dedicated rollback-only synthetic GBP transaction fixture and existing tyre tests passed. Previous failure was malformed SQL guard quoting, corrected; production schema parity and authenticated fresh ingestion remain unverified. Build and lint still running at observation. No production writes or deployment."
+  },
+  "pneus_gbp_v2_acceptance_20261130": {
+    "status": "implemented_previous_ci_passed_extended_regression_pending",
+    "summary": "Pneus GBP v2 private normalization implemented for exact Awin 15236:26513, omitted/blank currency defaults GBP, explicit foreign currency excluded; source prices preserved, no publication rights granted. New import filename binds adapter version to digest prefix, legacy worker and archive replay preserved, unknown version rejected. Worker, compact replay and archive recovery updated. CI on bee8104e610611d183cbe375c5cfd7d5d6bf3503 passed secret checks 46521115168 and quality 46521115223 (lint, native PostgreSQL synthetic, archive tests, build). Extended deterministic GBP replay regression e3e82a2b3cd11cb51b84c7b5bd1e623791e84885: secrets 46521768240 passed, quality 46521767926 in progress at check. Live append_general_awin_feed_chunk definition accepts new filename prefix and metadata at interface level; no transactional GBP fixture executed. Live prior inventory 880422 excluded import records, 21621 distinct historical SKUs, feed list 19490, no authenticated live tyre observations for Pneus. No fresh import, DB mutation or deployment. Next: dedicated transactional acceptance, current feed refresh, rights and exact variant validation, wider retailer GBP policy. Same-digest historical job dedup remains a limitation; no blanket historical rewrite."
+  },
+  "owner_batch_record_policy_20261130": {
+    "status": "owner_confirmed",
+    "summary": "Batch related implementation and regression verification, avoid audit-only checkpoints when implementation is feasible, retain bounded resumable product ingestion with duplicate protection, record migrations and rollback evidence, commit completed changes and synchronise active handover, current state, development register, feature tracker, changelog and consolidated checkpoint. Consolidate tested releases; apply GBP-first policy across UK suppliers. Distinguish completed, tested, deployed and outstanding work."
+  },
+  "gbp_platform_policy_20261130": {
+    "status": "owner_confirmed_implementation_pending",
+    "summary": "Owner reconfirmed 30 November 2026: AVUQO is UK-first and GBP is the platform-wide operating and customer-facing currency. Apply to all approved retailers, shopping, bargains, tyres, groceries, travel, experiences, delivery/fitting, affiliate revenue and Control Centre financial reporting. For missing currency use GBP where exact UK feed/programme pricing basis is established; preserve raw source and record basis. Never relabel explicit foreign currency; if conversion is supported retain original currency, rate, timestamp and provenance. Currency default does not waive current price, stock, identity, rights, tracking or emergency controls. Extend existing UK currency policy and ingestion paths, not a parallel system. Implementation and tests outstanding."
+  },
+  "tyre_digest_production_install_20261130": {
+    "status": "production_database_installed_public_content_verified",
+    "summary": "30 November 2026: production tyre digest reader optimisation installed as Supabase migration 20261130202556 (repository source 20261130192249; do not replay; reconcile migration history before release). All three readers optimised; anonymous/authenticated execution denied, service_role allowed, original security modes retained. Exact row parity: 49 name results, 49 price-low second-page results, 29 manufacturer facets, 592 size facets; zero differences. Warm candidate plan times 113 ms, 1.22 s, 1.25 s; earlier exact search 3.62 s. Post-install RPC counts 49/29/592; public /tyres/shop?width=205&profile=55&rim=16 rendered 48 source-verified products and /tyres rendered. Extracted content only, not interactive/mobile acceptance. Rollback docs/rollback/20261130_tyre_current_digest_read_plan_rollback.sql at 695680971ca5f0ec35a24acc29f67725cecbc9ba. No application release. Pneus GBP, variant identity, wider catalogue and consolidated release outstanding.",
+    "installed_version": "20261130202556",
+    "repository_version": "20261130192249"
+  },
   "branch_consolidation_20261129": {
     "application_head": "2d1ae3ee408a583e22faeabda9da22de211dbf05",
     "status": "source_recovered_runtime_unverified",
@@ -2320,9 +2351,9 @@
       ]
     },
     "all_supplier_coverage": {
-      "date_utc": "2026-11-25",
+      "date_utc": "2026-11-30",
       "status": "partial",
-      "rule": "All eligible supplier products, variants and services, independently of deals; recognise promotions separately and connect them to correct product, basket, contract or booking eligibility.",
+      "rule": "All eligible supplier products, variants and services, independently of deals; recognise promotions separately and connect them to correct product, basket, contract or booking eligibility. Owner confirmed all 26 CSV programmes accepted and authorised for integration on 30 November 2026; 5 new programmes and 4 previously unresolved IDs. Directory feedEnabled is discovery metadata, not observed stock or feed count. Native tyre synthetic acceptance passed CI run 46496184180 job 142121592993 (three success markers). Production performance and new programme feed/source/affiliate/product evidence remain outstanding.",
       "production": {
         "sha": "d7f8b96af774c33e01a5957397bcea56f9b65027",
         "deployment": "dpl_3Ut4yGpVaeBz8FR49vhU3BvWViGU",
@@ -2364,7 +2395,7 @@
         },
         {
           "programme_name": "Broadband Genie",
-          "external_account_id": null,
+          "external_account_id": "12213",
           "feeds": 0,
           "listings": null,
           "pending": 0,
@@ -2372,13 +2403,13 @@
           "approvals": 0,
           "matching": 0,
           "scope": "Broadband comparison and white-label journey",
-          "next": "Resolve advertiser ID and approved white-label access; postcode eligibility",
+          "next": "Advertiser ID resolved; and approved white-label access; postcode eligibility",
           "status": "source_discovery_pending",
           "promotional_monitoring": "automatic communications ingestion outstanding"
         },
         {
           "programme_name": "BroadbandCoop & MobileCoop",
-          "external_account_id": null,
+          "external_account_id": "30943",
           "feeds": 0,
           "listings": null,
           "pending": 0,
@@ -2386,7 +2417,7 @@
           "approvals": 0,
           "matching": 0,
           "scope": "Both broadband and mobile ranges",
-          "next": "Resolve advertiser ID; postcode, allowances, contract terms",
+          "next": "Advertiser ID resolved; postcode, allowances, contract terms",
           "status": "source_discovery_pending",
           "promotional_monitoring": "automatic communications ingestion outstanding"
         },
@@ -2560,7 +2591,7 @@
         },
         {
           "programme_name": "Simply MOT (UK)",
-          "external_account_id": null,
+          "external_account_id": "126889",
           "feeds": 0,
           "listings": null,
           "pending": 0,
@@ -2568,7 +2599,7 @@
           "approvals": 0,
           "matching": 0,
           "scope": "MOT booking and other evidenced garage services",
-          "next": "Resolve advertiser ID; vehicle, garage, slot and quote",
+          "next": "Advertiser ID resolved; vehicle, garage, slot and quote",
           "status": "source_discovery_pending",
           "promotional_monitoring": "automatic communications ingestion outstanding"
         },
@@ -2616,7 +2647,7 @@
         },
         {
           "programme_name": "Your Co-op Energy",
-          "external_account_id": null,
+          "external_account_id": "86971",
           "feeds": 0,
           "listings": null,
           "pending": 0,
@@ -2624,7 +2655,77 @@
           "approvals": 0,
           "matching": 0,
           "scope": "All eligible energy tariffs and services",
-          "next": "Resolve advertiser ID; usage, region, standing/unit rates and quote",
+          "next": "Advertiser ID resolved; usage, region, standing/unit rates and quote",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "WorldSIM",
+          "external_account_id": "104675",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible travel and mobile connectivity plans",
+          "next": "Owner accepted; directory feed enabled: no. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "Lush Lobster Affiliate Program (UK)",
+          "external_account_id": "130141",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible gifts and retail products",
+          "next": "Owner accepted; directory feed enabled: yes. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "Willow Parking Ltd",
+          "external_account_id": "121428",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible airport parking quotes",
+          "next": "Owner accepted; directory feed enabled: yes. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "Rit Concept",
+          "external_account_id": "131305",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible furniture and soft furnishings",
+          "next": "Owner accepted; directory feed enabled: yes. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
+          "status": "source_discovery_pending",
+          "promotional_monitoring": "automatic communications ingestion outstanding"
+        },
+        {
+          "programme_name": "brickzonehub",
+          "external_account_id": "121692",
+          "feeds": 0,
+          "listings": null,
+          "pending": 0,
+          "offers": 0,
+          "approvals": 0,
+          "matching": 0,
+          "scope": "All eligible toys and games",
+          "next": "Owner accepted; directory feed enabled: no. Discover source and exact eligible listings or quote evidence. Zero recorded counts are not measured inventory.",
           "status": "source_discovery_pending",
           "promotional_monitoring": "automatic communications ingestion outstanding"
         }
@@ -8957,13 +9058,119 @@
     "production_storefront_commit": "d255f237b914503c6c5002c11573b489cda401cb",
     "tyre_candidates_last_measured": 9049
   },
-  "catalogue_reliability_checkpoint_20261130": {
+  "consolidated_057_checkpoint_20261130": {
     "status": "candidate",
+    "summary": "Measured tyre digest bottleneck, guarded query-plan migration, bounded retailer sitemap shards, dormant static registered-destination checks; no production mutation. Quality run 46965191950: build, deployment safety and secret checks passed; native compact archive SQL failed on two malformed dollar delimiters, retailer rotation and live recheck tests expected superseded source shapes. Corrected both SQL function delimiters and aligned regression assertions with exact newest observation, 1–5,000 row eligibility, global automation gate and four 300-row bounded discovery windows. Existing rights and write limits retained. CI required; no live inventory growth, production migration or deployment claimed. Next: ordinary catalogue admission, category coverage and navigation on PR #366. Expanded conservative retail classification with specific furniture, appliances, audio, photography, craft materials, pet accessories, sports and office product evidence; retained ambiguity review and existing rules. Retailer studios now expose department-filtered shopping links derived from independently admitted ordinary offers on the current page, and department shelves link to canonical product URLs. No source approvals, publication gates, inventory claims or database changes. CI and browser acceptance pending; wider feed conversion and ordinary admission remain open. Reconciled the owner-facing Awin discovery register with the 26-programme roster while preserving the original 16 historical observations. Ten additional identities are shown separately from source-registry membership confirmation; no source rights or feed publication permissions inferred. Updated reconciliation, dashboard labels and regression coverage. Prior classification batch fc4580b passed quality run 46967550660 and secrets run 46967550491. New CI pending; no live inventory or deployment claimed. Quality run 46970626145 failed two stale 16-programme count assertions; security passed. Updated feed matrix and private import regression counts and owner matrix label. Canonical conversion now filters exact feed metadata and sorts fresh verification timestamps first before its bounded read, preventing older or other-feed rows from consuming the 100-row candidate window. Existing identity, rights, currency and publication gates unchanged. CI pending; no live inventory change or deployment claimed. Quality run 46971185807 failed a stale digest-only bridge assertion; security passed. Updated assertion to require exact digest, feed ID and authenticated verification. Hardened shared general feed parser for the expanded 26-programme roster: explicitly route newly recorded service advertisers and dedicated tyre suppliers away from ordinary physical-product classification, and reject mismatched supplied data_feed_id before private record creation. No new feed is approved or public stock claimed. This is a prerequisite for wider authenticated adapters, not completed retailer admission. CI pending. Added observed Rit Concept exact Google pair 131305:F5200 (4,995 listed on 2 Dec) to bounded private importer, Google schema projection, scheduled rotation and owner Run Now. Canonical bridge allows this exact pair only with explicit GBP evidence and positive product-specific classification; no default department for this retailer. Existing authenticated digest, stock, publisher and source gates retained. Rotation expanded to 11 positions. Lush Lobster F4553 (15,671 listed) remains large-feed candidate. SQL conversion queue and database-side import admission have not been expanded or verified; runtime preflight and CI pending, no public inventory growth claimed. Added candidate database conversion queue migration for Rit Concept 131305:F5200 and Lush Lobster 130141:F4553, with distinct rotating slots and explicit existing evidence gates. Lush Lobster uses exact-pair bounded 20,000-row, 12MB compressed/64MB decompressed authenticated import, existing 250-row resumable RPC, full-file validation, 210-second write cutoff, and opt-in AWIN_LUSH_LARGE_FEED_ENABLED; other limits unchanged. Owner Run Now and rotation wired. Restored historical private tyre row normalization after CI regressions in general import and Pneus archive parity; ordinary canonical allowlist still excludes tyres. Candidate only, no runtime schema proof, migration application, deployment or live catalogue claim. CI pending. Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circular Lush Lobster acceptance gate: authenticated owner read-only preflight can now inspect the exact large feed while scheduled and manual writes remain opt-in. Added bounded preflight review/exclusion counts, explicit known-stock GBP tracking and image-presence evidence counts (not publication permissions), and resumable saved-row diagnostics. No production migration or deployment initiated; actual authenticated runtime results remain outstanding.\n2026-12-04: Expanded retailer conversion queue installed in Supabase migration history as 20261204085529 (repository candidate 20261202223000). Both new exact feed pairs present; service-role-only ACL verified. Individual slots 6 and 7 returned PETLIBRO 77952:109051 (16 and 13 selected respectively); Rit Concept and Lush Lobster have zero staged records. Combined eight-slot query timed out. No new public inventory or production website promotion verified.\n2026-12-04: Corrected preflight availability normalization (whitespace and hyphens, not literal backslash/s), and large Lush rotation diagnostic count bounds for parsed rows (20,000 only for exact Lush pair). No feed write or publication permissions changed. Authenticated acceptance remains outstanding. 2026-12-04: Exact candidate 5f09ce763 passed quality run 47430979962 and secrets run 47430980032; preview dpl_CAFDtumTNyjvs2BQTASdGDeamyGi READY. Production register content remains unverified; authenticated retailer ingestion outstanding. Owner register now links consolidated evidence to the candidate branch rather than main. Portfolio rotation now queries the latest observation separately for each exact supported feed, preventing unrelated high-volume registry observations from hiding eligible retailers behind a global 300-row limit. Existing membership, freshness, format and size gates remain unchanged. CI and authenticated ingestion acceptance pending. Batch: exact-feed attempt history prevents busy retailers hiding older rotation history; large Lush verified-row diagnostics preserve counts up to 20,000; retail classification adds furniture, lighting, kitchenware, bedding and storage evidence. Previous discovery fix passed both CI checks. New batch acceptance pending. 2026-12-04: Candidate shopping discovery batch: added specific classification for televisions, gaming accessories, jewellery, garden equipment and baby clothing; added current-page department shortcuts preserving retailer, search and sort, with a clear-filters link and department breadcrumb. No public inventory increase, supplier permissions, database mutation or production promotion claimed. Previous 6bb8fee quality 47441885868 and secrets 47441885815 passed; new regression suite pending CI. 2026-12-04: Candidate conversion batch deduplicates eligible exact supplier SKUs in newest-first order before consuming the canonical staging budget; conversion response now separates selected, eligible, accepted and rejected counts. Existing evidence, rights, freshness and publication gates unchanged. No actual imported or public product growth claimed; CI and authenticated runtime acceptance pending. 2026-12-04: All supported private retailer imports now share the request-start 210-second staging budget, including provider inventory/download and parsing; safely return resumable at chunk or finalisation boundaries, and avoid opening new write sessions after budget exhaustion. Existing size caps, exact digest, source controls and permissions unchanged. Deadline is checked between operations, not a hard cancellation of an in-flight RPC. 2026-12-04: Google retail projection now rejects contradictory supplied data_feed_id before dropping optional columns, for Rit Concept, Lush Lobster, Craft Buddy and PlayPress; absent optional feed ID remains governed by authenticated inventory/download binding. Added four-pair regression and safe preflight diagnostic codes. 2026-12-04: Owner Run Now now offers the second exact Craft Buddy standard feed for private preflight/staging; rotation preserves resumable HTTP 202 status and bounded saved-row counts instead of misreporting no live verified rows. Cron journal recognises resumable outcomes and the four new Google schema/identity reasons. Existing owner checks, feed allowlist, private-only staging and publication gates unchanged. CI and authenticated execution pending; no new public inventory or production promotion claimed. No rights or publication changes, new inventory or production promotion claimed; CI pending. Regression assertions added; CI and authenticated runtime acceptance pending; no public inventory change or production promotion claimed.",
+    "measurements": "15,261ms baseline exact-size; 234ms scalar digest prototype; 6,689ms scalar manufacturer to 1,165ms projection; guarded size facet 4,953ms and price-low query 6,119ms. Cache/load varies; sustained proof pending.",
+    "next": "Authenticated exact-feed preflight and ingestion for Rit Concept and Lush Lobster; investigate queue latency; verify public admission and catalogue coverage before release.",
+    "report": "docs/AVUQO_057_CONSOLIDATED_CHECKPOINT_2026-11-30.md"
+  },
+  "catalogue_reliability_checkpoint_20261130": {
+    "status": "partial",
     "summary": "30 November reliability batch: explicit catalogue XML endpoint, legacy permanent redirect, independent tyre facet loading with five-second request bounds and eight-second product request bound, size-specific brand filtering, regression tests. Production DB spot checks at 11:22 UTC returned 593 size combinations and 24,322 supplier listings; 205/55 R16 returned 29 manufacturers and 491 listings; exact Michelin and unfiltered queries succeeded. Counts are not distinct public pages. No SQL optimisation or sustained latency proof; no DB mutations. Pending CI and production acceptance, complete sitemap coverage, Pneus, affiliate destination monitoring, price reconciliation, AUTO-CAT and live Control Centre register.",
-    "verified_production_commit": "014c39c1ac29ef4db0a6b5f2605027a5ac128d64",
+    "verified_production_commit": "5ed419e1f43c2626ce7243c4431887bf8b53dafa",
+    "production_acceptance": "READY dpl_7fbdcNQjyoNm8BWQuP2snLXTtVTC; legal routes, 214-entry sitemap and register observed. Tyre price and manufacturer requests unavailable; no false prices displayed.",
     "reconciliation": "PR #365 head 4eee044 reconciled with local 0.5.6: manual tyre filters render independently, optional size/manufacturer queries bounded to five seconds; product reads bounded to eight seconds and shared with brand suggestions. Request-time boundary added to legal/editorial content. Combined CI and live acceptance pending.",
     "release_version": "0.5.6",
     "report": "docs/AVUQO_056_CONSOLIDATED_ACCEPTANCE_2026-11-30.md",
     "next": "Production acceptance, sustained tyre latency and complete sitemap coverage; supplier expansion and all preceding requirements remain open."
+  },
+  "owner_26_programme_attestation_20261130": {
+    "status": "owner_confirmed_backend_registered",
+    "source": "advertiser-directory (2).csv",
+    "total": 26,
+    "additional": [
+      {
+        "name": "WorldSIM",
+        "id": "104675",
+        "feed_enabled": "no",
+        "scope": "All eligible travel and mobile connectivity plans"
+      },
+      {
+        "name": "Lush Lobster Affiliate Program (UK)",
+        "id": "130141",
+        "feed_enabled": "yes",
+        "scope": "All eligible gifts and retail products"
+      },
+      {
+        "name": "Willow Parking Ltd",
+        "id": "121428",
+        "feed_enabled": "yes",
+        "scope": "All eligible airport parking quotes"
+      },
+      {
+        "name": "Rit Concept",
+        "id": "131305",
+        "feed_enabled": "yes",
+        "scope": "All eligible furniture and soft furnishings"
+      },
+      {
+        "name": "brickzonehub",
+        "id": "121692",
+        "feed_enabled": "no",
+        "scope": "All eligible toys and games"
+      }
+    ],
+    "resolved_ids": {
+      "Simply MOT (UK)": "126889",
+      "Broadband Genie": "12213",
+      "BroadbandCoop & MobileCoop": "30943",
+      "Your Co-op Energy": "86971"
+    },
+    "summary": "Owner confirmed all 26 CSV programmes accepted and authorised for integration on 30 November 2026; 5 new programmes and 4 previously unresolved IDs. Directory feedEnabled is discovery metadata, not observed stock or feed count. Native tyre synthetic acceptance passed CI run 46496184180 job 142121592993 (three success markers). Production performance and new programme feed/source/affiliate/product evidence remain outstanding. Live Supabase reconciliation completed: five new rows, four existing identities updated, 26 distinct IDs, 26 recorded owner publication approvals and 26 accepted memberships independently verified. New source discovery and item-level eligibility remain pending; no app deployment.",
+    "backend_verification": {
+      "programmes": 26,
+      "distinct_ids": 26,
+      "owner_approved": 26,
+      "accepted": 26,
+      "inserted": 5,
+      "updated": 4,
+      "observed_on": "2026-11-30",
+      "product_level_evidence_pending": true
+    }
+  },
+  "pneus_versioned_native_candidate_20261201": {
+    "status": "partial",
+    "summary": "Version-aware staging candidate now aligns 100,000-row limit with worker and validates exact journal/archive/filename/session binding on inserts and updates. Native synthetic migration, idempotency, version isolation, private execute grants, failure rollback and two-session concurrency acceptance are included in the existing CI runner.",
+    "prior_head": "5941a10b685c840f6588f39f9068b30683d7a1ef",
+    "prior_quality_run": 46747146510,
+    "prior_secrets_run": 46747146711,
+    "prior_checks": "Both completed successfully; do not treat as new native fixture acceptance.",
+    "production": "No production mutation or deployment; PR 366 remains draft.",
+    "next": "Verify new native and quality jobs, actual service-role grants and historical binding compatibility before migration installation; archive rotation and supplier replay acceptance remain outstanding."
+  },
+  "pneus_versioned_acceptance_20261201": {
+    "status": "partial",
+    "tested_commit": "756335ffff26fc9eb8ef26acbc92d8b8acef97b4",
+    "quality_run": 46751969528,
+    "secrets_run": 46751969480,
+    "synthetic_native_acceptance": "passed",
+    "production_read_only": {
+      "pneus_jobs": 49,
+      "bad_binding": 0,
+      "max_rows": 20016,
+      "pending": 1,
+      "service_bypass_rls": true,
+      "run_grants": true,
+      "session_grants": true,
+      "job_grants": true,
+      "owner_count": 1
+    },
+    "candidate_changes": "Distinct digest recovery additionally validates journal normalization version before archive download, bounded cron diagnostic, read-only preflight query and regression contract.",
+    "release_policy": "Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.",
+    "next": "Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised."
+  },
+  "pneus_compact_v1_guard_20261202": {
+    "status": "partial",
+    "summary": "Offline normalization pair supported; digest-keyed dormant compact v1 guarded to legacy only. Native test added.",
+    "production": "Unchanged; no cutover or retention.",
+    "next": "CI, durable version-keyed writer, private pending job reconciliation, wider catalogue expansion."
+  },
+  "pneus_terminal_reconciliation_20261202": {
+    "status": "candidate",
+    "archive": "Version-keyed whole-row pooling and synthetic tests committed; CI unverified",
+    "reconciliation": "Terminal exact Pneus repair and committed-row resume implemented; native tests pending",
+    "production": "unchanged",
+    "next": "Native acceptance, read-only preflight, retailer catalogue expansion"
   }
 }

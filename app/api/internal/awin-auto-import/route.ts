@@ -25,6 +25,8 @@ const approvedFeedPairs=new Map([
  ["736:48599","Cadbury Gifts Direct UK shopping feed (private only)"],
  ["45747:F1356","Craft Buddy Google-retail feed (private only)"],
  ["45747:109997","Craft Buddy standard retail feed (private only)"],
+ ["130141:F4553","Lush Lobster Google large retail feed (private only)"],
+ ["131305:F5200","Rit Concept Google retail feed (private only)"],
  ["101445:F5142","PlayPress Toys UK Google retail feed (private only)"],
  ["101445:96428","PlayPress Toys UK standard retail feed (private only)"],
  ["77952:109051","Petlibro UK sale feed (private only)"],
@@ -58,23 +60,34 @@ async function attestUnchangedLiveRows(
  const idPos=header.indexOf(header.includes("merchant_product_id")?"merchant_product_id":"id");
  if(idPos<0||!/^[a-f0-9]{64}$/.test(digest))throw Error("unbound_live_recheck");
  const originals=new Map(rows.map(r=>[r[idPos]?.trim(),r]));
- const {data:stored,error}=await db.from("feed_import_records")
-  .select("id,import_id,merchant_product_id,title,price,currency,status,metadata,reviewed_at")
-  .eq("import_id",runId).eq("merchant_id",advertiser).eq("status","review")
-  // A feed may begin with review rows that lack confirmed stock/link. Inspect
-  // a bounded wider window to find up to 20 exact eligible rechecks instead
-  // of starving the bridge on the first 20 arbitrary stored rows.
-  .is("reviewed_at",null).eq("currency","GBP")
+ const budget=awinRecheckLimit(process.env.AWIN_PRIVATE_RECHECK_LIMIT);
+ const windowSize=300;
+ const maxPages=4;
+ const eligibleRows=[];
+ // Fetch a bounded oldest-first cohort before writing any verification timestamps.
+ // Offset pagination is safe against this worker's own updates because all reads
+ // finish before writes; other workers can only reduce coverage, not bypass parity.
+ for(let page=0;page<maxPages;page++){
+  const {data:stored,error}=await db.from("feed_import_records")
+   .select("id,import_id,merchant_product_id,title,price,currency,status,metadata,reviewed_at")
+   .eq("import_id",runId).eq("merchant_id",advertiser).eq("status","review")
+   .is("reviewed_at",null).eq("currency","GBP")
    .eq("metadata->>tracking_link_verified","true")
    .in("metadata->>availability",["in_stock","instock","available","low_stock","limited","in stock","low stock"])
    .order("metadata->>live_feed_verified_at",{ascending:true,nullsFirst:true})
-   .order("merchant_product_id",{ascending:true}).limit(300);
- if(error)throw Error("live_recheck_private_rows_unavailable");
+   .order("merchant_product_id",{ascending:true}).order("id",{ascending:true})
+   .range(page*windowSize,(page+1)*windowSize-1);
+  if(error)throw Error("live_recheck_private_rows_unavailable");
+  eligibleRows.push(...(stored??[]));
+  if(!stored||stored.length<windowSize)break;
+ }
  const now=new Date().toISOString();
  const verifiedSkus:string[]=[];
  if(!(await privateStagingAllowed(db)))return verifiedSkus;
- const budget=awinRecheckLimit(process.env.AWIN_PRIVATE_RECHECK_LIMIT);
- for(const old of stored??[]){
+ const seenIds=new Set<string>();
+ for(const old of eligibleRows){
+  if(seenIds.has(old.id))continue;
+  seenIds.add(old.id);
   if(verifiedSkus.length>0&&verifiedSkus.length%10===0&&!(await privateStagingAllowed(db)))break;
   const cells=originals.get(old.merchant_product_id);
   if(!cells)continue;
@@ -162,6 +175,7 @@ async function getInventory(key:string,publisher:string){
 }
 
 export async function POST(request:NextRequest){
+ const importDeadline=Date.now()+210_000;
  const secret=process.env.CRON_SECRET;
  if(!secret||secret.length<16||request.headers.get("authorization")!==`Bearer ${secret}`)
   return reply({error:"Unauthorized"},401);
@@ -181,7 +195,7 @@ export async function POST(request:NextRequest){
  if(!/^[A-Za-z0-9_-]{16,200}$/.test(key)||!/^[0-9]{3,15}$/.test(publisher))
   return reply({error:"Awin feed credentials not configured"},503);
  const scheduled=request.method==="GET";
- const pilotKeys=["77952:103580","31539:74135","101445:F5142","101445:96428"];
+ const pilotKeys=Array.from(approvedFeedPairs.keys());
  const scheduledPair=pilotKeys[Math.floor(Date.now()/86400000)%pilotKeys.length];
  const advertiser=scheduled?scheduledPair.split(":")[0]:(url.searchParams.get("advertiser_id")??"");
  const feed=scheduled?scheduledPair.split(":")[1]:(url.searchParams.get("feed_id")??"");
@@ -237,16 +251,18 @@ export async function POST(request:NextRequest){
  if(advertiser==="31539"&&!mozillionPhysicalFeedAllowed(advertiser,feed,
    feedRow[idx("Feed Name")]??""))
   return reply({error:"Mozillion non-handset or renamed feed blocked from physical import"},422);
- if(!((/^(F1356|F5142)$/.test(feed)&&
+ if(!((/^(F1356|F5142|F5200|F4553)$/.test(feed)&&
   /^google$/i.test(feedRow[idx("Datafeed Format")]?.trim()??""))||
-  (!/^(F1356|F5142)$/.test(feed)&&
+  (!/^(F1356|F5142|F5200|F4553)$/.test(feed)&&
    /^(awin|standard)$/i.test(feedRow[idx("Datafeed Format")]?.trim()??""))))
   return reply({error:"Feed format not supported by pilot"},422);
+ const largeLush=advertiser==="130141"&&feed==="F4553";
+ if(largeLush&&!preflight&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return reply({status:"large_feed_disabled",private_only:true},409);
  let downloaded:Uint8Array,filename:string;
  try{
   const downloadUrl=approvedAwinDownloadUrl(feedRow[idx("URL")]??"",key,feed,publisher);
   const fetched=await fetch(downloadUrl,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
-  downloaded=await boundedResponse(fetched,MAX_COMPRESSED);
+  downloaded=await boundedResponse(fetched,largeLush?12_000_000:MAX_COMPRESSED);
   filename="";
  }catch(e){
   const message=e instanceof Error?e.message:"";
@@ -261,14 +277,15 @@ export async function POST(request:NextRequest){
  let csv:string;
  try{
   const isGzip=downloaded[0]===0x1f&&downloaded[1]===0x8b;
-  const plain=isGzip?gunzipSync(downloaded,{maxOutputLength:MAX_DECOMPRESSED}):downloaded;
-  if(plain.length>MAX_DECOMPRESSED)throw Error("too_large");
+  const plain=isGzip?gunzipSync(downloaded,{maxOutputLength:largeLush?64_000_000:MAX_DECOMPRESSED}):downloaded;
+  if(plain.length>(largeLush?64_000_000:MAX_DECOMPRESSED))throw Error("too_large");
   csv=new TextDecoder("utf-8",{fatal:true}).decode(plain);
   digest=sourceDigest(plain);
   filename="AUTO__"+digest.slice(0,32)+".csv.gz";
  }catch{return reply({error:"Unsupported or oversized compressed feed"},422);}
  let header:string[]|null=null;let rows:string[][]=[];
  let rawColumnCount=0;
+ let preflightReview=0,preflightExcluded=0,preflightEligibleEvidence=0;
  let currencySource:PilotCurrencySource="feed_column";
  let parseStage:"header"|"rows"|"normalize"|"validate"="header";
  let detectedDelimiter:"comma"|"tab"|"semicolon"|"pipe"="comma";
@@ -280,12 +297,12 @@ export async function POST(request:NextRequest){
   // raw columns. All rows are projected to <=120 validated fields before staging.
   const rawColumnBound=(advertiser==="31539"&&feed==="74135")||
    ((advertiser==="45747"&&feed==="F1356")||
-    (advertiser==="101445"&&feed==="F5142"))?256:120;
+    (advertiser==="101445"&&feed==="F5142")||(advertiser==="131305"&&feed==="F5200")||largeLush)?256:120;
   for await(const row of parseRows(csv,delimiter,rawColumnBound)){
    if(!header){header=row.map(v=>v.trim());rawColumnCount=header.length;parseStage="rows";}
    else{
     if(row.length!==header.length)throw Error("invalid_fields");
-    rows.push(row);if(rows.length>MAX_ROWS)throw Error("too_many_rows");
+    rows.push(row);if(rows.length>(largeLush?20_000:MAX_ROWS))throw Error("too_many_rows");
    }
   }
   if(!header||!rows.length)throw Error("empty_feed");
@@ -294,7 +311,15 @@ export async function POST(request:NextRequest){
   header=normalized.header;rows=normalized.rows;currencySource=normalized.currencySource;
   parseStage="validate";
   // Validate *all* rows before a single write; unsupported feeds remain untouched.
-  for(let i=0;i<rows.length;i+=250)prepareGeneralBatch(advertiser,feed,header,rows.slice(i,i+250));
+  for(let i=0;i<rows.length;i+=250){
+   const batch=prepareGeneralBatch(advertiser,feed,header,rows.slice(i,i+250));
+   if(preflight)for(const row of batch){
+    if(row.status!=="review"){preflightExcluded++;continue;}
+    preflightReview++;
+    const availability=String(row.metadata.availability??"").toLowerCase().replace(/[\s-]+/g,"_");
+    if(currencySource==="feed_column"&&row.currency==="GBP"&&Number(row.price)>0&&row.metadata.tracking_link_verified===true&&row.metadata.listing_kind==="physical_product"&&row.metadata.image_present===true&&["in_stock","instock","available","low_stock","limited"].includes(availability))preflightEligibleEvidence++;
+   }
+  }
   const ids=new Set<string>();
   const idPosition=header.indexOf(header.includes("merchant_product_id")?"merchant_product_id":"id");
   for(const row of rows){
@@ -323,6 +348,10 @@ export async function POST(request:NextRequest){
    message==="cadbury_uk_schema_mismatch"?"cadbury_uk_schema_mismatch":
    message==="cadbury_uk_feed_identity_mismatch"?"cadbury_uk_feed_identity_mismatch":
    message==="petlibro_feed_identity_mismatch"?"petlibro_feed_identity_mismatch":
+   message==="google_retail_feed_identity_mismatch"?"google_retail_feed_identity_mismatch":
+   message==="google_retail_advertiser_mismatch"?"google_retail_advertiser_mismatch":
+   message==="invalid_google_retail_required_columns"?"invalid_google_retail_required_columns":
+   message==="invalid_google_retail_columns"?"invalid_google_retail_columns":
    message==="duplicate_identity_across_batches"?"duplicate_identity_across_batches":
    "validation_failed";
   return reply({error:"Feed preflight failed; nothing imported",
@@ -338,12 +367,15 @@ export async function POST(request:NextRequest){
  if(!name)return reply({error:"Unrecognised advertiser"},403);
  if(preflight)return reply({status:"preflight_passed",advertiser_id:advertiser,feed_id:feed,
   source_format:identifyFormat(header!),columns:header!.length,source_columns:rawColumnCount,rows:rows.length,
+  preflight_review:preflightReview,preflight_excluded:preflightExcluded,preflight_evidence_candidates:preflightEligibleEvidence,
   currency_source:currencySource,source_currency_explicit:currencySource==="feed_column",
   schema_status:profileAwinHeader(csv).status,
   schema_fields:profileAwinHeader(csv).fields,
   schema_delimiter:profileAwinHeader(csv).delimiter,
   sample_headers:header!.filter(x=>/^(merchant_id|merchant_product_id|product_name|search_price|currency|stock_status|aw_deep_link|ean|gtin|mpn|advertiser_id|id|title|price|availability)$/i.test(x)).slice(0,20),
   private_only:true,no_database_writes:true,no_publication:true});
+ // Do not open a new write session if provider validation has consumed the budget.
+ if(Date.now()>importDeadline)return reply({status:"private_import_budget_exhausted",private_only:true,no_publication:true},503);
  // Recheck after the potentially slow provider download and full-file validation.
  if(!(await privateStagingAllowed(db)))
   return reply({error:"Private import stopped before database writes",private_only:true},423);
@@ -403,6 +435,7 @@ export async function POST(request:NextRequest){
   return reply({error:"Private import is not writable"},409);
  let committed=session.committed_count;
  for(let i=session.next_sequence;i<Math.ceil(rows.length/250);i++){
+  if(Date.now()>importDeadline)return reply({status:"private_import_resumable",saved_records:committed,run_id:runId,private_only:true,no_publication:true},202);
   // An owner stop can be applied while a larger import is processing. Leave
   // an interrupted session resumable rather than finishing after a stop.
   if(!(await privateStagingAllowed(db)))
@@ -432,6 +465,7 @@ export async function POST(request:NextRequest){
   }
   committed=Number(done?.committed??0);
  }
+ if(Date.now()>importDeadline)return reply({status:"private_import_resumable",saved_records:committed,run_id:runId,private_only:true,no_publication:true},202);
  if(!(await privateStagingAllowed(db)))
   return reply({error:"Private import stopped before completion",saved_records:committed,run_id:runId,private_only:true},423);
  const {data:finish,error:finishError}=await db.rpc("finish_general_awin_feed_import",{p_import_id:runId,p_total:rows.length});
