@@ -1846,3 +1846,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 2026-12-04: Corrected preflight availability normalization (whitespace and hyphens, not literal backslash/s), and large Lush rotation diagnostic count bounds for parsed rows (20,000 only for exact Lush pair). No feed write or publication permissions changed. Authenticated acceptance remains outstanding.
+
+
+2026-12-04: Exact candidate 5f09ce763 passed quality run 47430979962 and secrets run 47430980032; preview dpl_CAFDtumTNyjvs2BQTASdGDeamyGi READY. Production register content remains unverified; authenticated retailer ingestion outstanding. Owner register now links consolidated evidence to the candidate branch rather than main.
