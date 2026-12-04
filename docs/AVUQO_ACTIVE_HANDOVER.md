@@ -1852,3 +1852,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-04: Portfolio rotation now queries the latest observation separately for each exact supported feed, preventing unrelated high-volume registry observations from hiding eligible retailers behind a global 300-row limit. Existing membership, freshness, format and size gates remain unchanged. CI and authenticated ingestion acceptance pending.
+
+
+- 2026-12-04: Batch: exact-feed attempt history prevents busy retailers hiding older rotation history; large Lush verified-row diagnostics preserve counts up to 20,000; retail classification adds furniture, lighting, kitchenware, bedding and storage evidence. Previous discovery fix passed both CI checks. New batch acceptance pending.

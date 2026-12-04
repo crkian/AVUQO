@@ -102,9 +102,12 @@ async function runRotation(request:NextRequest,attemptId:string){
  // Rotate across supported feeds, no client-controlled feed ID, URL or token.
  // Choose the least recently attempted eligible feed using the durable journal.
  // Offset is limited to owner diagnostics; failing feeds do not starve others.
- const {data:attempts,error:historyError}=await db.from("awin_private_cron_attempts")
+ const histories=await Promise.all(available.map(pair=>db.from("awin_private_cron_attempts")
   .select("advertiser_id,feed_id,started_at").eq("job_key","portfolio_rotation")
-  .not("feed_id","is",null).order("started_at",{ascending:false}).limit(1000);
+  .eq("advertiser_id",pair.advertiser).eq("feed_id",pair.feed)
+  .order("started_at",{ascending:false}).limit(1)));
+ const historyError=histories.find(result=>result.error)?.error;
+ const attempts=histories.flatMap(result=>result.data??[]);
  if(historyError)return reply({status:"portfolio_history_unavailable",private_only:true,no_publication:true},503);
  const selected=selectPortfolioFeed(available,attempts??[],offset);
  if(!selected)return reply({status:"no_current_supported_retail_feeds",private_only:true,no_publication:true});
@@ -152,7 +155,7 @@ async function runRotation(request:NextRequest,attemptId:string){
   ?await autoReleaseEligibleAwinOffers(db,5)
   :{status:"not_attempted",checked:0,approved:0,skipped:0,failed:0};
  const {error:countsError}=await db.from("awin_private_cron_attempts")
-  .update({live_verified_rows:safeCount(body.live_verified_rows),canonical_accepted:safeCount(canonical.canonicalAccepted)})
+  .update({live_verified_rows:safeCount(body.live_verified_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),canonical_accepted:safeCount(canonical.canonicalAccepted)})
   .eq("id",attemptId).eq("state","started");
  if(countsError)return reply({status:"portfolio_attempt_counts_unavailable",private_only:true,no_publication_claim:true},503);
  return reply({status:result.ok?"private_rotation_checked":"private_rotation_failed",
@@ -163,7 +166,7 @@ async function runRotation(request:NextRequest,attemptId:string){
   diagnostic_stage:safeStatus(body.diagnostic_stage),
   detected_delimiter:safeStatus(body.detected_delimiter),
   parsed_rows:safeCount(body.parsed_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),column_names:safeColumnNames,
-  live_verified_rows:safeCount(body.live_verified_rows),
+  live_verified_rows:safeCount(body.live_verified_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),
   canonical_status:safeStatus(canonical.status),
   canonical_accepted:safeCount(canonical.canonicalAccepted),
   private_only:true,accepted_programmes:accepted.size,eligible_retail_feeds:available.length,automatic_publication:publication,

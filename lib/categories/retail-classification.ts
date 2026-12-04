@@ -2,6 +2,11 @@
  * title is a fallback, and ambiguous evidence is explicitly reviewable.
  * No service, tyre quote or publication permission is inferred. */
 const RULES: readonly [string,string,RegExp][]=[
+ ["home","Furniture",/\b(?:coffee tables?|console tables?|bedside tables?|dining chairs?|ottomans?|recliners?|tv stands?|display cabinets?)\b/i],
+ ["home","Lighting",/\b(?:pendant lights?|floor lamps?|table lamps?|ceiling lights?|wall lights?|chandeliers?)\b/i],
+ ["home","Kitchenware",/\b(?:cookware|saucepans?|frying pans?|dinnerware|cutlery|bakeware)\b/i],
+ ["home","Bedding & textiles",/\b(?:duvets?|pillowcases?|bed sheets?|bed linen|curtains?|cushion covers?)\b/i],
+ ["home","Storage & organisation",/\b(?:storage baskets?|shoe racks?|storage boxes?|clothes rails?)\b/i],
  ["home","Furniture",/\b(?:sofas?|armchairs?|wardrobes?|bookcases?|sideboards?|dining tables?|chests of drawers|bed frames?|mattresses)\b/i],
  ["home","Domestic appliances",/\b(?:washing machines?|dishwashers?|tumble dryers?|fridge freezers?|microwaves?|air fryers?|kettles?|toasters?)\b/i],
  ["tech","Photography & video",/\b(?:digital cameras?|camera lenses|tripods?|camcorders?|action cameras?)\b/i],
