@@ -75,3 +75,13 @@ test("failed private stage discloses only vetted header names and true parsed ro
  assert.match(importer,/no_database_writes:true,no_publication:true/);
  assert.doesNotMatch(importer,/safeHeaderNames=preflight&&header/);
 });
+
+test("resumable rotation preserves progress and owner can select both Craft Buddy feeds",()=>{
+ assert.ok(worker.includes('result.status===202&&body.status==="private_import_resumable"?"private_rotation_resumable"'));
+ assert.ok(worker.includes("saved_records:safeCount(body.saved_records"));
+ assert.ok(owner.includes('craftbuddy_standard:["45747","109997"]'));
+ assert.ok(ui.includes('["craftbuddy_standard","Craft Buddy · Awin standard"]'));
+ const outcome=readFileSync("lib/awin/private-cron-outcome.ts","utf8");
+ assert.ok(outcome.includes('"private_rotation_resumable"'));
+ assert.ok(outcome.includes('"google_retail_feed_identity_mismatch"'));
+});

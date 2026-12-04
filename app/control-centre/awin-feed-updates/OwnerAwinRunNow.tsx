@@ -2,7 +2,8 @@
 import {useState} from "react";
 const tasks=[
  ["petlibro","Petlibro"],["mozillion","Mozillion"],
- ["cadbury","Cadbury Gifts"],["craftbuddy","Craft Buddy"],
+ ["cadbury","Cadbury Gifts"],["craftbuddy","Craft Buddy · Google"],
+ ["craftbuddy_standard","Craft Buddy · Awin standard"],
  ["lush_lobster","Lush Lobster · Large Google feed"],
  ["rit_concept","Rit Concept · Google"],
  ["playpress_google","PlayPress Toys · Google"],["playpress_standard","PlayPress Toys · Awin"],
@@ -60,7 +61,7 @@ export default function OwnerAwinRunNow(){
    const parsed=typeof o.parsed_rows==="number"&&Number.isSafeInteger(o.parsed_rows)
     ?" · parsed "+o.parsed_rows.toLocaleString("en-GB"):"";
    const preflightCounts=typeof o.preflight_review==="number"?" · private review "+o.preflight_review+" · excluded "+(o.preflight_excluded??0)+" · evidence candidates "+(o.preflight_evidence_candidates??0):"";
-   const saved=typeof o.saved_records==="number"?" · saved "+o.saved_records+" rows (resume same snapshot)":"";
+   const saved=typeof o.saved_records==="number"&&(status==="private_import_resumable"||status==="private_rotation_resumable"||!r.ok)?" · saved "+o.saved_records+" rows (resume same snapshot)":"";
    const fresh=typeof o.live_verified_rows==="number"&&Number.isSafeInteger(o.live_verified_rows)
     ?" · fresh verified "+o.live_verified_rows.toLocaleString("en-GB"):"";
    const canonical=typeof o.canonical_status==="string"?

@@ -20,6 +20,7 @@ const result=(data:unknown,status=200)=>NextResponse.json(data,{
 const FEEDS:Record<string,readonly [string,string]>={
  petlibro:["77952","103580"],mozillion:["31539","74135"],
  cadbury:["736","48599"],craftbuddy:["45747","F1356"],
+ craftbuddy_standard:["45747","109997"],
  lush_lobster:["130141","F4553"],
  rit_concept:["131305","F5200"],
  playpress_google:["101445","F5142"],playpress_standard:["101445","96428"],

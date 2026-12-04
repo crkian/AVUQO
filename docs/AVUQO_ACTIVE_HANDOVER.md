@@ -1867,3 +1867,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-04: Google retail projection now rejects contradictory supplied data_feed_id before dropping optional columns, for Rit Concept, Lush Lobster, Craft Buddy and PlayPress; absent optional feed ID remains governed by authenticated inventory/download binding. Added four-pair regression and safe preflight diagnostic codes. No rights or publication changes, new inventory or production promotion claimed; CI pending.
+
+
+- 2026-12-04: Owner Run Now now offers the second exact Craft Buddy standard feed for private preflight/staging; rotation preserves resumable HTTP 202 status and bounded saved-row counts instead of misreporting no live verified rows. Cron journal recognises resumable outcomes and the four new Google schema/identity reasons. Existing owner checks, feed allowlist, private-only staging and publication gates unchanged. CI and authenticated execution pending; no new public inventory or production promotion claimed.

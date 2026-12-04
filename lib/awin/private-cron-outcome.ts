@@ -12,7 +12,7 @@ const SUCCESS_CODES=new Set([
  "snapshot_stream_or_schema_unavailable","private_batch_recheck_failed",
  "tyre_live_source_cohort_checked",
  "snapshot_ready","existing_snapshot","already_claimed_or_not_ready",
- "private_rotation_checked","no_current_supported_retail_feeds",
+ "private_rotation_checked","private_rotation_resumable","private_import_resumable","no_current_supported_retail_feeds",
  "already_running"
 ]);
 const PORTFOLIO_ERRORS=new Set([
@@ -87,7 +87,9 @@ const FEED_REASONS=new Set([
  "csv_column_limit","csv_field_or_column_limit","csv_field_size_limit",
  "empty_feed","inconsistent_row_columns","row_limit","validation_failed",
  "cadbury_uk_schema_mismatch","cadbury_uk_feed_identity_mismatch",
- "petlibro_feed_identity_mismatch","duplicate_identity_across_batches"
+ "petlibro_feed_identity_mismatch","duplicate_identity_across_batches",
+ "google_retail_feed_identity_mismatch","google_retail_advertiser_mismatch",
+ "invalid_google_retail_required_columns","invalid_google_retail_columns"
 ]);
 const DOWNLOAD_REASONS=new Set([
  "feed_binding_mismatch","unsafe_feed_url","invalid_feed_binding",

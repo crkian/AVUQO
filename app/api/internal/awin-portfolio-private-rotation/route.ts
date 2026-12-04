@@ -158,7 +158,8 @@ async function runRotation(request:NextRequest,attemptId:string){
   .update({live_verified_rows:safeCount(body.live_verified_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),canonical_accepted:safeCount(canonical.canonicalAccepted)})
   .eq("id",attemptId).eq("state","started");
  if(countsError)return reply({status:"portfolio_attempt_counts_unavailable",private_only:true,no_publication_claim:true},503);
- return reply({status:result.ok?"private_rotation_checked":"private_rotation_failed",
+ return reply({status:result.status===202&&body.status==="private_import_resumable"?"private_rotation_resumable":result.ok?"private_rotation_checked":"private_rotation_failed",
+  saved_records:safeCount(body.saved_records,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),
   advertiser_id:selected.advertiser,feed_id:selected.feed,
   eligible:available.length,upstream_http_status:result.status,
   importer_status:safeStatus(body.status),importer_error:safeError,
