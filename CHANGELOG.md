@@ -2045,3 +2045,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-04: All supported private retailer imports now share the request-start 210-second staging budget, including provider inventory/download and parsing; safely return resumable at chunk or finalisation boundaries, and avoid opening new write sessions after budget exhaustion. Existing size caps, exact digest, source controls and permissions unchanged. Deadline is checked between operations, not a hard cancellation of an in-flight RPC. Regression assertions added; CI and authenticated runtime acceptance pending; no public inventory change or production promotion claimed.
+
+
+- 2026-12-04: Google retail projection now rejects contradictory supplied data_feed_id before dropping optional columns, for Rit Concept, Lush Lobster, Craft Buddy and PlayPress; absent optional feed ID remains governed by authenticated inventory/download binding. Added four-pair regression and safe preflight diagnostic codes. No rights or publication changes, new inventory or production promotion claimed; CI pending.

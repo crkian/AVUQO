@@ -348,6 +348,10 @@ export async function POST(request:NextRequest){
    message==="cadbury_uk_schema_mismatch"?"cadbury_uk_schema_mismatch":
    message==="cadbury_uk_feed_identity_mismatch"?"cadbury_uk_feed_identity_mismatch":
    message==="petlibro_feed_identity_mismatch"?"petlibro_feed_identity_mismatch":
+   message==="google_retail_feed_identity_mismatch"?"google_retail_feed_identity_mismatch":
+   message==="google_retail_advertiser_mismatch"?"google_retail_advertiser_mismatch":
+   message==="invalid_google_retail_required_columns"?"invalid_google_retail_required_columns":
+   message==="invalid_google_retail_columns"?"invalid_google_retail_columns":
    message==="duplicate_identity_across_batches"?"duplicate_identity_across_batches":
    "validation_failed";
   return reply({error:"Feed preflight failed; nothing imported",

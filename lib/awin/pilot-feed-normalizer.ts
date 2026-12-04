@@ -78,6 +78,8 @@ export function normalizePilotAwinFeed(advertiser:string,feedId:string,header:st
   const projectedRows=rows.map(row=>{
    if(row.length!==header.length||row[merchantCol]?.trim()!==advertiser)
     throw Error("google_retail_advertiser_mismatch");
+   const feedCol=header.indexOf("data_feed_id");
+   if(feedCol>=0&&row[feedCol]?.trim()!==feedId)throw Error("google_retail_feed_identity_mismatch");
    return positions.map(i=>row[i]);
   });
   identifyFormat(projected);
