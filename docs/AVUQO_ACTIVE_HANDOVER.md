@@ -1858,3 +1858,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-04: Candidate shopping discovery batch: added specific classification for televisions, gaming accessories, jewellery, garden equipment and baby clothing; added current-page department shortcuts preserving retailer, search and sort, with a clear-filters link and department breadcrumb. No public inventory increase, supplier permissions, database mutation or production promotion claimed. Previous 6bb8fee quality 47441885868 and secrets 47441885815 passed; new regression suite pending CI.
+
+
+- 2026-12-04: Candidate conversion batch deduplicates eligible exact supplier SKUs in newest-first order before consuming the canonical staging budget; conversion response now separates selected, eligible, accepted and rejected counts. Existing evidence, rights, freshness and publication gates unchanged. No actual imported or public product growth claimed; CI and authenticated runtime acceptance pending.

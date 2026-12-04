@@ -127,8 +127,16 @@ export async function stageLiveAwinCanonicalCandidates(
  const {data:rows,error}=await query.order("metadata->>live_feed_verified_at",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:true}).limit(100);
  if(error)return {status:"private_review_unavailable",eligible:0,canonicalAccepted:0,canonicalRejected:0};
  const checked=Date.now();
- const ready=(rows??[]).map(r=>toFreshVerifiedAwinRaw(r,input.advertiser,input.feed,input.digest,checked))
-  .filter((r):r is RawSourceOffer=>r!==null).slice(0,limit);
+ const ready:RawSourceOffer[]=[];
+ const seenSku=new Set<string>();
+ // Rows are newest-first; keep one eligible observation per exact supplier SKU.
+ for(const r of rows??[]){
+  const candidate=toFreshVerifiedAwinRaw(r,input.advertiser,input.feed,input.digest,checked);
+  if(!candidate||seenSku.has(candidate.sourceRecordId))continue;
+  seenSku.add(candidate.sourceRecordId);
+  ready.push(candidate);
+  if(ready.length>=limit)break;
+ }
  if(!ready.length)return {status:"no_fresh_exact_feed_rows",eligible:0,canonicalAccepted:0,canonicalRejected:0};
  const {runDealIntelligencePipeline}=await import("../pipeline/run");
  const result:PipelineRunSummary=await runDealIntelligencePipeline(db,{

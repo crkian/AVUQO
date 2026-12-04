@@ -20,7 +20,7 @@ export async function GET(request:NextRequest){
  if(claimError)return reply({status:"conversion_claim_unavailable"},503);
  if(!attempt)return reply({status:"already_running"});
  let cohort:Cohort|undefined;
- let accepted=0,selected=0;
+ let accepted=0,selected=0,eligible=0,rejected=0;
  const processedFeeds=new Set<string>();
  let status="conversion_failed",http=503;
  try{
@@ -40,6 +40,8 @@ export async function GET(request:NextRequest){
    status="conversion_stage_failed";
    const result=await stageLiveAwinCanonicalCandidates(db,{importId:cohort.import_id,advertiser:cohort.advertiser,feed:cohort.feed,digest:cohort.digest,merchantProductIds:cohort.merchant_product_ids,limit:batch});
    accepted+=result.canonicalAccepted;
+   eligible+=result.eligible;
+   rejected+=result.canonicalRejected;
    status=result.status==="canonical_held"?"canonical_held":result.status==="no_fresh_exact_feed_rows"?"no_fresh_exact_feed_rows":"canonical_conversion_rejected";
    http=status==="canonical_conversion_rejected"?503:200;
    if(http!==200)break;
@@ -52,5 +54,5 @@ export async function GET(request:NextRequest){
   live_verified_rows:selected,canonical_accepted:accepted
  }).eq("id",attempt).eq("state","started");
  if(finishError)return reply({status:"conversion_audit_unavailable"},503);
- return reply({status,selected,canonical_accepted:accepted,feeds_processed:processedFeeds.size,no_direct_publication:true},http);
+ return reply({status,selected,eligible,canonical_accepted:accepted,canonical_rejected:rejected,feeds_processed:processedFeeds.size,no_direct_publication:true},http);
 }
