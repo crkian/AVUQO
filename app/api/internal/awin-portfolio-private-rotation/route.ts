@@ -58,9 +58,13 @@ async function runRotation(request:NextRequest,attemptId:string){
    .in("control_key",["global_emergency_stop","source_ingestion"]),
   db.from("affiliate_programs").select("external_account_id,metadata")
    .eq("provider","awin").eq("region","GB"),
-  db.from("awin_feed_update_observations")
+  Promise.all(PAIRS.map(pair=>db.from("awin_feed_update_observations")
    .select("advertiser_id,feed_id,feed_format,listed_products,observed_at")
-   .order("observed_at",{ascending:false}).limit(300),
+   .eq("advertiser_id",pair.advertiser).eq("feed_id",pair.feed)
+   .order("observed_at",{ascending:false}).limit(1))).then(results=>({
+    data:results.flatMap(result=>result.data??[]),
+    error:results.find(result=>result.error)?.error??null
+   })),
  ]);
  if(sourceError||controlError||programmesError||observationsError||!source)
   return reply({status:"source_or_portfolio_unavailable",private_only:true,no_publication:true},503);
