@@ -2010,3 +2010,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 2026-12-04: Expanded retailer conversion queue installed in Supabase migration history as 20261204085529 (repository candidate 20261202223000). Both new exact feed pairs present; service-role-only ACL verified. Individual slots 6 and 7 returned PETLIBRO 77952:109051 (16 and 13 selected respectively); Rit Concept and Lush Lobster have zero staged records. Combined eight-slot query timed out. No new public inventory or production website promotion verified.
+
+
+2026-12-04: Corrected preflight availability normalization (whitespace and hyphens, not literal backslash/s), and large Lush rotation diagnostic count bounds for parsed rows (20,000 only for exact Lush pair). No feed write or publication permissions changed. Authenticated acceptance remains outstanding.

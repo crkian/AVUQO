@@ -119,7 +119,7 @@ async function runRotation(request:NextRequest,attemptId:string){
  try{const data=await result.json();if(data&&typeof data==="object"&&!Array.isArray(data))body=data;}catch{}
  const canonical=body.canonical&&typeof body.canonical==="object"&&!Array.isArray(body.canonical)
   ?body.canonical as Record<string,unknown>:{};
- const safeCount=(v:unknown)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0&&v<=5000?v:0;
+ const safeCount=(v:unknown,max=5000)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0&&v<=max?v:0;
  const safeStatus=(v:unknown)=>typeof v==="string"&&/^[a-z_0-9]{1,80}$/.test(v)?v:"unavailable";
  // The importer uses fixed, internal failure messages. Return the structured
  // validation code, rather than the generic "unavailable" shown on HTTP 422.
@@ -158,7 +158,7 @@ async function runRotation(request:NextRequest,attemptId:string){
   reason:importerReason,failure_kind:failureKind,
   diagnostic_stage:safeStatus(body.diagnostic_stage),
   detected_delimiter:safeStatus(body.detected_delimiter),
-  parsed_rows:safeCount(body.parsed_rows),column_names:safeColumnNames,
+  parsed_rows:safeCount(body.parsed_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),column_names:safeColumnNames,
   live_verified_rows:safeCount(body.live_verified_rows),
   canonical_status:safeStatus(canonical.status),
   canonical_accepted:safeCount(canonical.canonicalAccepted),

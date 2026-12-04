@@ -316,7 +316,7 @@ export async function POST(request:NextRequest){
    if(preflight)for(const row of batch){
     if(row.status!=="review"){preflightExcluded++;continue;}
     preflightReview++;
-    const availability=String(row.metadata.availability??"").toLowerCase().replace(/[\\s-]+/g,"_");
+    const availability=String(row.metadata.availability??"").toLowerCase().replace(/[\s-]+/g,"_");
     if(currencySource==="feed_column"&&row.currency==="GBP"&&Number(row.price)>0&&row.metadata.tracking_link_verified===true&&row.metadata.listing_kind==="physical_product"&&row.metadata.image_present===true&&["in_stock","instock","available","low_stock","limited"].includes(availability))preflightEligibleEvidence++;
    }
   }
