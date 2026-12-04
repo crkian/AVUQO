@@ -175,6 +175,7 @@ async function getInventory(key:string,publisher:string){
 }
 
 export async function POST(request:NextRequest){
+ const importDeadline=Date.now()+210_000;
  const secret=process.env.CRON_SECRET;
  if(!secret||secret.length<16||request.headers.get("authorization")!==`Bearer ${secret}`)
   return reply({error:"Unauthorized"},401);
@@ -257,7 +258,6 @@ export async function POST(request:NextRequest){
   return reply({error:"Feed format not supported by pilot"},422);
  const largeLush=advertiser==="130141"&&feed==="F4553";
  if(largeLush&&!preflight&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return reply({status:"large_feed_disabled",private_only:true},409);
- const importDeadline=Date.now()+210_000;
  let downloaded:Uint8Array,filename:string;
  try{
   const downloadUrl=approvedAwinDownloadUrl(feedRow[idx("URL")]??"",key,feed,publisher);
@@ -370,6 +370,8 @@ export async function POST(request:NextRequest){
   schema_delimiter:profileAwinHeader(csv).delimiter,
   sample_headers:header!.filter(x=>/^(merchant_id|merchant_product_id|product_name|search_price|currency|stock_status|aw_deep_link|ean|gtin|mpn|advertiser_id|id|title|price|availability)$/i.test(x)).slice(0,20),
   private_only:true,no_database_writes:true,no_publication:true});
+ // Do not open a new write session if provider validation has consumed the budget.
+ if(Date.now()>importDeadline)return reply({status:"private_import_budget_exhausted",private_only:true,no_publication:true},503);
  // Recheck after the potentially slow provider download and full-file validation.
  if(!(await privateStagingAllowed(db)))
   return reply({error:"Private import stopped before database writes",private_only:true},423);
@@ -429,7 +431,7 @@ export async function POST(request:NextRequest){
   return reply({error:"Private import is not writable"},409);
  let committed=session.committed_count;
  for(let i=session.next_sequence;i<Math.ceil(rows.length/250);i++){
-  if(largeLush&&Date.now()>importDeadline)return reply({status:"private_import_resumable",saved_records:committed,run_id:runId,private_only:true,no_publication:true},202);
+  if(Date.now()>importDeadline)return reply({status:"private_import_resumable",saved_records:committed,run_id:runId,private_only:true,no_publication:true},202);
   // An owner stop can be applied while a larger import is processing. Leave
   // an interrupted session resumable rather than finishing after a stop.
   if(!(await privateStagingAllowed(db)))
@@ -459,6 +461,7 @@ export async function POST(request:NextRequest){
   }
   committed=Number(done?.committed??0);
  }
+ if(Date.now()>importDeadline)return reply({status:"private_import_resumable",saved_records:committed,run_id:runId,private_only:true,no_publication:true},202);
  if(!(await privateStagingAllowed(db)))
   return reply({error:"Private import stopped before completion",saved_records:committed,run_id:runId,private_only:true},423);
  const {data:finish,error:finishError}=await db.rpc("finish_general_awin_feed_import",{p_import_id:runId,p_total:rows.length});

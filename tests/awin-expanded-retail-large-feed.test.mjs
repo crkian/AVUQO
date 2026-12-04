@@ -14,3 +14,11 @@ test("large feed stays bounded and queue retains evidence gates",()=>{
  const q=readFileSync("supabase/migrations/20261202223000_expanded_retail_conversion_queue.sql","utf8");
  for(const x of ["('131305','F5200',6)","('130141','F4553',7)","p_slot between 0 and 7","p_limit between 1 and 50","exact_authenticated_feed_digest_rechecked","publication_approved","source_image_rights_confirmed","to service_role"])assert.ok(q.includes(x),x);
 });
+
+test("all supported private imports share the request-start resume deadline",()=>{
+ const s=readFileSync("app/api/internal/awin-auto-import/route.ts","utf8");
+ assert.ok(s.indexOf("const importDeadline=Date.now()+210_000")<s.indexOf("await getInventory(key,publisher)"));
+ assert.ok(!s.includes("largeLush&&Date.now()>importDeadline"));
+ assert.ok(s.includes("private_import_budget_exhausted"));
+ assert.equal(s.split('if(Date.now()>importDeadline)return reply({status:"private_import_resumable"').length-1,2);
+});

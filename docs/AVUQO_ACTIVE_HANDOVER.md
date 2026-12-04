@@ -1861,3 +1861,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-04: Candidate conversion batch deduplicates eligible exact supplier SKUs in newest-first order before consuming the canonical staging budget; conversion response now separates selected, eligible, accepted and rejected counts. Existing evidence, rights, freshness and publication gates unchanged. No actual imported or public product growth claimed; CI and authenticated runtime acceptance pending.
+
+
+- 2026-12-04: All supported private retailer imports now share the request-start 210-second staging budget, including provider inventory/download and parsing; safely return resumable at chunk or finalisation boundaries, and avoid opening new write sessions after budget exhaustion. Existing size caps, exact digest, source controls and permissions unchanged. Deadline is checked between operations, not a hard cancellation of an in-flight RPC. Regression assertions added; CI and authenticated runtime acceptance pending; no public inventory change or production promotion claimed.
