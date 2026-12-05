@@ -15,6 +15,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  retail_subcategory_native:
+    name: Exact subcategory native PostgreSQL acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run disposable PostgreSQL 17 fixture
+        run: |
+          docker run --rm -d --name avuqo-retail-subcategory-ci -e POSTGRES_HOST_AUTH_METHOD=trust -v "$PWD:/work:ro" postgres:17
+          trap 'docker stop avuqo-retail-subcategory-ci >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if docker exec avuqo-retail-subcategory-ci pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec avuqo-retail-subcategory-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -f /work/tests/fixtures/retail-subcategory-local-acceptance.sql
+
   deployment_filter:
     name: Deployment filter safety tests
     runs-on: ubuntu-latest

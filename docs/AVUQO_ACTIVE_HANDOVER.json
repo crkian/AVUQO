@@ -9177,5 +9177,9 @@
     "status": "candidate",
     "summary": "2026-12-05: Exact product-type selection now persists through the main retail search/sort/merchant form and pagination. Department vocabulary options are distinct and do not imply stock; mismatched product types remain fail-closed and visible. Previous candidate CI passed (47580565944, 47580565986). New CI and SQL migration rehearsal remain pending.",
     "production": "unchanged"
+  },
+  "retail_subcategory_native_acceptance_20261205": {
+    "status": "candidate",
+    "summary": "2026-12-05: Live read-only department function inspection confirms predicate parity. Exact subcategory candidate explicitly uses security invoker and department slug validation. Disposable PostgreSQL 17 CI fixture exercises 44 synthetic offers, exact case, retailer, page boundary, search, held/ambiguous rows, emergency stop and service-only ACL. No production DDL. Native job not yet verified."
   }
 }
