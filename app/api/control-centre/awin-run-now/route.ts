@@ -27,7 +27,7 @@ const FEEDS:Record<string,readonly [string,string]>={
  petlibro_sale:["77952","109051"],petlibro_hero:["77952","109652"],
  petlibro_standard:["77952","119210"]
 };
-const OUTPUT_KEYS=["preflight_review","preflight_excluded","preflight_evidence_candidates","saved_records","status","error","reason","failure_kind","diagnostic_stage","detected_delimiter","columns","parsed_rows","rows","records","seen_total","held_total","no_first_publication",
+const OUTPUT_KEYS=["explicit_gbp_rows","inferred_gbp_rows","preflight_review","preflight_excluded","preflight_evidence_candidates","saved_records","status","error","reason","failure_kind","diagnostic_stage","detected_delimiter","columns","parsed_rows","rows","records","seen_total","held_total","no_first_publication",
  "advertiser_id","feed_id","currency_source","source_currency_explicit",
  "live_verified_rows","canonical_status","canonical_eligible",
  "metadata_only","joined_feeds","changed_feeds","checked_advertisers","provider_endpoint",

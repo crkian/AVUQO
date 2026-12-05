@@ -81,13 +81,15 @@ function delimiterOf(text:string){
 }
 async function inspect(text:string){
  const delimiter=delimiterOf(text),seen=new Set<string>();
- let header:string[]|null=null,count=0,review=0,excluded=0,sourceCurrencyExplicit=true;
+ let header:string[]|null=null,count=0,review=0,excluded=0,explicitGbpRows=0,inferredGbpRows=0,sourceCurrencyExplicit=true;
  let batch:string[][]=[];
  async function validate(){
   if(!header||!batch.length)return;
   const mapped=preparePneusUkGbpBatch(PNEUS_ADVERTISER_ID,PNEUS_FEED_ID,header,batch);
   review+=mapped.filter(x=>x.status==="review").length;
   excluded+=mapped.length-mapped.filter(x=>x.status==="review").length;
+  explicitGbpRows+=mapped.filter(x=>x.status==="review"&&x.metadata.source_currency_explicit===true&&x.currency==="GBP").length;
+  inferredGbpRows+=mapped.filter(x=>x.status==="review"&&x.metadata.source_currency_explicit===false&&x.currency==="GBP").length;
   batch=[];
  }
  for await(const cells of parse(text,delimiter)){
@@ -103,7 +105,7 @@ async function inspect(text:string){
  }
  await validate();
  if(!header||count<1||review<1)throw Error("no_eligible_private_rows");
- return {count,review,excluded,sourceCurrencyExplicit};
+ return {count,review,excluded,sourceCurrencyExplicit,explicitGbpRows,inferredGbpRows};
 }
 type Job={id:string;state:string;private_import_id:string;validated_total:number;
  snapshot_sha256:string;snapshot_object_key:string;next_sequence:number;committed_rows:number;
@@ -168,7 +170,7 @@ async function stageSnapshot(db:Admin,key:string,publisher:string){
  }
  const disposition=pneusSnapshotDisposition(versions);
  if(disposition.action==="reuse")return {status:disposition.state==="completed"?"already_staged":"existing_snapshot",
-  normalization_version:"gbp_v2",job_id:disposition.jobId,records:stats.count,private_only:true,no_publication:true};
+  normalization_version:"gbp_v2",job_id:disposition.jobId,records:stats.count,review:stats.review,excluded:stats.excluded,source_currency_explicit:stats.sourceCurrencyExplicit,explicit_gbp_rows:stats.explicitGbpRows,inferred_gbp_rows:stats.inferredGbpRows,private_only:true,no_publication:true};
 
  const path=pneusPrivateObjectKey(digest);
  const {error:storageError}=await db.storage.from(PNEUS_PRIVATE_BUCKET)
@@ -191,7 +193,7 @@ async function stageSnapshot(db:Admin,key:string,publisher:string){
  if(jobError||!job||typeof job.id!=="string")throw Error("private_bulk_job_creation_failed");
  return {status:job.reused?(job.state==="completed"?"already_staged":"existing_snapshot"):"snapshot_ready",
   job_id:job.id,normalization_version:"gbp_v2",reprocessing:disposition.reprocessing,records:stats.count,
-  review:stats.review,excluded:stats.excluded,source_currency_explicit:stats.sourceCurrencyExplicit,no_publication:true};
+  review:stats.review,excluded:stats.excluded,source_currency_explicit:stats.sourceCurrencyExplicit,explicit_gbp_rows:stats.explicitGbpRows,inferred_gbp_rows:stats.inferredGbpRows,no_publication:true};
 }
 async function processSnapshot(db:Admin,job:Job,started:number){
  const {data:run,error:runError}=await db.from("feed_import_runs").select("filename,merchant_id").eq("id",job.private_import_id).maybeSingle();
@@ -322,7 +324,7 @@ async function runPrivatePneus(){
    "pneus_invalid_column_layout","pneus_required_fields_missing",
    "pneus_unsupported_format","pneus_stock_evidence_missing",
    "pneus_normalization_binding_invalid","pneus_bad_row_shape",
-   "private_bulk_claim_rejected"
+   "private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns"
   ]);
   return response({error:"private_pneus_import_unavailable",
    reason:allowed.has(code)?code:"private_import_failed",

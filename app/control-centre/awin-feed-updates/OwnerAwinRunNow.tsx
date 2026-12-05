@@ -54,6 +54,7 @@ export default function OwnerAwinRunNow(){
     ?" · live rechecked "+o.live_rechecked+
      " · HELD "+(o.canonical_held??0)+" · rejected "+(o.canonical_rejected??0):"";
    const tyres=typeof o.live_verified==="number"?" · source rows "+o.source_rows+" · newly verified "+o.live_verified+" · window "+o.window_index:"";
+   const currencyEvidence=typeof o.explicit_gbp_rows==="number"&&typeof o.inferred_gbp_rows==="number"?" · explicit GBP review rows "+o.explicit_gbp_rows+" · inferred GBP private review rows "+o.inferred_gbp_rows:"";
    const pneus=typeof o.committed==="number"?" · committed "+o.committed+" / "+(o.total??"?")+" rows":"";
    const batch=typeof o.batch_total==="number"?" · inspected "+o.batch_total+
     " · profiled "+(o.batch_profiled??0)+" · specialist "+(o.batch_specialist??0)+
@@ -71,7 +72,7 @@ export default function OwnerAwinRunNow(){
    const rejected=typeof o.canonical_rejected==="number"&&Number.isSafeInteger(o.canonical_rejected)
     ?" · rejected "+o.canonical_rejected.toLocaleString("en-GB"):"";
    setResults(v=>({...v,[task]:(r.ok?"OK":"HTTP "+r.status)+": "+status+
-    (diagnostic?" · "+diagnostic:"")+selected+importer+eligible+inventory+acceptedFeeds+changed+batch+tooled+pneus+tyres+parsed+
+    (diagnostic?" · "+diagnostic:"")+selected+importer+eligible+inventory+acceptedFeeds+changed+batch+tooled+pneus+currencyEvidence+tyres+parsed+
     (rows===null?"":" · "+rows.toLocaleString("en-GB")+" rows")+
     preflightCounts+saved+fresh+canonical+staged+rejected+schema+(schemaFields?" · recognised "+schemaFields:"")+(safeHeaders?" · columns "+safeHeaders:"")}));
   }catch{

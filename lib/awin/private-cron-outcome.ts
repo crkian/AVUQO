@@ -80,7 +80,7 @@ const PNEUS_REASONS=new Set([
  "cross_advertiser_product","invalid_or_duplicate_product_id","source_registry_error",
  "pneus_invalid_column_layout","pneus_required_fields_missing",
  "pneus_unsupported_format","pneus_stock_evidence_missing",
- "pneus_currency_quarantine_failed","pneus_normalization_binding_invalid","pneus_bad_row_shape","private_bulk_claim_rejected"
+ "pneus_currency_quarantine_failed","pneus_normalization_binding_invalid","pneus_bad_row_shape","private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns"
 ]);
 const FEED_REASONS=new Set([
  "unsupported_columns","unterminated_csv_quote","invalid_csv_quote",

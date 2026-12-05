@@ -134,3 +134,12 @@ test("versioned staging allows legacy reprocessing and reuses GBP v2",()=>{
  assert.match(code,/version!==job\.normalization_version/);
  assert.doesNotMatch(code,/\.insert\(/);
 });
+
+test("Pneus snapshot diagnostics distinguish explicit GBP from inferred private GBP even on reuse",()=>{
+ const code=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
+ assert.ok(code.includes('x.status==="review"&&x.metadata.source_currency_explicit===true&&x.currency==="GBP"'));
+ assert.ok(code.includes('x.status==="review"&&x.metadata.source_currency_explicit===false&&x.currency==="GBP"'));
+ assert.equal(code.split("explicit_gbp_rows:stats.explicitGbpRows").length-1,2);
+ const gateway=readFileSync("app/api/control-centre/awin-run-now/route.ts","utf8");
+ assert.ok(gateway.includes('"explicit_gbp_rows","inferred_gbp_rows"'));
+});
