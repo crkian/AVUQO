@@ -1891,3 +1891,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-05: Public admitted shopping records now expose known department/subcategory pairs and current-shelf discovery links in retail, department and partner pages. Links are explicitly labelled searches using existing department and merchant constraints, not exact catalogue-wide subcategory filters or stock totals. Distinct admitted product grouping and invalid/ambiguous pair regression coverage added. Previous 54825b0 CI quality 47567147696 and secrets 47567147708 passed. New CI/browser acceptance pending; no live inventory increase or production promotion claimed.
+
+
+- 2026-12-05: Exact subcategory filter candidate applies classified department/subcategory before SQL ordering and pagination, preserves independent release reader and retailer/search constraints, and connects retail, department and partner links. SQL is a reviewable candidate in docs/sql, not an installed migration; native rehearsal, migration generation, CI and browser acceptance remain outstanding. No production writes or inventory growth claimed.
