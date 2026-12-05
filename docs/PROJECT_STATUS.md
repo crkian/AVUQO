@@ -2046,3 +2046,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-05: Exact supplier tyre detail candidate adds bounded 1/2/4 unit subtotal (default one), finite-price validation and links back to same-dimension shopping and independent technical finder. No delivery, fitted quote, or technical equivalence inferred. Added regression assertions; CI and browser acceptance pending. No production promotion or public inventory change claimed.
+
+
+- 2026-12-05: Scored-deal first-release candidate discovery scans up to four bounded recent-offer windows, excludes all previously reviewed and non-held offers before filling the evidence-check window, and retains the final atomic release checks. This does not alter ordinary shopping admission or guarantee complete backlog coverage. Source permissions and publication gates unchanged; CI/runtime acceptance pending. No public inventory increase or production promotion claimed.
