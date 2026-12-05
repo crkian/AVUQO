@@ -4,6 +4,7 @@ import {createAdminClient} from "../../../../lib/supabase/admin";
 import {POST as importFeed} from "../../internal/awin-auto-import/route";
 import {POST as captureMaster} from "../../internal/awin-tooled-up-snapshot/route";
 import {POST as validateMaster} from "../../internal/awin-snapshot-validate/route";
+import {GET as reviewShopping} from "../../internal/awin-shopping-auto-review/route";
 import {GET as bridgeFreshOffers} from "../../internal/awin-fresh-private-canonical-bridge/route";
 import {GET as discoverFeeds} from "../../internal/awin-feed-check/route";
 import {GET as runPortfolioRotation} from "../../internal/awin-portfolio-private-rotation/route";
@@ -27,7 +28,7 @@ const FEEDS:Record<string,readonly [string,string]>={
  petlibro_sale:["77952","109051"],petlibro_hero:["77952","109652"],
  petlibro_standard:["77952","119210"]
 };
-const OUTPUT_KEYS=["explicit_gbp_rows","inferred_gbp_rows","preflight_review","preflight_excluded","preflight_evidence_candidates","saved_records","status","error","reason","failure_kind","diagnostic_stage","detected_delimiter","columns","parsed_rows","rows","records","seen_total","held_total","no_first_publication",
+const OUTPUT_KEYS=["checked","approved","renewed","failed","explicit_gbp_rows","inferred_gbp_rows","preflight_review","preflight_excluded","preflight_evidence_candidates","saved_records","status","error","reason","failure_kind","diagnostic_stage","detected_delimiter","columns","parsed_rows","rows","records","seen_total","held_total","no_first_publication",
  "advertiser_id","feed_id","currency_source","source_currency_explicit",
  "live_verified_rows","canonical_status","canonical_eligible",
  "metadata_only","joined_feeds","changed_feeds","checked_advertisers","provider_endpoint",
@@ -41,7 +42,7 @@ const OUTPUT_KEYS=["explicit_gbp_rows","inferred_gbp_rows","preflight_review","p
  "scanned","candidate_rows","matched","live_rechecked","canonical_held","currency_basis","no_first_publication",
  "committed","total","review","excluded","source_rows","source_candidates","live_verified","window_index"] as const;
 
-async function sanitized(response:Promise<Response>){
+async function sanitized(response:Promise<Response>,shoppingReview=false){
  const r=await response;
  let payload:unknown;
  try{payload=await r.json();}catch{payload=null;}
@@ -78,6 +79,7 @@ async function sanitized(response:Promise<Response>){
   else if(typeof value==="string"&&value.length<=100&&
    /^[a-zA-Z0-9 _-]{1,100}$/.test(value))safe[key]=value;
  }
+ if(shoppingReview){safe.private_only=false;delete safe.no_publication;}
  return result(safe,r.status);
 }
 
@@ -113,6 +115,7 @@ export async function POST(request:NextRequest){
   const isPneus=task==="pneus_import";
   const isTyresUk=task==="tyres_uk_recheck";
   const isBridge=task==="canonical_bridge";
+  const isShoppingReview=task==="shopping_review";
   const isInventory=task==="all_feeds_check";
   const isPortfolio=task==="portfolio_stage_next";
   const isSchemaProbe=task==="portfolio_schema_probe_next";
@@ -122,10 +125,10 @@ export async function POST(request:NextRequest){
    if(!Number.isSafeInteger(step)||typeof step!=="number"||step<0||step>11)
     return result({error:"Invalid bounded rotation step"},400);
   }else if(step!==undefined)return result({error:"Unexpected rotation step"},400);
-  if(!isPilot&&!isTooledUp&&!isPneus&&!isTyresUk&&!isBridge&&!isInventory&&!isPortfolio&&!isSchemaProbe&&!isBatchProbe)return result({error:"Task not approved"},403);
+  if(!isShoppingReview&&!isPilot&&!isTooledUp&&!isPneus&&!isTyresUk&&!isBridge&&!isInventory&&!isPortfolio&&!isSchemaProbe&&!isBatchProbe)return result({error:"Task not approved"},403);
   if(action==="preflight"||isInventory||isSchemaProbe||isBatchProbe){
    if(body.confirm!==undefined)return result({error:"Unexpected confirmation"},400);
-  }else if(body.confirm!=="private-only-"+task)
+  }else if(body.confirm!==(isShoppingReview?"review-eligible-shopping":"private-only-"+task))
    return result({error:"Explicit private confirmation required"},400);
   const secret=process.env.CRON_SECRET;
   if(!secret||secret.length<16)return result({error:"Importer unavailable"},503);
@@ -173,6 +176,10 @@ export async function POST(request:NextRequest){
    const url=new URL("/api/internal/awin-portfolio-private-rotation",request.url);
    url.searchParams.set("offset",String(step));
    return sanitized(runPortfolioRotation(new NextRequest(url,{method:"GET",headers:auth})));
+  }
+  if(isShoppingReview){
+   const url=new URL("/api/internal/awin-shopping-auto-review",request.url);
+   return sanitized(reviewShopping(new NextRequest(url,{method:"GET",headers:auth})),true);
   }
   if(isBridge){
    const url=new URL("/api/internal/awin-fresh-private-canonical-bridge",request.url);

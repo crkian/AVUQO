@@ -21,7 +21,8 @@ export default function OwnerAwinRunNow(){
   try{
    const body:Record<string,string|number>={task};
    if(task==="portfolio_stage_next")body.step=rotationStep;
-   if(!task.endsWith("_preflight")&&task!=="all_feeds_check"&&task!=="portfolio_schema_probe_next"&&task!=="portfolio_schema_probe_batch")body.confirm="private-only-"+task;
+   if(task==="shopping_review")body.confirm="review-eligible-shopping";
+   if(task!=="shopping_review"&&!task.endsWith("_preflight")&&task!=="all_feeds_check"&&task!=="portfolio_schema_probe_next"&&task!=="portfolio_schema_probe_batch")body.confirm="private-only-"+task;
    const r=await fetch("/api/control-centre/awin-run-now",{
     method:"POST",credentials:"same-origin",cache:"no-store",
     headers:{"content-type":"application/json"},body:JSON.stringify(body)
@@ -54,6 +55,7 @@ export default function OwnerAwinRunNow(){
     ?" · live rechecked "+o.live_rechecked+
      " · HELD "+(o.canonical_held??0)+" · rejected "+(o.canonical_rejected??0):"";
    const tyres=typeof o.live_verified==="number"?" · source rows "+o.source_rows+" · newly verified "+o.live_verified+" · window "+o.window_index:"";
+   const shoppingCounts=task==="shopping_review"&&typeof o.checked==="number"?" · checked "+o.checked+" · first approved "+(o.approved??0)+" · renewed "+(o.renewed??0)+" · failed "+(o.failed??0):"";
    const currencyEvidence=typeof o.explicit_gbp_rows==="number"&&typeof o.inferred_gbp_rows==="number"?" · explicit GBP review rows "+o.explicit_gbp_rows+" · inferred GBP private review rows "+o.inferred_gbp_rows:"";
    const pneus=typeof o.committed==="number"?" · committed "+o.committed+" / "+(o.total??"?")+" rows":"";
    const batch=typeof o.batch_total==="number"?" · inspected "+o.batch_total+
@@ -72,7 +74,7 @@ export default function OwnerAwinRunNow(){
    const rejected=typeof o.canonical_rejected==="number"&&Number.isSafeInteger(o.canonical_rejected)
     ?" · rejected "+o.canonical_rejected.toLocaleString("en-GB"):"";
    setResults(v=>({...v,[task]:(r.ok?"OK":"HTTP "+r.status)+": "+status+
-    (diagnostic?" · "+diagnostic:"")+selected+importer+eligible+inventory+acceptedFeeds+changed+batch+tooled+pneus+currencyEvidence+tyres+parsed+
+    (diagnostic?" · "+diagnostic:"")+selected+importer+eligible+inventory+acceptedFeeds+changed+batch+tooled+pneus+shoppingCounts+currencyEvidence+tyres+parsed+
     (rows===null?"":" · "+rows.toLocaleString("en-GB")+" rows")+
     preflightCounts+saved+fresh+canonical+staged+rejected+schema+(schemaFields?" · recognised "+schemaFields:"")+(safeHeaders?" · columns "+safeHeaders:"")}));
   }catch{
@@ -122,6 +124,7 @@ export default function OwnerAwinRunNow(){
    <a href="/control-centre/tyres">Open specialist tyre operations</a>
    <a href="/control-centre/tyre-spec-enrichment">Review tyre specification enrichment</a>
   </div>
+  <div style={{padding:14,border:"1px solid #d7c8ea",borderRadius:12,display:"grid",gap:8}}><strong>Ordinary shopping eligibility review</strong><p style={{margin:0,fontSize:13}}>Run the existing bounded shopping review worker. This may approve or renew public shopping offers under the recorded owner grant, independently of deal scores. All existing evidence and emergency controls apply.</p><button disabled={busy!==null} onClick={()=>run("shopping_review")} style={{padding:10,borderRadius:8,maxWidth:350}}>Review eligible shopping offers now</button>{results.shopping_review&&<output role="status">{results.shopping_review}</output>}</div>
   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:12}}>
    {tasks.map(([slug,name])=><article key={slug} style={{background:"white",border:"1px solid #e7dfed",
     borderRadius:12,padding:13,display:"grid",gap:7}}>

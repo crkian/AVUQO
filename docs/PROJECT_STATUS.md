@@ -2049,3 +2049,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-05: Scored-deal first-release candidate discovery scans up to four bounded recent-offer windows, excludes all previously reviewed and non-held offers before filling the evidence-check window, and retains the final atomic release checks. This does not alter ordinary shopping admission or guarantee complete backlog coverage. Source permissions and publication gates unchanged; CI/runtime acceptance pending. No public inventory increase or production promotion claimed.
+
+
+- 2026-12-05: Added separately confirmed owner Run Now ordinary shopping review action using existing bounded auto_review_active_shopping RPC, with truthful public-admission warning and separate checked/first-approved/renewed/failed counts. No direct review writes, new permissions, schedule or SQL changes. Candidate only; CI and authenticated owner execution pending; no inventory growth or production promotion claimed.
