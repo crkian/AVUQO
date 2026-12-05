@@ -9,3 +9,15 @@ test("exact subcategory predicate precedes pagination and retains approval gates
  assert.ok(app.includes("shopping_catalogue_subcategory_page_ids"));
  assert.ok(app.includes("item.subcategory===subcategory"));
 });
+
+import {retailSubcategories,knownRetailSubcategory} from "../lib/categories/retail-classification.ts";
+test("department vocabulary is exact, distinct and available without page stock",()=>{
+ const options=retailSubcategories("home");
+ assert.ok(options.includes("Furniture"));
+ assert.equal(options.length,new Set(options).size);
+ assert.equal(knownRetailSubcategory("tech","Furniture"),"");
+ assert.deepEqual(retailSubcategories("unknown"),[]);
+ const page=readFileSync("app/shop/retail/page.tsx","utf8");
+ assert.ok(page.includes('name="subcategory" defaultValue={data.subcategory}'));
+ assert.ok(page.includes("subcategory:data.subcategory"));
+});

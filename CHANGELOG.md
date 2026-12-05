@@ -2075,3 +2075,5 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-05: Exact subcategory filter candidate applies classified department/subcategory before SQL ordering and pagination, preserves independent release reader and retailer/search constraints, and connects retail, department and partner links. SQL is a reviewable candidate in docs/sql, not an installed migration; native rehearsal, migration generation, CI and browser acceptance remain outstanding. No production writes or inventory growth claimed.
+
+- 2026-12-05: Exact product-type selection now persists through the main retail search/sort/merchant form and pagination. Department vocabulary options are distinct and do not imply stock; mismatched product types remain fail-closed and visible. Previous candidate CI passed (47580565944, 47580565986). New CI and SQL migration rehearsal remain pending.

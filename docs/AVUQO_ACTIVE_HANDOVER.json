@@ -9172,5 +9172,10 @@
     "reconciliation": "Terminal exact Pneus repair and committed-row resume implemented; native tests pending",
     "production": "unchanged",
     "next": "Native acceptance, read-only preflight, retailer catalogue expansion"
+  },
+  "retail_subcategory_filter_20261205": {
+    "status": "candidate",
+    "summary": "2026-12-05: Exact product-type selection now persists through the main retail search/sort/merchant form and pagination. Department vocabulary options are distinct and do not imply stock; mismatched product types remain fail-closed and visible. Previous candidate CI passed (47580565944, 47580565986). New CI and SQL migration rehearsal remain pending.",
+    "production": "unchanged"
   }
 }

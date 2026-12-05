@@ -33,7 +33,7 @@ export async function ordinaryShoppingPage(input:RetailQuery):Promise<{enabled:b
  const invalidMerchant=typeof rawMerchant==="string"&&rawMerchant.length>0&&!partner;
  const merchant=partner?.slug??"";
  const empty={enabled:false,offers:[] as ShoppingRelease[],q,merchant,department,subcategory,page,sort,hasNext:false,maxPage};
- if(invalidSubcategory)return {...empty,enabled:await shoppingCatalogueEnabled()};
+ if(invalidSubcategory)return {...empty,subcategory:typeof rawSubcategory==="string"?rawSubcategory.slice(0,80):"",merchant:invalidMerchant?rawMerchant:merchant,enabled:await shoppingCatalogueEnabled()};
  if(invalidMerchant)return {...empty,merchant:rawMerchant,enabled:await shoppingCatalogueEnabled()};
  if(!await shoppingCatalogueEnabled())return empty;
  try{

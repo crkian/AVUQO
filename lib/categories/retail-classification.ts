@@ -56,3 +56,8 @@ export function classifyRetailProduct(input:{category?:string|null;path?:string|
 export function knownRetailSubcategory(department:string,label:unknown):string{
  return typeof label==="string"&&RULES.some(([d,s])=>d===department&&s===label)?label:"";
 }
+
+/** Stable product-type options from the classification vocabulary, not stock counts. */
+export function retailSubcategories(department:string):string[]{
+ return [...new Set(RULES.filter(([d])=>d===department).map(([,s])=>s))].sort((a,b)=>a.localeCompare(b));
+}
