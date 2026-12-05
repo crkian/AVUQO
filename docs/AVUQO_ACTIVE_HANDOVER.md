@@ -1876,3 +1876,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-05: Tyre comparison candidate uses the tyre-specific verified index instead of a general catalogue sample and independently resolves up to two valid requested product slugs through existing public admission, deduplicating before technical eligibility checks. Technical finder offers the shopping dimension ranges. Regression assertions added; no private supplier admission, price claims or production promotion. CI and browser acceptance pending.
+
+
+- 2026-12-05: Exact supplier tyre detail candidate adds bounded 1/2/4 unit subtotal (default one), finite-price validation and links back to same-dimension shopping and independent technical finder. No delivery, fitted quote, or technical equivalence inferred. Added regression assertions; CI and browser acceptance pending. No production promotion or public inventory change claimed.
