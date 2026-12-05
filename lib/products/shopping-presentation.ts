@@ -1,3 +1,4 @@
+import {knownRetailSubcategory} from "../categories/retail-classification.ts";
 /** Display-only metadata from the exact independently admitted offer.
  * Never infer image rights, product specifications, delivery or discounts.
  */
@@ -30,4 +31,21 @@ export function retailGallery(raw:unknown,sourceMetadata:unknown):string[]{
 export function retailDepartment(raw:unknown):string{
  const c=rec(rec(raw).catalogue_classification);
  return c.status==="classified"&&typeof c.department==="string"&&/^[a-z0-9-]{2,60}$/.test(c.department)?c.department:"";
+}
+
+export function retailSubcategory(raw:unknown):string{
+ const c=rec(rec(raw).catalogue_classification);
+ return knownRetailSubcategory(retailDepartment(raw),c.subcategory);
+}
+/** Facets describe admitted rows on the current shelf, never total stock. */
+export function retailSubcategoryLinks(rows:readonly {department:string;subcategory?:string;productId:string}[]){
+ const groups=new Map<string,{department:string;label:string;products:Set<string>}>();
+ for(const row of rows){
+  const label=knownRetailSubcategory(row.department,row.subcategory);
+  if(!label||!row.productId)continue;
+  const key=row.department+":"+label;
+  const group=groups.get(key)??{department:row.department,label,products:new Set<string>()};
+  group.products.add(row.productId);groups.set(key,group);
+ }
+ return [...groups.values()].map(({department,label,products})=>({department,label,count:products.size})).sort((a,b)=>a.label.localeCompare(b.label)||a.department.localeCompare(b.department));
 }

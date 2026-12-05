@@ -8,6 +8,7 @@ import Header from "../../../../components/layout/Header";
 import Footer from "../../../../components/layout/Footer";
 import {BROWSE_DEPARTMENTS,departmentBySlug,departmentHref as editorialHref}
  from "../../../../lib/categories/browse-tree";
+import {retailSubcategoryLinks} from "../../../../lib/products/shopping-presentation";
 import {ordinaryShoppingPage} from "../../../../lib/products/shopping-catalogue";
 import {verifiedProductIndex} from "../../../../lib/products/public-catalog";
 import {partnersForDepartment} from "../../../../lib/partners/catalogue-taxonomy";
@@ -38,6 +39,7 @@ async function DepartmentGoods({department}:{department:string}){
  const [verified,retailPage]=await Promise.all([verifiedProductIndex(120),ordinaryShoppingPage({department})]);
  const ordinary=retailPage.offers.filter(o=>o.department===department);
  const distinctOrdinary=[...new Map(ordinary.map(o=>[o.productId,o])).values()].slice(0,18);
+ const subcategories=retailSubcategoryLinks(ordinary);
  const matching=verified.filter(item=>eligibleDepartmentProduct(d,item));
  const comparisonState=departmentComparisonState(matching.length,distinctOrdinary.length,retailPage.enabled);
  const retailHref="/shop/retail?department="+encodeURIComponent(department);
@@ -58,6 +60,7 @@ async function DepartmentGoods({department}:{department:string}){
   </section>
   <RetailerSales category={department} placement="category"/>
   {distinctOrdinary.length>0&&<section className={"shell "+styles.content}><div className={styles.heading}><div><h2>Everyday {d.name} shopping</h2><p>Current source-checked item prices from participating retailers. Delivery may be extra.</p></div><Link href={retailHref}>Shop all eligible listings <ArrowRight size={15}/></Link></div><div className={styles.goodsGrid}>{distinctOrdinary.map(o=><Link key={o.offerId} href={"/products/"+o.slug} className={styles.item}><div className={styles.art}>{o.gallery[0]?<img src={o.gallery[0]} alt={o.title} loading="lazy" referrerPolicy="no-referrer"/>:<ShoppingBag size={40}/>}</div><div className={styles.itemBody}><p>{o.merchantName}</p><h3>{o.title}</h3><strong>£{o.price.toFixed(2)} · View item <ArrowRight size={15}/></strong></div></Link>)}</div></section>}
+  {subcategories.length>0&&<section className={"shell "+styles.content} aria-label="Product types represented in eligible listings"><div className={styles.heading}><div><h2>Explore product types</h2><p>Search within this department for product types represented in the current shelf.</p></div></div><div className={styles.goodsGrid}>{subcategories.map(s=><Link className={styles.item} key={s.label} href={"/shop/retail?"+new URLSearchParams({department:s.department,q:s.label}).toString()}><div className={styles.itemBody}><h3>{s.label}</h3><strong>Search products <ArrowRight size={15}/></strong></div></Link>)}</div></section>}
   {research.length>0&&<section className={"shell "+styles.content} aria-labelledby="department-research-heading">
    <div className={styles.heading}><div><p className={styles.kicker}>Editorial research guides</p>
     <h2 id="department-research-heading">Explore individual models</h2>

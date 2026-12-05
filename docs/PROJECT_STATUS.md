@@ -2055,3 +2055,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-05: Ordinary retail filter shares one exact partner roster with the customer selector, refuses invalid/specialist merchant filters instead of silently showing unrelated offers, and adds exact Rit Concept/Lush Lobster verified-merchant studio links. Regression tests added. Previous head 664f15d passed quality 47566640827 and secrets 47566640850. New CI/browser acceptance pending; no new inventory or production promotion claimed.
+
+
+- 2026-12-05: Public admitted shopping records now expose known department/subcategory pairs and current-shelf discovery links in retail, department and partner pages. Links are explicitly labelled searches using existing department and merchant constraints, not exact catalogue-wide subcategory filters or stock totals. Distinct admitted product grouping and invalid/ambiguous pair regression coverage added. Previous 54825b0 CI quality 47567147696 and secrets 47567147708 passed. New CI/browser acceptance pending; no live inventory increase or production promotion claimed.

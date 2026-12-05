@@ -51,3 +51,8 @@ export function classifyRetailProduct(input:{category?:string|null;path?:string|
  }
  return {department:null,subcategory:null,basis:"unknown",status:"needs_review"} as const;
 }
+
+/** Only known department/subcategory pairs are exposed as navigation labels. */
+export function knownRetailSubcategory(department:string,label:unknown):string{
+ return typeof label==="string"&&RULES.some(([d,s])=>d===department&&s===label)?label:"";
+}
