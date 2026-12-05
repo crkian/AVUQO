@@ -17,21 +17,20 @@ concurrency:
 jobs:
   retail_subcategory_native:
     name: Exact subcategory native PostgreSQL acceptance
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Run disposable PostgreSQL 17 fixture
+      - name: Start preinstalled local PostgreSQL
         run: |
-          docker run --rm -d --name avuqo-retail-subcategory-ci -e POSTGRES_HOST_AUTH_METHOD=trust -v "$PWD:/work:ro" postgres:17
-          trap 'docker stop avuqo-retail-subcategory-ci >/dev/null 2>&1 || true' EXIT
-          for i in $(seq 1 30); do
-            if docker exec avuqo-retail-subcategory-ci pg_isready -U postgres; then break; fi
-            sleep 1
-          done
-          docker exec avuqo-retail-subcategory-ci psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -f /work/tests/fixtures/retail-subcategory-local-acceptance.sql
+          sudo systemctl start postgresql.service
+          sudo -u postgres pg_isready -h /var/run/postgresql
+      - name: Run disposable local PostgreSQL fixture
+        run: |
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_retail_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE PGHOST=/var/run/postgresql PGDATABASE=avuqo_retail_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/retail-subcategory-local-acceptance.sql
 
   deployment_filter:
     name: Deployment filter safety tests
