@@ -6,7 +6,7 @@ import {ArrowRight,CheckCircle2,ShieldCheck,Scale} from "lucide-react";
 import Header from "../../../components/layout/Header";
 import Footer from "../../../components/layout/Footer";
 import TyreWheelVisual from "../TyreWheelVisual";
-import {verifiedProductIndex} from "../../../lib/products/public-catalog";
+import {verifiedProduct,verifiedTyreProductIndex} from "../../../lib/products/public-catalog";
 import {eligibleTyreProducts,tyreSpecLabel,comparableTyreOffers,type TyreResult} from "../../../lib/tyres/verified-comparison";
 import styles from "../tyre-comparison.module.css";
 type Query={left?:string;right?:string};
@@ -24,7 +24,9 @@ function unitCost(row:TyreResult|null):string{
 }
 async function Compare({query}:{query:Query}){
  await connection();
- const tyres=eligibleTyreProducts(await verifiedProductIndex(120));
+ const slugs=[...new Set([query.left,query.right].filter((slug):slug is string=>typeof slug==="string"&&/^[a-z0-9][a-z0-9-]{2,159}$/.test(slug)))];
+ const [index,selected]=await Promise.all([verifiedTyreProductIndex(null),Promise.all(slugs.map(slug=>verifiedProduct(slug)))]);
+ const tyres=eligibleTyreProducts([...new Map([...index,...selected.flatMap(entry=>entry?[entry]:[])].map(entry=>[entry.product.id,entry])).values()]);
  const left=tyres.find(x=>x.product.slug===query.left)??null;
  const right=tyres.find(x=>x.product.slug===query.right)??null;
  const selectList=tyres.map(t=>({value:t.product.slug,label:t.product.canonical_title+" · "+tyreSpecLabel(t.spec)}));

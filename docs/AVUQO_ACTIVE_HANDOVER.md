@@ -1873,3 +1873,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-05: Pneus authenticated snapshot inspection now reports explicit GBP review rows separately from inferred private-only GBP review rows, including reused snapshots; owner gateway and UI surface counts and additional safe checkpoint failure codes. No changes to immutable normalization, tyre eligibility, release or permissions. Prior head 344d31e passed quality 47443929420 and secrets 47443929450. New CI and authenticated runtime acceptance pending; no public inventory or production promotion claimed.
+
+
+- 2026-12-05: Tyre comparison candidate uses the tyre-specific verified index instead of a general catalogue sample and independently resolves up to two valid requested product slugs through existing public admission, deduplicating before technical eligibility checks. Technical finder offers the shopping dimension ranges. Regression assertions added; no private supplier admission, price claims or production promotion. CI and browser acceptance pending.
