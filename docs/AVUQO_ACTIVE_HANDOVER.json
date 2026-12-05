@@ -9181,5 +9181,10 @@
   "retail_subcategory_native_acceptance_20261205": {
     "status": "candidate",
     "summary": "2026-12-05: Live read-only department function inspection confirms predicate parity. Exact subcategory candidate explicitly uses security invoker and department slug validation. Disposable PostgreSQL 17 CI fixture exercises 44 synthetic offers, exact case, retailer, page boundary, search, held/ambiguous rows, emergency stop and service-only ACL. No production DDL. Native job not yet verified."
+  },
+  "retail_subcategory_ci_repair_20261205": {
+    "status": "candidate",
+    "summary": "2026-12-05: CI run 47582263604 exposed malformed department regex, duplicated candidate SQL body and a Docker dependency violating the existing native runner contract. Commits aed2355 and 694e1e1 correct these using a single SQL body and disposable Unix-socket PostgreSQL on ubuntu-24.04. Fresh CI acceptance pending; no production DDL or inventory expansion.",
+    "production": "unchanged"
   }
 }
