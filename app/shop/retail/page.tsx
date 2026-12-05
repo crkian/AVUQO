@@ -6,7 +6,7 @@ import Header from "../../../components/layout/Header";
 import Footer from "../../../components/layout/Footer";
 import {ordinaryShoppingPage,type RetailQuery} from "../../../lib/products/shopping-catalogue";
 import {BROWSE_DEPARTMENTS,departmentBySlug} from "../../../lib/categories/browse-tree";
-import {PARTNERS} from "../../../lib/partners/advertiser-directory";
+import {PARTNERS,RETAIL_SHOP_PARTNERS} from "../../../lib/partners/advertiser-directory";
 import styles from "../page.module.css";
 // Decide eligibility before streaming HTML; no prerendered price or soft 404.
 export const instant = false;
@@ -31,7 +31,7 @@ export default async function RetailShelf({searchParams}:{searchParams:Promise<R
  </div></section><div className={"shell "+styles.content}>
  <form className={styles.controls} method="get" action="/shop/retail">
  <label className={styles.searchField}>Search products or retailers<input type="search" name="q" defaultValue={data.q} maxLength={80}/></label>
- <label className={styles.selector}>Retailer<select name="merchant" defaultValue={data.merchant}><option value="">All retailers</option>{PARTNERS.filter(p=>p.advertiserId&&(p.kind==="retail"||p.slug==="mozillion")).map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
+ <label className={styles.selector}>Retailer<select name="merchant" defaultValue={data.merchant}><option value="">All retailers</option>{data.merchant&&!RETAIL_SHOP_PARTNERS.some(p=>p.slug===data.merchant)&&<option value={data.merchant}>Unavailable retail filter</option>}{RETAIL_SHOP_PARTNERS.map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
  <label className={styles.selector}>Department<select name="department" defaultValue={data.department}><option value="">All departments</option>{BROWSE_DEPARTMENTS.map(d=><option key={d.slug} value={d.slug}>{d.name}</option>)}</select></label>
  <label className={styles.selector}>Sort<select name="sort" defaultValue={data.sort}><option value="recent">Recently checked</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
  <div className={styles.filterActions}><button type="submit">Search</button><Link href="/shop/retail">Clear filters</Link><Link href="/shop">Back to shopping</Link></div></form>

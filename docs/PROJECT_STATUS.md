@@ -2052,3 +2052,6 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 
 
 - 2026-12-05: Added separately confirmed owner Run Now ordinary shopping review action using existing bounded auto_review_active_shopping RPC, with truthful public-admission warning and separate checked/first-approved/renewed/failed counts. No direct review writes, new permissions, schedule or SQL changes. Candidate only; CI and authenticated owner execution pending; no inventory growth or production promotion claimed.
+
+
+- 2026-12-05: Ordinary retail filter shares one exact partner roster with the customer selector, refuses invalid/specialist merchant filters instead of silently showing unrelated offers, and adds exact Rit Concept/Lush Lobster verified-merchant studio links. Regression tests added. Previous head 664f15d passed quality 47566640827 and secrets 47566640850. New CI/browser acceptance pending; no new inventory or production promotion claimed.

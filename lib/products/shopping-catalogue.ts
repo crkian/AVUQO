@@ -2,7 +2,7 @@ import "server-only";
 import {createAdminClient} from "../supabase/admin";
 import {readShoppingReleases,type ShoppingRelease} from "./shopping-release-reader";
 import {departmentBySlug} from "../categories/browse-tree";
-import {PARTNERS} from "../partners/advertiser-directory";
+import {RETAIL_SHOP_PARTNERS} from "../partners/advertiser-directory";
 import {cleanShopSearch,SHOP_PAGE_SIZE} from "./shop-filters";
 
 export async function shoppingCatalogueEnabled():Promise<boolean>{
@@ -25,9 +25,11 @@ export async function ordinaryShoppingPage(input:RetailQuery):Promise<{enabled:b
  const rawSort=Array.isArray(input.sort)?input.sort[0]:input.sort;
  const sort=rawSort==="price-low"||rawSort==="price-high"?rawSort:"recent";
  const rawMerchant=Array.isArray(input.merchant)?input.merchant[0]:input.merchant;
- const partner=PARTNERS.find(p=>p.slug===rawMerchant&&p.advertiserId);
+ const partner=RETAIL_SHOP_PARTNERS.find(p=>p.slug===rawMerchant);
+ const invalidMerchant=typeof rawMerchant==="string"&&rawMerchant.length>0&&!partner;
  const merchant=partner?.slug??"";
  const empty={enabled:false,offers:[] as ShoppingRelease[],q,merchant,department,page,sort,hasNext:false,maxPage};
+ if(invalidMerchant)return {...empty,merchant:rawMerchant,enabled:await shoppingCatalogueEnabled()};
  if(!await shoppingCatalogueEnabled())return empty;
  try{
   const offset=(page-1)*SHOP_PAGE_SIZE;

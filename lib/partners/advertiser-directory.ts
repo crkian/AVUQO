@@ -68,6 +68,7 @@ export const PARTNERS:readonly Partner[]=[
  P("rit-concept","Rit Concept","131305","retail","#A38A6D","#45392E","#F2E8D9","🪑","Make space for considered choices.","Explore the furniture and soft furnishings programme listed as Rit Concept. Exact products, dimensions and licensed images require current supplier evidence.","Check dimensions, materials, assembly, delivery access, warranty and return charges.","/categories/home/products","Home & furniture",["Furniture","Soft furnishings","Home"],[official("Visit Rit Concept","https://coditya.myshopify.com/","Owner-supplied Awin advertiser directory, 30 November 2026")]),
  P("brickzonehub","brickzonehub","121692","retail","#C18E38","#453B22","#FFF2CB","🧱","Explore the next play project.","Discover the UK toys and games programme brickzonehub. Its directory entry does not establish current stock or individual product specifications.","Check exact set identity, age suitability, included parts, delivery and returns.","/toys","Toys & games",["Toys","Games","Building"],[official("Visit brickzonehub","https://brickzonehub.co.uk/","Owner-supplied Awin advertiser directory, 30 November 2026")])
 ];
+export const RETAIL_SHOP_PARTNERS=PARTNERS.filter(p=>p.advertiserId&&(p.kind==="retail"||p.slug==="mozillion"));
 export const PARTNER_BY_SLUG=new Map(PARTNERS.map(p=>[p.slug,p]));
 export const partnerFor=(slug:string)=>PARTNER_BY_SLUG.get(slug);
 export const partnerHref=(partner:Partner)=>"/partners/"+partner.slug;
@@ -80,7 +81,9 @@ const VERIFIED_OFFER_MERCHANT_STUDIOS:Readonly<Record<string,string>>={
  "PlayPress Toys UK":"playpress-toys",
  "Cadbury Gifts Direct":"cadbury-gifts-direct",
  "Mozillion":"mozillion",
- "Craft Buddy Shop":"craft-buddy"
+ "Craft Buddy Shop":"craft-buddy",
+ "Rit Concept":"rit-concept",
+ "Lush Lobster Affiliate Program (UK)":"lush-lobster"
 };
 export function studioForVerifiedMerchant(merchantName:string):Partner|null{
  const slug=VERIFIED_OFFER_MERCHANT_STUDIOS[merchantName];
