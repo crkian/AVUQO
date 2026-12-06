@@ -137,7 +137,4 @@ begin
  if has_function_privilege('service_role','avuqo_compact_shadow.append_compact_first_chunk(text,text,integer,jsonb)','execute') then raise exception 'unexpected resume grants'; end if;
 end $resume$;
 commit;
-drop schema avuqo_compact_shadow cascade;
-drop schema storage cascade;
-drop table public.feed_import_records;
-alter table public.large_feed_import_sessions drop column completed_at,drop column committed_count;
+-- Cleanup follows the two-session compact concurrency test.
