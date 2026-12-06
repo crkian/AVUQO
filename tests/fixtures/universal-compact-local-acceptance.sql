@@ -16,11 +16,15 @@ declare
  p2 jsonb:='[{"identity":{"sku":"two"},"content":{"title":"synthetic"},"observation":{"price":24},"receipt":{"run":"one"}}]';
  r jsonb; n bigint; denied boolean;
 begin
- if not avuqo_universal_compact_candidate.begin_snapshot(a,v,d,2,t) then raise exception 'begin failed'; end if;
- if avuqo_universal_compact_candidate.begin_snapshot(a,v,d,2,t) then raise exception 'begin not idempotent'; end if;
+ if not avuqo_universal_compact_candidate.begin_snapshot(a,v,d,repeat('e',64),2,t) then raise exception 'begin failed'; end if;
+ if avuqo_universal_compact_candidate.begin_snapshot(a,v,d,repeat('e',64),2,t) then raise exception 'begin not idempotent'; end if;
  denied:=false;
- begin perform avuqo_universal_compact_candidate.begin_snapshot(a,v,d,3,t); exception when others then if sqlerrm<>'manifest conflict' then raise; end if; denied:=true; end;
+ begin perform avuqo_universal_compact_candidate.begin_snapshot(a,v,d,repeat('e',64),3,t); exception when others then if sqlerrm<>'manifest conflict' then raise; end if; denied:=true; end;
  if not denied then raise exception 'manifest conflict accepted'; end if;
+ denied:=false;
+ begin perform avuqo_universal_compact_candidate.begin_snapshot(a,v,d,repeat('f',64),2,t); exception when others then if sqlerrm<>'manifest conflict' then raise; end if; denied:=true; end;
+ if not denied then raise exception 'changed normalized digest accepted'; end if;
+ if avuqo_universal_compact_candidate.checkpoint(a,v,d)->>'normalized_digest' is distinct from repeat('e',64) then raise exception 'checkpoint digest mismatch'; end if;
  r:=avuqo_universal_compact_candidate.append_chunk(a,v,d,0,p);
  if r is distinct from '{"sequence":0,"rows":1,"reused":false}'::jsonb then raise exception 'bad receipt'; end if;
  r:=avuqo_universal_compact_candidate.append_chunk(a,v,d,0,p);
@@ -51,10 +55,10 @@ begin
  join avuqo_universal_compact_candidate.payloads o on (o.scope,o.version,o.kind,o.hash)=(m.scope,m.version,m.observation_kind,m.observation_hash)
  where m.scope=a and m.digest=d and m.identity='{"sku":"one"}';
  if r is distinct from p->0 then raise exception 'reconstruction mismatch'; end if;
- perform avuqo_universal_compact_candidate.begin_snapshot(b,v,d,1,t);
+ perform avuqo_universal_compact_candidate.begin_snapshot(b,v,d,repeat('e',64),1,t);
  perform avuqo_universal_compact_candidate.append_chunk(b,v,d,0,p);
  perform avuqo_universal_compact_candidate.seal_snapshot(b,v,d);
- perform avuqo_universal_compact_candidate.begin_snapshot(a,v,d2,1,t);
+ perform avuqo_universal_compact_candidate.begin_snapshot(a,v,d2,repeat('e',64),1,t);
  perform avuqo_universal_compact_candidate.append_chunk(a,v,d2,0,p);
  perform avuqo_universal_compact_candidate.seal_snapshot(a,v,d2);
  select count(*) into n from avuqo_universal_compact_candidate.payloads where scope=a;
