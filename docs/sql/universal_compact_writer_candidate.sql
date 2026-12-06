@@ -117,6 +117,34 @@ begin
  update avuqo_universal_compact_candidate.snapshots set sealed=true where scope=s and version=v and digest=d;
  return m.expected_rows;
 end $$;
+-- Recovery only: bounded keyset pages, exact scope, sealed manifests only.
+create function avuqo_universal_compact_candidate.restore_page(s text,v text,d text,after_identity jsonb,page_size integer)
+returns setof jsonb language plpgsql stable security invoker set search_path=pg_catalog as $$
+declare r record;
+begin
+ if page_size is null or page_size not between 1 and 250 or
+ (after_identity is not null and (jsonb_typeof(after_identity)<>'object' or octet_length(after_identity::text)>1024)) then
+  raise exception 'invalid recovery cursor';
+ end if;
+ if not exists(select 1 from avuqo_universal_compact_candidate.snapshots x where x.scope=s and x.version=v and x.digest=d and x.sealed) then
+  raise exception 'sealed snapshot required';
+ end if;
+ for r in
+  select m.identity,m.receipt,m.content_hash,m.observation_hash,c.payload as content,o.payload as observation
+  from avuqo_universal_compact_candidate.members m
+  left join avuqo_universal_compact_candidate.payloads c on (c.scope,c.version,c.kind,c.hash)=(m.scope,m.version,m.content_kind,m.content_hash)
+  left join avuqo_universal_compact_candidate.payloads o on (o.scope,o.version,o.kind,o.hash)=(m.scope,m.version,m.observation_kind,m.observation_hash)
+  where m.scope=s and m.version=v and m.digest=d and (after_identity is null or m.identity>after_identity)
+  order by m.identity limit page_size
+ loop
+  if r.content is null or r.observation is null or
+   r.content_hash is distinct from encode(sha256(convert_to(jsonb_build_array('avuqo-universal-pg-v1',s,v,'content',r.content)::text,'UTF8')),'hex') or
+   r.observation_hash is distinct from encode(sha256(convert_to(jsonb_build_array('avuqo-universal-pg-v1',s,v,'observation',r.observation)::text,'UTF8')),'hex') then
+   raise exception 'recovery payload integrity failure';
+  end if;
+  return next jsonb_build_object('identity',r.identity,'content',r.content,'observation',r.observation,'receipt',r.receipt);
+ end loop;
+end $$;
 revoke all on all tables in schema avuqo_universal_compact_candidate from public,anon,authenticated,service_role;
 revoke all on all functions in schema avuqo_universal_compact_candidate from public,anon,authenticated,service_role;
 commit;
