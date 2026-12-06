@@ -1,0 +1,16 @@
+# AVUQO universal compact storage and data lifecycle
+
+Owner direction, 6 December 2026. Required across AVUQO, not just tyres. Planned architecture; no production change or deletion authorised by this document.
+
+## Release sequence
+1. Repair current PR #366 TypeScript build failure; retain all safety gates.
+2. Inventory all supplier ingestion paths, raw archives, staging tables, canonical offers/products, observations, logs, analytics, indexes and object storage. Measure physical bytes including indexes/TOAST, growth, duplicate content, retention constraints and dependencies. Do not assume all stored data is waste.
+3. Extract reusable compact manifest, deterministic digest, checkpoint, receipt, concurrency and recovery contracts from Pneus; keep source-specific adapters and identity/rights rules. Test cross-batch duplicates, conflicting identities, incomplete snapshots, retries, concurrent workers, unchanged refreshes and permission revocation.
+4. Prioritise large Awin feeds, Tyres UK and Pneus, then all remaining retailer/API adapters; include future eBay, grocery, travel and service integrations with domain-specific identity and retention. No parallel catalogue.
+5. Stream bounded batches; reject invalid records before durable catalogue writes; retain bounded reason counts and necessary quarantined evidence. Exact duplicate payloads may reuse content subject to licence/privacy boundaries. Store one current offer per source identity; canonical product matching must distinguish variants. Unchanged observations update freshness without redundant price history; preserve genuine price/availability transitions and independent observation evidence where necessary. Never expire missing items on partial snapshot.
+6. Run shadow reconstruction and parity for genuine authorised snapshots, measure bytes and throughput, test rollback and negative permissions. Cut over per source behind flags only after acceptance. Keep public admission, GBP, stock, exact links and owner controls unchanged.
+7. Propose explicit retention schedules by data class and provider terms; preserve legal, audit, privacy, price-history and unresolved exception requirements. Reclaim historical data only after verified recoverability, dependency checks, backup/restore rehearsal and separate approval. Batch reclamation and distinguish logical deletion from physical disk recovery.
+8. Apply retention and aggregation to operational logs, analytics, failed jobs and temporary artifacts; preserve authoritative commercial/security/audit evidence. Monitor storage budget, growth, dedup ratio, quarantine counts, freshness and failures in existing Control Centre.
+
+## Current evidence
+PR #366 at de3b020: compact synthetic recovery/native checks and lint passed; build failed at app/api/internal/awin-pneus-private-import/route.ts:301 due to inferred literal true callback. General Awin batch normalizer already validates and detects within-batch duplicate IDs; universal storage efficiency unverified. No live database audit or production storage cutover in this update. Keep all existing handovers and project registers aligned; no merge until combined acceptance. Dependency audit warning (7 moderate, 1 critical) requires separate triage.
