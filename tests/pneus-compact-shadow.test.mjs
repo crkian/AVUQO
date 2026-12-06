@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {gzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
-import {replayPneusSnapshot,restorePneusRow,comparePneusSnapshots,buildPneusShadowLedger,restorePneusLedgerSnapshot,pneusCanonicalWriterBatches,buildPneusNormalizationPair,restorePneusNormalizationPair,buildPneusCompactFirstSnapshot,restorePneusCompactFirstSnapshot} from "../lib/awin/pneus-compact-shadow.mjs";
+import {replayPneusSnapshot,restorePneusRow,comparePneusSnapshots,buildPneusShadowLedger,restorePneusLedgerSnapshot,pneusCanonicalWriterBatches,buildPneusNormalizationPair,restorePneusNormalizationPair,buildPneusCompactFirstSnapshot,restorePneusCompactFirstSnapshot,pneusCompactFirstSqlBatches} from "../lib/awin/pneus-compact-shadow.mjs";
 import {preparePneusPrivateBatch} from "../lib/awin/pneus-online-private.ts";
 const header=["merchant_id","merchant_product_id","product_name","search_price","in_stock",
  "last_updated","description","delivery_cost","aw_deep_link"];
@@ -174,4 +174,15 @@ test("compact-first artifact restores every SKU without legacy SQL rows",async()
   assert.throws(()=>restorePneusCompactFirstSnapshot(duplicate),/duplicate_shadow_ledger_key/);
   assert.throws(()=>restorePneusCompactFirstSnapshot({...artifact,retentionAuthorized:true}),/invalid_compact_first_artifact/);
  }
+});
+
+test("compact SQL transport restores exact rows in bounded batches and fails before emitting corrupt artifacts",async()=>{
+ const original=await replayPneusSnapshot({...input(Array.from({length:251},(_,i)=>row("sql-sku-"+i))),normalizationVersion:"gbp_v2"});
+ const {artifact}=buildPneusCompactFirstSnapshot(original);
+ const batches=Array.from(pneusCompactFirstSqlBatches(artifact));
+ assert.deepEqual(batches.map(b=>b.length),[250,1]);
+ for(const b of batches)assert.ok(Buffer.byteLength(JSON.stringify(b))<=4*1024*1024);
+ assert.deepEqual(batches.flat(),Array.from(original.members.keys(),sku=>restorePneusRow(original,sku)));
+ const tampered=structuredClone(artifact);tampered.members.pop();
+ assert.throws(()=>pneusCompactFirstSqlBatches(tampered).next(),/invalid_shadow_manifest/);
 });
