@@ -7,6 +7,7 @@ run_sql tests/fixtures/pneus-gbp-transaction-acceptance.sql
 run_sql tests/fixtures/pneus-versioned-staging.sql
 run_sql tests/fixtures/pneus-compact-legacy-write-guard.sql
 run_sql tests/fixtures/pneus-versioned-archive-acceptance.sql
+bash scripts/pneus-compact-native-concurrency.sh
 run_sql tests/fixtures/pneus-terminal-reconciliation-acceptance.sql
 bash scripts/pneus-versioned-native-concurrency.sh
 run_sql tests/fixtures/tyre-price-local-schema.sql
