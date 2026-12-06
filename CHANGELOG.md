@@ -1,3 +1,9 @@
+## 6 December 2026 | Universal compact storage audit
+
+Owner-confirmed universal compact storage across all supplier and operational pipelines. Read-only production audit 2026-12-06: feed_import_records 4,771,020,800 bytes (estimated 1,580,952 live rows), source_ingestion_items 1,299,652,608 bytes (263,003 estimated rows), combined 6,070,673,408 bytes; physical footprint not proven reclaimable. Import register Pneus 69 runs/1,348,504 declared excluded rows; Tooled Up 84,284; Craft Buddy 69 runs/69,664; Tyres UK 31,372; Cadbury 20,645; Mozillion 5,883. General ingestion retains raw and normalized JSON. Boolean callback build correction committed 8b855b6; CI pending. No production mutations, deletion or cutover. Next audit dependencies and repeated payloads, develop universal compact contracts, test parity and staged source cutover.
+
+See `docs/AVUQO_UNIVERSAL_STORAGE_LIFECYCLE_2026-12-06.md`.
+
 ## 30 November 2026 | Live 26-programme backend reconciliation
 
 ## Pneus GBP v2 implementation and acceptance (30 November 2026)
