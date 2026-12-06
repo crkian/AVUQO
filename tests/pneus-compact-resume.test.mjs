@@ -65,3 +65,18 @@ test("stop gate prevents writer invocation",async()=>{
  assert.equal(result.state,"paused");
  assert.equal(writer.chunks.length,0);
 });
+
+test("database adapter maps exact RPC operations and redacts upstream errors",async()=>{
+ const {createPneusCompactDbTransport}=await import("../lib/awin/pneus-compact-db-transport.mjs");
+ const calls=[],m={digest:"a".repeat(64),version:"gbp_v2",expected_rows:1,expected_excluded:0,observed_at:"2026-11-25T12:46:00Z"};
+ const client={async rpc(name,args){calls.push({name,args});return {data:args.p_operation==="begin"?true:args.p_operation==="seal"?1:{},error:null};}};
+ const writer=createPneusCompactDbTransport(client);
+ assert.equal(await writer.begin(m),true);
+ await writer.checkpoint(m);await writer.append(m,0,[{merchant_product_id:"synthetic"}]);assert.equal(await writer.seal(m),1);
+ assert.deepEqual(calls.map(x=>x.name),Array(4).fill("pneus_compact_private_write"));
+ assert.deepEqual(calls.map(x=>x.args.p_operation),["begin","checkpoint","append","seal"]);
+ assert.deepEqual(calls[0].args,{p_operation:"begin",p_digest:m.digest,p_version:m.version,p_expected_rows:1,p_expected_excluded:0,p_observed:m.observed_at});
+ assert.deepEqual(calls[2].args,{p_operation:"append",p_digest:m.digest,p_version:m.version,p_sequence:0,p_rows:[{merchant_product_id:"synthetic"}]});
+ const failed=createPneusCompactDbTransport({async rpc(){return {error:{message:"sensitive provider detail"}};}});
+ await assert.rejects(failed.checkpoint(m),{message:"compact_db_checkpoint_failed"});
+});
