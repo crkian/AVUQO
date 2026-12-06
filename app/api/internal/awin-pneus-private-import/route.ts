@@ -298,7 +298,7 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
  const result=await resumePneusCompactSnapshot({
   compressed,sha256:j.snapshot_sha256,expectedRows:j.validated_total,observedAt:j.created_at,
   normalizationVersion:j.normalization_version
- },createPneusCompactDbTransport(db),{maxBatches:12,shouldContinue:()=>Date.now()-started<DEADLINE_MS});
+ },createPneusCompactDbTransport(db),{maxBatches:12,shouldContinue:()=>Date.now()-started<240_000});
  return {status:"pneus_compact_"+result.state,committed:result.committedRows,total:result.total,
   private_only:true,no_publication:true,retention_authorized:false,no_product_downloads:true};
 }
