@@ -9231,5 +9231,10 @@
     "status": "partial",
     "summary": "2026-12-06: Added two-session native compact chunk concurrency test (255e776), integrated into existing isolated tyre PostgreSQL runner (4ff1cb3,44c1d36). Test holds an actual uncommitted first-chunk row lock, requires competing worker lock timeout, verifies exact retry reuse, conflicting retry rejection, one receipt/member and exact sealed reconstruction. Moved synthetic fixture cleanup after concurrency test; guards require postgres local Unix socket and synthetic DB. Previous resume CI 47702750802 pending/no job results at inspection; secrets 47702750654 passed. New native tests not yet verified; production unchanged. Next: verified application writer integration and real archive replay.",
     "production": "unchanged"
+  },
+  "pneus_compact_orchestrator_20261206": {
+    "status": "partial",
+    "summary": "2026-12-06: Added transport-neutral private compact snapshot orchestration (f06b278), deterministic full archive replay, manifest/checkpoint validation, bounded new-batch writes, verification of committed receipts, stop callback and sealed-only completion. Added synthetic tests for 501 rows across bounded invocations, lost append reply, digest/checkpoint corruption and stop gate (2e9f9b9,dca11e9), wired existing compact recovery CI (359a43d). Prior native resume/concurrency quality runs 47702750802/47702960407 had no job results at inspection. Candidate not wired to live cron or privileged database transport. Remaining: DB transport integration, verified real archives, acceptance, cutover and retention. No production writes/deletions.",
+    "production": "unchanged"
   }
 }
