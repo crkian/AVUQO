@@ -9216,5 +9216,10 @@
     "status": "partial",
     "summary": "2026-12-06: All prior checkpoint 077ded8 CI jobs passed (quality 47701654605; secrets 47701654542). New DBA-only compact-first SQL writer candidate reuses versioned immutable whole-row payload pool, independent digest/version manifest and memberships, bounded batches, atomic sealed transaction, source object existence and rights gates, exact reconstruction, no legacy row writes or retention authority (88bc023, bafe69e). Native synthetic fixture covers pooling, exact restoration, currency refusal, incomplete seal, rollback, sealed replay, and grants (bb3ac63). Candidate has not been run in production or deployed; new CI pending. One snapshot requires a single transaction, and raw bytes must be independently verified by the caller. Separate durable resumable application integration and live replay/retention acceptance still outstanding.",
     "production": "unchanged"
+  },
+  "pneus_compact_first_sql_transport_20261206": {
+    "status": "partial",
+    "summary": "2026-12-06: CI 47702023727 at 71a16cd passed build/lint/recovery/subcategory/deployment checks but native tyre fixture failed on single-dollar SQL delimiters introduced during seal guard edit. Fixed both delimiters and verified six balanced function bodies (56ca28f). Added validated compact-artifact to exact normalized SQL batch bridge (18a330f) and 251-row/4 MiB bound and corruption preflight regression test (115c1cd). New CI pending. Single transaction with whole-transaction retry remains required; durable multi-transaction resume, real archive replay and production cutover remain outstanding. No production changes or deletions.",
+    "production": "unchanged"
   }
 }
