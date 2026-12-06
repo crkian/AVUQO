@@ -13,7 +13,7 @@ const SUCCESS_CODES=new Set([
  "tyre_live_source_cohort_checked",
  "snapshot_ready","existing_snapshot","already_claimed_or_not_ready",
  "private_rotation_checked","private_rotation_resumable","private_import_resumable","no_current_supported_retail_feeds",
- "already_running","pneus_new_capture_paused"
+ "already_running","pneus_new_capture_paused","pneus_compact_resumable","pneus_compact_sealed","pneus_compact_paused"
 ]);
 const PORTFOLIO_ERRORS=new Set([
  "private_batch_rejected","feed_preflight_failed","feed_format_unsupported",
@@ -68,7 +68,7 @@ const SAFE_COHORT_FAILURES=new Set([
  "tyre_csv_field_limit","tyre_csv_column_limit",
  "tyre_csv_unterminated_quote","tyre_csv_quoted_field_format"
 ]);
-const PNEUS_DIAGNOSTIC_STAGES=new Set(["source_gate","job_lookup","resume_snapshot","credentials","capture_snapshot"]);
+const PNEUS_DIAGNOSTIC_STAGES=new Set(["source_gate","job_lookup","resume_snapshot","credentials","capture_snapshot","compact_replay"]);
 const PNEUS_REASONS=new Set([
  "active_feed_not_verified","format_not_supported","feed_row_limit","no_eligible_private_rows",
  "snapshot_unavailable","snapshot_digest_mismatch","append_private_batch_failed",
@@ -80,7 +80,7 @@ const PNEUS_REASONS=new Set([
  "cross_advertiser_product","invalid_or_duplicate_product_id","source_registry_error",
  "pneus_invalid_column_layout","pneus_required_fields_missing",
  "pneus_unsupported_format","pneus_stock_evidence_missing",
- "pneus_currency_quarantine_failed","pneus_normalization_binding_invalid","pneus_bad_row_shape","private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns"
+ "pneus_currency_quarantine_failed","pneus_normalization_binding_invalid","pneus_bad_row_shape","private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns","compact_replay_binding_invalid","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
 ]);
 const FEED_REASONS=new Set([
  "unsupported_columns","unterminated_csv_quote","invalid_csv_quote",
