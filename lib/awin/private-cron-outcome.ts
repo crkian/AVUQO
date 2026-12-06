@@ -13,7 +13,7 @@ const SUCCESS_CODES=new Set([
  "tyre_live_source_cohort_checked",
  "snapshot_ready","existing_snapshot","already_claimed_or_not_ready",
  "private_rotation_checked","private_rotation_resumable","private_import_resumable","no_current_supported_retail_feeds",
- "already_running"
+ "already_running","pneus_new_capture_paused"
 ]);
 const PORTFOLIO_ERRORS=new Set([
  "private_batch_rejected","feed_preflight_failed","feed_format_unsupported",
@@ -148,6 +148,7 @@ export function safePrivateCronOutcome(httpStatus:number,responseBody:unknown):{
  if(status==="private_rotation_checked"&&data?.live_verified_rows===0)
   return {state:"completed",code:"portfolio_no_live_verified_rows"};
  if(status==="blocked")return {state:"rejected",code:"source_gate_blocked"};
+ if(status==="pneus_new_capture_paused")return {state:"disabled",code:status};
  if(status==="disabled")return {state:"disabled",code:"disabled"};
  return {state:"completed",code:SUCCESS_CODES.has(status)?status:"ok"};
 }
