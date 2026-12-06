@@ -5,6 +5,7 @@ import {createAdminClient} from "../../../../lib/supabase/admin";
 
 import {csvRowsFromChunks} from "../../../../lib/feed-imports/stream-csv";
 import {identifyFormat,prepareGeneralBatch} from "../../../../lib/feed-imports/general-awin-large";
+import {createAwinCompactMeasurement} from "../../../../lib/feed-imports/compact-awin-measurement.mjs";
 import {approvedAwinDownloadUrl} from "../../../../lib/awin/approved-feed-url";
 import {currentCurrencyEvidence,privateImportProvenance,recheckedImageEvidence,type PilotCurrencySource} from "../../../../lib/awin/private-import-provenance";
 import {normalizePilotAwinFeed} from "../../../../lib/awin/pilot-feed-normalizer";
@@ -286,6 +287,7 @@ export async function POST(request:NextRequest){
  let header:string[]|null=null;let rows:string[][]=[];
  let rawColumnCount=0;
  let preflightReview=0,preflightExcluded=0,preflightEligibleEvidence=0;
+ const compactMeasure=preflight&&url.searchParams.get("compact_measurement")==="1"?createAwinCompactMeasurement(advertiser,feed):null;
  let currencySource:PilotCurrencySource="feed_column";
  let parseStage:"header"|"rows"|"normalize"|"validate"="header";
  let detectedDelimiter:"comma"|"tab"|"semicolon"|"pipe"="comma";
@@ -314,6 +316,7 @@ export async function POST(request:NextRequest){
   for(let i=0;i<rows.length;i+=250){
    const batch=prepareGeneralBatch(advertiser,feed,header,rows.slice(i,i+250));
    if(preflight)for(const row of batch){
+    compactMeasure?.add(row);
     if(row.status!=="review"){preflightExcluded++;continue;}
     preflightReview++;
     const availability=String(row.metadata.availability??"").toLowerCase().replace(/[\s-]+/g,"_");
@@ -368,6 +371,7 @@ export async function POST(request:NextRequest){
  if(preflight)return reply({status:"preflight_passed",advertiser_id:advertiser,feed_id:feed,
   source_format:identifyFormat(header!),columns:header!.length,source_columns:rawColumnCount,rows:rows.length,
   preflight_review:preflightReview,preflight_excluded:preflightExcluded,preflight_evidence_candidates:preflightEligibleEvidence,
+  ...(compactMeasure?{compact_measurement:compactMeasure.finish(rows.length)}:{}),
   currency_source:currencySource,source_currency_explicit:currencySource==="feed_column",
   schema_status:profileAwinHeader(csv).status,
   schema_fields:profileAwinHeader(csv).fields,
