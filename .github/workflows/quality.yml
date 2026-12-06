@@ -48,6 +48,8 @@ jobs:
 
       - name: Verify simultaneous exact retry in two PostgreSQL sessions
         run: sudo -u postgres bash tests/fixtures/universal-compact-concurrency.sh
+      - name: Rehearse independent compact backup and restore
+        run: sudo -u postgres bash tests/fixtures/universal-compact-backup-restore.sh
 
   deployment_filter:
     name: Deployment filter safety tests
