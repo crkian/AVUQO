@@ -154,3 +154,17 @@ test("Pneus storage pause preserves pending jobs but blocks new downloads and st
  const recorder=readFileSync("lib/awin/private-cron-outcome.ts","utf8");
  assert.ok(recorder.includes('if(status==="pneus_new_capture_paused")return {state:"disabled",code:status}'));
 });
+
+test("compact pilot is opt-in, exact completed journal bound and cannot fall back to full capture",()=>{
+ const s=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
+ const resume=s.indexOf("await processSnapshot(db,job,started)"),pilot=s.indexOf('process.env.PNEUS_COMPACT_REPLAY_ENABLED==="true"'),capture=s.indexOf("await stageSnapshot(db,key,publisher)");
+ assert.ok(resume>=0&&pilot>resume&&capture>pilot);
+ assert.ok(s.includes('process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED!=="true"'));
+ assert.ok(s.includes('process.env.PNEUS_COMPACT_REPLAY_JOB_ID??""'));
+ assert.ok(s.includes('.eq("feed_id",PNEUS_FEED_ID).eq("state","completed").maybeSingle()'));
+ assert.ok(s.includes('session.committed_count!==j.validated_total'));
+ assert.ok(s.includes('pneusNormalizationVersion(run.filename,j.snapshot_sha256)!==j.normalization_version'));
+ assert.ok(s.includes('resumePneusCompactSnapshot({'));
+ assert.ok(s.includes('createPneusCompactDbTransport(db)'));
+ assert.ok(s.includes('retention_authorized:false,no_product_downloads:true'));
+});
