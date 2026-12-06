@@ -267,6 +267,41 @@ async function processSnapshot(db:Admin,job:Job,started:number){
   }catch{/* keep failure non-public, next invocation retries lease safely */}}
  }
 }
+/** Explicitly selected historical archive rehearsal, never a publication or retention decision. */
+async function replayCompactArchive(db:Admin,jobId:string,started:number){
+ if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(jobId))
+  throw Error("compact_replay_binding_invalid");
+ const {data:j,error}=await db.from("awin_bulk_import_jobs")
+  .select("id,private_import_id,snapshot_sha256,snapshot_object_key,normalization_version,validated_total,committed_rows,created_at")
+  .eq("id",jobId).eq("advertiser_id",PNEUS_ADVERTISER_ID).eq("feed_id",PNEUS_FEED_ID).eq("state","completed").maybeSingle();
+ if(error||!j||!Number.isSafeInteger(j.validated_total)||j.validated_total<1||j.validated_total>25000||
+  j.committed_rows!==j.validated_total||typeof j.snapshot_sha256!=="string"||
+  !/^[a-f0-9]{64}$/.test(j.snapshot_sha256)||j.snapshot_object_key!==pneusPrivateObjectKey(j.snapshot_sha256))
+  throw Error("compact_replay_binding_invalid");
+ const [{data:run,error:runError},{data:session,error:sessionError}]=await Promise.all([
+  db.from("feed_import_runs").select("filename,merchant_id,status,permission_status,total_count").eq("id",j.private_import_id).maybeSingle(),
+  db.from("large_feed_import_sessions").select("source_digest,completed_at,committed_count").eq("import_id",j.private_import_id).maybeSingle()
+ ]);
+ if(runError||sessionError||!run||!session||run.merchant_id!==PNEUS_ADVERTISER_ID||
+  run.status!=="private_review"||run.permission_status!=="unverified"||run.total_count!==j.validated_total||
+  session.source_digest!==j.snapshot_sha256||!session.completed_at||session.committed_count!==j.validated_total||
+  pneusNormalizationVersion(run.filename,j.snapshot_sha256)!==j.normalization_version)
+  throw Error("compact_replay_binding_invalid");
+ if(await readySource(db)!=="ready")throw Error("permission_revoked");
+ const {data:blob,error:storageError}=await db.storage.from(PNEUS_PRIVATE_BUCKET).download(j.snapshot_object_key);
+ if(storageError||!blob)throw Error("snapshot_unavailable");
+ if(blob.size<2||blob.size>PNEUS_MAX_DOWNLOADED)throw Error("snapshot_size_limit");
+ const compressed=new Uint8Array(await blob.arrayBuffer());
+ const {resumePneusCompactSnapshot}=await import("../../../../lib/awin/pneus-compact-resume.mjs");
+ const {createPneusCompactDbTransport}=await import("../../../../lib/awin/pneus-compact-db-transport.mjs");
+ if(await readySource(db)!=="ready")throw Error("permission_revoked");
+ const result=await resumePneusCompactSnapshot({
+  compressed,sha256:j.snapshot_sha256,expectedRows:j.validated_total,observedAt:j.created_at,
+  normalizationVersion:j.normalization_version
+ },createPneusCompactDbTransport(db),{maxBatches:12,shouldContinue:()=>Date.now()-started<DEADLINE_MS});
+ return {status:"pneus_compact_"+result.state,committed:result.committedRows,total:result.total,
+  private_only:true,no_publication:true,retention_authorized:false,no_product_downloads:true};
+}
 export async function GET(request:NextRequest){
  const secret=process.env.CRON_SECRET;
  if(!secret||secret.length<16||request.headers.get("authorization")!=="Bearer "+secret)
@@ -301,6 +336,13 @@ async function runPrivatePneus(){
    const result=await processSnapshot(db,job,started);
    return response(result);
   }
+  // Explicit pilot only; complete existing leased imports before replaying an archive.
+  // No fallback to full-row capture if the selected compact rehearsal fails.
+  if(process.env.PNEUS_COMPACT_REPLAY_ENABLED==="true"){
+   stage="compact_replay";
+   if(process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED!=="true")throw Error("compact_replay_requires_capture_pause");
+   return response(await replayCompactArchive(db,process.env.PNEUS_COMPACT_REPLAY_JOB_ID??"",started));
+  }
   // Independent storage circuit breaker: preserve existing resumable jobs and evidence.
   // Never disable the global source or interrupt a committed chunk sequence.
   if(process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED==="true")
@@ -328,7 +370,8 @@ async function runPrivatePneus(){
    "pneus_invalid_column_layout","pneus_required_fields_missing",
    "pneus_unsupported_format","pneus_stock_evidence_missing",
    "pneus_normalization_binding_invalid","pneus_bad_row_shape",
-   "private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns"
+   "private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns",
+   "compact_replay_binding_invalid","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
   ]);
   return response({error:"private_pneus_import_unavailable",
    reason:allowed.has(code)?code:"private_import_failed",
