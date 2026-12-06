@@ -46,6 +46,9 @@ jobs:
           sudo -u postgres createdb -h /var/run/postgresql avuqo_universal_ci_synthetic
           sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/universal-compact-local-acceptance.sql
 
+      - name: Verify simultaneous exact retry in two PostgreSQL sessions
+        run: sudo -u postgres bash tests/fixtures/universal-compact-concurrency.sh
+
   deployment_filter:
     name: Deployment filter safety tests
     runs-on: ubuntu-latest
