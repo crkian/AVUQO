@@ -137,4 +137,38 @@ begin
  if has_function_privilege('service_role','avuqo_compact_shadow.append_compact_first_chunk(text,text,integer,jsonb)','execute') then raise exception 'unexpected resume grants'; end if;
 end $resume$;
 commit;
+\ir ../../docs/sql/pneus_compact_service_transport_candidate.sql
+begin;
+insert into storage.objects values('awin-bulk-private-snapshots','pneus-online/15236/26513/'||repeat('b',64)||'.csv.gz');
+do $acl$
+begin
+ if has_function_privilege('anon','public.pneus_compact_private_write(text,text,text,jsonb,integer,integer,integer,timestamptz)','execute')
+ or has_function_privilege('authenticated','public.pneus_compact_private_write(text,text,text,jsonb,integer,integer,integer,timestamptz)','execute')
+ or has_table_privilege('service_role','avuqo_compact_shadow.compact_first_memberships','insert')
+ or has_table_privilege('service_role','avuqo_compact_shadow.versioned_row_payloads','select')
+ or has_function_privilege('service_role','avuqo_compact_shadow.append_compact_first_chunk(text,text,integer,jsonb)','execute')
+ then raise exception 'compact transport excessive privileges'; end if;
+end $acl$;
+set local role service_role;
+do $transport$
+declare d text:=repeat('b',64); row1 jsonb:='{"merchant_id":"15236","merchant_product_id":"a","title":"Synthetic tyre","price":89.99,"currency":"GBP","status":"review","metadata":{"feed_id":"26513","release_approved":false,"tyre_fitment_verified":false,"source_image_rights_confirmed":false,"source_description_rights_confirmed":false,"source_currency_explicit":true}}'; cp jsonb;
+begin
+ if public.pneus_compact_private_write('begin',d,'gbp_v2',p_expected_rows=>1,p_expected_excluded=>0,p_observed=>'2026-11-25T12:46:00Z') is distinct from 'true'::jsonb then raise exception 'transport begin failed'; end if;
+ cp:=public.pneus_compact_private_write('checkpoint',d,'gbp_v2');
+ if cp->>'committed_rows' is distinct from '0' then raise exception 'transport initial checkpoint'; end if;
+ if public.pneus_compact_private_write('append',d,'gbp_v2',jsonb_build_array(row1),0)->>'reused' is distinct from 'false' then raise exception 'transport append failed'; end if;
+ if public.pneus_compact_private_write('seal',d,'gbp_v2') is distinct from '1'::jsonb or public.pneus_compact_private_write('seal',d,'gbp_v2') is distinct from '1'::jsonb then raise exception 'transport seal retry failed'; end if;
+ if public.pneus_compact_private_write('checkpoint',d,'gbp_v2')->>'sealed' is distinct from 'true' then raise exception 'transport final checkpoint'; end if;
+ begin
+  perform public.pneus_compact_private_write('delete',d,'gbp_v2');
+  raise exception 'unexpected operation permitted';
+ exception when check_violation then null; end;
+ begin
+  perform public.pneus_compact_private_write('checkpoint',d,'gbp_v2',p_sequence=>0);
+  raise exception 'unexpected argument permitted';
+ exception when check_violation then null; end;
+end $transport$;
+reset role;
+rollback;
+drop function public.pneus_compact_private_write(text,text,text,jsonb,integer,integer,integer,timestamptz);
 -- Cleanup follows the two-session compact concurrency test.
