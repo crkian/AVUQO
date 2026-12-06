@@ -84,15 +84,20 @@ begin
 end $$;
 create constraint trigger compact_first_commit_guard after insert or update on avuqo_compact_shadow.compact_first_snapshots deferrable initially deferred for each row execute function avuqo_compact_shadow.require_compact_first_seal();
 create trigger compact_first_members_immutable before update or delete on avuqo_compact_shadow.compact_first_memberships for each row execute function avuqo_compact_shadow.deny_mutation();
-create function avuqo_compact_shadow.guard_compact_first_snapshot() returns trigger language plpgsql security invoker set search_path=pg_catalog as $$
+create function avuqo_compact_shadow.guard_compact_first_snapshot() returns trigger language plpgsql security invoker set search_path=pg_catalog as $
+declare n bigint; e bigint;
 begin
  if tg_op='DELETE' then raise exception 'compact-first immutable' using errcode='23514'; end if;
  if tg_op='INSERT' then
   if new.sealed_at is not null then raise exception 'compact-first premature seal' using errcode='23514'; end if;
  elsif old.sealed_at is not null or new.sealed_at is null or (to_jsonb(old)-'sealed_at') is distinct from (to_jsonb(new)-'sealed_at') then raise exception 'compact-first immutable' using errcode='23514';
  end if;
+ if tg_op='UPDATE' then
+  select count(*),count(*) filter(where avuqo_compact_shadow.restore_versioned_row(row_hash,sku)->>'status'='excluded') into n,e from avuqo_compact_shadow.compact_first_memberships where digest=old.digest and normalization_version=old.normalization_version;
+  if n<>old.expected_rows or e<>old.expected_excluded then raise exception 'compact-first incomplete seal' using errcode='23514'; end if;
+ end if;
  return new;
-end $$;
+end $;
 create trigger compact_first_snapshot_guard before insert or update or delete on avuqo_compact_shadow.compact_first_snapshots for each row execute function avuqo_compact_shadow.guard_compact_first_snapshot();
 create function avuqo_compact_shadow.guard_compact_first_member() returns trigger language plpgsql security invoker set search_path=pg_catalog as $$
 declare s avuqo_compact_shadow.compact_first_snapshots%rowtype;
