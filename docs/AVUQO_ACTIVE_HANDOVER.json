@@ -9221,5 +9221,10 @@
     "status": "partial",
     "summary": "2026-12-06: CI 47702023727 at 71a16cd passed build/lint/recovery/subcategory/deployment checks but native tyre fixture failed on single-dollar SQL delimiters introduced during seal guard edit. Fixed both delimiters and verified six balanced function bodies (56ca28f). Added validated compact-artifact to exact normalized SQL batch bridge (18a330f) and 251-row/4 MiB bound and corruption preflight regression test (115c1cd). New CI pending. Single transaction with whole-transaction retry remains required; durable multi-transaction resume, real archive replay and production cutover remain outstanding. No production changes or deletions.",
     "production": "unchanged"
+  },
+  "pneus_compact_first_resume_20261206": {
+    "status": "partial",
+    "summary": "2026-12-06: Previous checkpoint d7d89d2 passed quality 47702367794 and secrets 47702367702. Added private compact-first durable resume candidate reusing existing snapshot/membership/payload tables: sequenced immutable batch receipts, exact replay idempotency, row and sequence totals at seal, source-object and rights checks, and bounded sealed-only reader (1317577). Native fixture now tests interrupted committed transaction, missing/conflicting sequence, exact retry, unreceipted seal refusal, and sealed pagination (552c447). Candidate CI pending; not installed. DBA-only, requires trusted independently verified source replay; app worker integration, concurrent resume acceptance, source replay and retention gates outstanding. No production changes or deletion.",
+    "production": "unchanged"
   }
 }
