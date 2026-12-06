@@ -9211,5 +9211,10 @@
     "status": "partial",
     "summary": "2026-12-06: Compact-first offline single-snapshot artifact and independent reconstruction added using existing content/observation pools (d8f397c), tests for both normalization versions, 251 SKUs, byte metrics, corrupted/missing/duplicate membership and no retention authority (edaf0eb). Development Register storage-efficiency section now displays measured audit and containment evidence (1395034). This is a private serializable replay rehearsal, not a durable database writer, installed storage cutover or permission to delete legacy records. Previous capture-pause CI still running at inspection; new CI pending. Next: database compact-first writer and native atomic/restart acceptance, production archive parity and consumer compatibility, controlled cutover.",
     "production": "unchanged"
+  },
+  "pneus_compact_first_writer_20261206": {
+    "status": "partial",
+    "summary": "2026-12-06: All prior checkpoint 077ded8 CI jobs passed (quality 47701654605; secrets 47701654542). New DBA-only compact-first SQL writer candidate reuses versioned immutable whole-row payload pool, independent digest/version manifest and memberships, bounded batches, atomic sealed transaction, source object existence and rights gates, exact reconstruction, no legacy row writes or retention authority (88bc023, bafe69e). Native synthetic fixture covers pooling, exact restoration, currency refusal, incomplete seal, rollback, sealed replay, and grants (bb3ac63). Candidate has not been run in production or deployed; new CI pending. One snapshot requires a single transaction, and raw bytes must be independently verified by the caller. Separate durable resumable application integration and live replay/retention acceptance still outstanding.",
+    "production": "unchanged"
   }
 }
