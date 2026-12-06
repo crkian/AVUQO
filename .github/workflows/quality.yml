@@ -32,6 +32,20 @@ jobs:
           sudo -u postgres createdb -h /var/run/postgresql avuqo_retail_ci_synthetic
           sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE PGHOST=/var/run/postgresql PGDATABASE=avuqo_retail_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/retail-subcategory-local-acceptance.sql
 
+  universal_compact_native:
+    name: Universal compact native PostgreSQL acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run disposable local compact fixture
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_universal_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/universal-compact-local-acceptance.sql
+
   deployment_filter:
     name: Deployment filter safety tests
     runs-on: ubuntu-latest
