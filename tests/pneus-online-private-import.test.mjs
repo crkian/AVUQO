@@ -143,3 +143,14 @@ test("Pneus snapshot diagnostics distinguish explicit GBP from inferred private 
  const gateway=readFileSync("app/api/control-centre/awin-run-now/route.ts","utf8");
  assert.ok(gateway.includes('"explicit_gbp_rows","inferred_gbp_rows"'));
 });
+
+test("Pneus storage pause preserves pending jobs but blocks new downloads and staging",()=>{
+ const code=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
+ const resume=code.indexOf("await processSnapshot(db,job,started)");
+ const pause=code.indexOf('process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED==="true"');
+ const capture=code.indexOf("await stageSnapshot(db,key,publisher)");
+ assert.ok(resume>=0&&pause>resume&&capture>pause);
+ assert.ok(code.includes('status:"pneus_new_capture_paused",private_only:true,no_publication:true,no_product_downloads:true'));
+ const recorder=readFileSync("lib/awin/private-cron-outcome.ts","utf8");
+ assert.ok(recorder.includes('if(status==="pneus_new_capture_paused")return {state:"disabled",code:status}'));
+});
