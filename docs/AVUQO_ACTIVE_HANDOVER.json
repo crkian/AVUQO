@@ -9186,5 +9186,10 @@
     "status": "candidate",
     "summary": "2026-12-05: CI run 47582263604 exposed malformed department regex, duplicated candidate SQL body and a Docker dependency violating the existing native runner contract. Commits aed2355 and 694e1e1 correct these using a single SQL body and disposable Unix-socket PostgreSQL on ubuntu-24.04. Fresh CI acceptance pending; no production DDL or inventory expansion.",
     "production": "unchanged"
+  },
+  "retail_subcategory_migration_20261206": {
+    "status": "database_installed",
+    "summary": "2026-12-06: Exact subcategory candidate CI 47582958137 and secrets 47582958209 passed at 6baef87. Additive service-only function installed in Supabase migration 20261206085151_shopping_exact_subcategory_pagination, recorded in a4c72dd. Live checks confirm security invoker, service-role execution only, invalid department returns zero. Home/Furniture probe returned zero; populated-category and browser acceptance remain pending. No public product or offer modifications or website deployment.",
+    "production": "website unchanged; additive database migration installed"
   }
 }
