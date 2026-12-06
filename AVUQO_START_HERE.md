@@ -1,3 +1,9 @@
+## 6 December 2026 | Universal compact storage audit
+
+Owner-confirmed universal compact storage across all supplier and operational pipelines. Read-only production audit 2026-12-06: feed_import_records 4,771,020,800 bytes (estimated 1,580,952 live rows), source_ingestion_items 1,299,652,608 bytes (263,003 estimated rows), combined 6,070,673,408 bytes; physical footprint not proven reclaimable. Import register Pneus 69 runs/1,348,504 declared excluded rows; Tooled Up 84,284; Craft Buddy 69 runs/69,664; Tyres UK 31,372; Cadbury 20,645; Mozillion 5,883. General ingestion retains raw and normalized JSON. Boolean callback build correction committed 8b855b6; CI pending. No production mutations, deletion or cutover. Next audit dependencies and repeated payloads, develop universal compact contracts, test parity and staged source cutover.
+
+See `docs/AVUQO_UNIVERSAL_STORAGE_LIFECYCLE_2026-12-06.md`.
+
 ## 30 November 2026 | Owner-confirmed 26-programme expansion (v0.5.7 candidate)
 
 Owner confirms all 26 programmes in advertiser-directory (2).csv accepted for integration and authorised supplier assets within programme terms. Five new: WorldSIM 104675 (directory feed no), Lush Lobster 130141 (yes), Willow Parking 121428 (yes), Rit Concept 131305 (yes), brickzonehub 121692 (no). Resolved Simply MOT 126889, Broadband Genie 12213, BroadbandCoop/MobileCoop 30943, Your Co-op Energy 86971. Public registry, editorial studios, taxonomy and owner register expanded; source-level rights, current stock, exact GBP, authentic tracking URLs and promotion eligibility still require evidence. Directory URLs are official referrals only, not invented affiliate links. Native tyre synthetic acceptance passed CI 46496184180 job 142121592993; production SQL latency and migration remain outstanding. No new DB grants, schedules or production build. Continue existing PR #366 only.
