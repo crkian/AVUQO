@@ -28,7 +28,11 @@ export async function GET(request:NextRequest){
   const seen=new Set<string>();
   for(let n=0;n<maxCohorts&&Date.now()<deadline;n++){
    const {data,error}=await db.rpc("next_awin_catalogue_conversion",{p_slot:(slot+n)%8,p_limit:batch});
-   if(error){status="conversion_queue_unavailable";throw Error("queue unavailable");}
+   if(error){
+    // Persist only fixed categories; never log upstream messages, hints or credentials.
+    status=error.code==="57014"?"conversion_queue_timeout":error.code==="42501"?"conversion_queue_permission_denied":error.code==="42883"||error.code==="PGRST202"?"conversion_queue_function_missing":"conversion_queue_unavailable";
+    throw Error("queue unavailable");
+   }
    const next=(data as Cohort[]|null)?.[0];
    if(!next){if(!cohort){status="no_current_unconverted_rows";http=200;}continue;}
    const key=JSON.stringify([next.import_id,next.advertiser,next.feed,next.digest,next.merchant_product_ids.slice().sort()]);
