@@ -1,3 +1,15 @@
+## 6 December 2026 | Production-derived reconstruction checkpoint
+
+Read-only SQL reconstruction of selected five most recent matching import runs per feed (Craft Buddy F1356, Cadbury 48599, Mozillion 74135). JSONB row partition into identity, complete remaining content, price/currency/status/reasons observation, and original ID/run/timestamps/review receipt; exact JSONB concatenation comparison. Unique payload bytes counted by DISTINCT kind and JSONB value, membership bytes include two 64-character hashes. Not a durable database restore or a physical disk estimate.
+
+| Feed | Actual rows | Unique row IDs | Unique memberships | Mismatches | Original bytes | Unique payload bytes | Membership bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Craft Buddy F1356 | 6235 | 6235 | 6235 | 0 | 24296430 | 4948357 | 3135955 |
+| Cadbury 48599 | 6913 | 6913 | 6913 | 0 | 26151694 | 7628880 | 3437357 |
+| Mozillion 74135 | 1112 | 1112 | 1112 | 0 | 3998552 | 2249626 | 549054 |
+
+Production baseline: feed_import_records 4771020800 bytes; source_ingestion_items 1299652608 bytes; private archive bucket 88 objects, recorded 1016906606 bytes. Combined 7087580014 bytes, not reclaimable-space estimate. Source 3abac7b4-32e3-4b65-b8c3-b3d7567fdf71 verified as Awin, not eBay. Actual source_ingestion_items reconstruction and dependent eBay link ownership still require verification. Combined CI passed 7ac07f9 (47713578128 / 47713578099); historical adapter and tests f6b02f6 pending full CI. No production changes, no deletion authority, no release. Next: durable sealed reconstruction reader, source-specific archive binding, actual physical size rehearsal and dependency-safe restore.
+
 ## 6 December 2026 | Universal compact quality and transactional acceptance
 
 6 December 2026 universal compact storage: initial native writer transaction acceptance passed at 2d3047e (quality 47711683692, native job 146278592511); independent two-session replay passed at a7a07e5 (quality 47712141867, secrets 47712141742). Shared bounded resumable orchestration bfb70c2; digest-bound manifest and checkpoint plus restart tests b84930c; offline quality gateway f920ce7 hardened d6ff14a with exact duplicate exclusion, count-only reasons, conflict abort, permission recheck and overlapping call protection; regression 46065f2 wired into CI d1a0cc0. Extended quality CI not yet verified. Existing source permission callbacks must be bound to exact trusted source/archive and checked at durable transactions; no production transport, migration, retention, deletion or savings claim. Next: actual source control binding and genuine supplier replay, pre-write rejection evidence, durable reconciliation and retention policy. Recorded production baseline 6,070,673,408 bytes across feed_import_records and source_ingestion_items.
