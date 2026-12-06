@@ -1,3 +1,7 @@
+## 6 December 2026 | Shared compact payload implementation
+
+6 December 2026: universal compact payload primitives f33f3df; 501-observation reconstruction, scope isolation, invalid-input and synthetic size regressions 3188e45; wired into existing recovery CI 0d8f58b. Latest combined quality and secrets passed at 9618c89 (47709784710/47709784798); new tests pending. Read-only dependency audit found cascade edges from feed_import_runs to feed_import_records, sources/source_sync_runs to source_ingestion_items, and source_ingestion_items to ebay_account_item_links; preserve reviewer references and privacy mappings. Repeatable 1% page sample of general ingestion: 2442 rows, 2276 distinct source record IDs, 2442 distinct raw and normalized MD5 fingerprints each, mean stored payload sizes 1408 and 2142 bytes respectively. Sample is not population estimate or deletion authority. Next: explicit general Awin and ingestion adapters, durable writer and complete genuine snapshot parity; no production mutations or retention decisions.
+
 ## 30 November 2026 | Live 26-programme backend reconciliation
 
 ## Pneus GBP v2 implementation and acceptance (30 November 2026)
