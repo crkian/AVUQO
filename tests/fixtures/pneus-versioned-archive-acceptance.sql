@@ -54,6 +54,51 @@ begin
 end $test$;
 set constraints all immediate;
 rollback;
+\ir ../../docs/sql/pneus_compact_first_writer_candidate.sql
+begin;
+do $compact$
+declare d text:=repeat('f',64); t timestamptz:=now(); row1 jsonb; row2 jsonb;
+begin
+ insert into storage.objects values('awin-bulk-private-snapshots','pneus-online/15236/26513/'||d||'.csv.gz');
+ row1:='{"merchant_id":"15236","merchant_product_id":"a","title":"Synthetic tyre","price":89.99,"currency":"GBP","status":"review","metadata":{"feed_id":"26513","release_approved":false,"tyre_fitment_verified":false,"source_image_rights_confirmed":false,"source_description_rights_confirmed":false,"source_currency_explicit":true}}';
+ row2:=row1||'{"merchant_product_id":"b"}';
+ if not avuqo_compact_shadow.begin_compact_first(d,'gbp_v2',2,0,t) then raise exception 'first manifest not created'; end if;
+ begin
+  perform avuqo_compact_shadow.seal_compact_first(d,'gbp_v2');
+  raise exception 'incomplete seal accepted';
+ exception when check_violation then null; end;
+ begin
+  perform avuqo_compact_shadow.append_compact_first(d,'gbp_v2',jsonb_build_array(row1||'{"currency":"EUR"}'));
+  raise exception 'invalid currency admitted';
+ exception when check_violation then null; end;
+ perform avuqo_compact_shadow.append_compact_first(d,'gbp_v2',jsonb_build_array(row1,row2));
+ if avuqo_compact_shadow.seal_compact_first(d,'gbp_v2')<>2 then raise exception 'incorrect seal'; end if;
+ if avuqo_compact_shadow.begin_compact_first(d,'gbp_v2',2,0,t) then raise exception 'sealed retry not reused'; end if;
+ if (select count(distinct row_hash) from avuqo_compact_shadow.compact_first_memberships where digest=d)<>1 then raise exception 'payload not shared'; end if;
+ if (select avuqo_compact_shadow.restore_versioned_row(row_hash,sku) from avuqo_compact_shadow.compact_first_memberships where digest=d and sku='b') is distinct from row2 then raise exception 'restore mismatch'; end if;
+ if exists(select 1 from public.feed_import_records) then raise exception 'unexpected full staging rows'; end if;
+ if has_function_privilege('service_role','avuqo_compact_shadow.begin_compact_first(text,text,integer,integer,timestamptz)','execute') or has_function_privilege('anon','avuqo_compact_shadow.append_compact_first(text,text,jsonb)','execute') then raise exception 'unexpected writer grants'; end if;
+ begin
+  perform avuqo_compact_shadow.append_compact_first(d,'gbp_v2',jsonb_build_array(row1));
+  raise exception 'sealed append accepted';
+ exception when check_violation then null; end;
+end $compact$;
+set constraints all immediate;
+rollback;
+-- Unsealed transaction must fail before any durable data is committed.
+begin;
+do $unsealed$
+declare d text:=repeat('f',64);
+begin
+ insert into storage.objects values('awin-bulk-private-snapshots','pneus-online/15236/26513/'||d||'.csv.gz');
+ begin
+  perform avuqo_compact_shadow.begin_compact_first(d,'gbp_v2',1,0,now());
+  set constraints all immediate;
+  raise exception 'unsealed transaction accepted';
+ exception when check_violation then null; end;
+ if exists(select 1 from avuqo_compact_shadow.compact_first_snapshots) then raise exception 'failed write not rolled back'; end if;
+end $unsealed$;
+rollback;
 drop schema avuqo_compact_shadow cascade;
 drop schema storage cascade;
 drop table public.feed_import_records;
