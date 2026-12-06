@@ -84,7 +84,7 @@ begin
 end $$;
 create constraint trigger compact_first_commit_guard after insert or update on avuqo_compact_shadow.compact_first_snapshots deferrable initially deferred for each row execute function avuqo_compact_shadow.require_compact_first_seal();
 create trigger compact_first_members_immutable before update or delete on avuqo_compact_shadow.compact_first_memberships for each row execute function avuqo_compact_shadow.deny_mutation();
-create function avuqo_compact_shadow.guard_compact_first_snapshot() returns trigger language plpgsql security invoker set search_path=pg_catalog as $
+create function avuqo_compact_shadow.guard_compact_first_snapshot() returns trigger language plpgsql security invoker set search_path=pg_catalog as $$
 declare n bigint; e bigint;
 begin
  if tg_op='DELETE' then raise exception 'compact-first immutable' using errcode='23514'; end if;
@@ -97,7 +97,7 @@ begin
   if n<>old.expected_rows or e<>old.expected_excluded then raise exception 'compact-first incomplete seal' using errcode='23514'; end if;
  end if;
  return new;
-end $;
+end $$;
 create trigger compact_first_snapshot_guard before insert or update or delete on avuqo_compact_shadow.compact_first_snapshots for each row execute function avuqo_compact_shadow.guard_compact_first_snapshot();
 create function avuqo_compact_shadow.guard_compact_first_member() returns trigger language plpgsql security invoker set search_path=pg_catalog as $$
 declare s avuqo_compact_shadow.compact_first_snapshots%rowtype;
