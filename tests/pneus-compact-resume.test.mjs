@@ -40,7 +40,7 @@ test("compact orchestration resumes bounded writes and verifies all receipts",as
 });
 test("interrupted reply is recovered by rechecking exact durable receipt",async()=>{
  const writer=transport(),source=archive(251),append=writer.append;
- writer.append=async(...args)=>{const receipt=await append(...args);throw Error("interrupted");};
+ writer.append=async(...args)=>{await append(...args);throw Error("interrupted");};
  await assert.rejects(resumePneusCompactSnapshot(source,writer),/interrupted/);
  assert.equal(writer.chunks.length,1);
  writer.append=append;
