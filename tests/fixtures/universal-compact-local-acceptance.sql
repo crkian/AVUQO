@@ -36,6 +36,9 @@ begin
  begin perform avuqo_universal_compact_candidate.seal_snapshot(a,v,d); exception when others then if sqlerrm<>'incomplete snapshot' then raise; end if; denied:=true; end;
  if not denied then raise exception 'partial seal accepted'; end if;
  denied:=false;
+ begin perform avuqo_universal_compact_candidate.restore_page(a,v,d,null,1); exception when others then if sqlerrm<>'sealed snapshot required' then raise; end if; denied:=true; end;
+ if not denied then raise exception 'unsealed recovery accepted'; end if;
+ denied:=false;
  begin perform avuqo_universal_compact_candidate.append_chunk(a,v,d,2,p2); exception when others then if sqlerrm<>'checkpoint mismatch' then raise; end if; denied:=true; end;
  if not denied then raise exception 'gap accepted'; end if;
  -- Duplicate identity in a new batch must roll back the entire transaction.
@@ -55,6 +58,22 @@ begin
  join avuqo_universal_compact_candidate.payloads o on (o.scope,o.version,o.kind,o.hash)=(m.scope,m.version,m.observation_kind,m.observation_hash)
  where m.scope=a and m.digest=d and m.identity='{"sku":"one"}';
  if r is distinct from p->0 then raise exception 'reconstruction mismatch'; end if;
+ select z into r from avuqo_universal_compact_candidate.restore_page(a,v,d,null,1) z;
+ if r is distinct from p->0 then raise exception 'first recovery page mismatch'; end if;
+ select z into r from avuqo_universal_compact_candidate.restore_page(a,v,d,r->'identity',1) z;
+ if r is distinct from p2->0 then raise exception 'second recovery page mismatch'; end if;
+ select count(*) into n from avuqo_universal_compact_candidate.restore_page(a,v,d,r->'identity',1);
+ if n<>0 then raise exception 'recovery page did not end'; end if;
+ denied:=false;
+ begin perform avuqo_universal_compact_candidate.restore_page(a,v,d,null,251); exception when others then if sqlerrm<>'invalid recovery cursor' then raise; end if; denied:=true; end;
+ if not denied then raise exception 'unbounded recovery accepted'; end if;
+ -- Deliberate DBA corruption inside a rolled-back exception subtransaction.
+ denied:=false;
+ begin
+  update avuqo_universal_compact_candidate.payloads set payload='{"title":"corrupt"}' where scope=a and kind='content';
+  perform avuqo_universal_compact_candidate.restore_page(a,v,d,null,2);
+ exception when others then if sqlerrm<>'recovery payload integrity failure' then raise; end if; denied:=true; end;
+ if not denied then raise exception 'corrupt payload recovered'; end if;
  perform avuqo_universal_compact_candidate.begin_snapshot(b,v,d,repeat('e',64),1,t);
  perform avuqo_universal_compact_candidate.append_chunk(b,v,d,0,p);
  perform avuqo_universal_compact_candidate.seal_snapshot(b,v,d);
