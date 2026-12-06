@@ -99,6 +99,44 @@ begin
  if exists(select 1 from avuqo_compact_shadow.compact_first_snapshots) then raise exception 'failed write not rolled back'; end if;
 end $unsealed$;
 rollback;
+\ir ../../docs/sql/pneus_compact_first_resume_candidate.sql
+-- Separate commits simulate an interrupted worker with durable progress.
+begin;
+insert into storage.objects values('awin-bulk-private-snapshots','pneus-online/15236/26513/'||repeat('c',64)||'.csv.gz');
+select avuqo_compact_shadow.begin_compact_first(repeat('c',64),'gbp_v2',2,0,'2026-11-25T12:46:00Z');
+select avuqo_compact_shadow.append_compact_first_chunk(repeat('c',64),'gbp_v2',0,'[{"merchant_id":"15236","merchant_product_id":"a","title":"Synthetic tyre","price":89.99,"currency":"GBP","status":"review","metadata":{"feed_id":"26513","release_approved":false,"tyre_fitment_verified":false,"source_image_rights_confirmed":false,"source_description_rights_confirmed":false,"source_currency_explicit":true}}]');
+commit;
+begin;
+do $resume$
+declare d text:=repeat('c',64); a jsonb; b jsonb; checkpoint jsonb; receipt jsonb;
+begin
+ checkpoint:=avuqo_compact_shadow.compact_first_checkpoint(d,'gbp_v2');
+ if checkpoint->>'next_sequence' is distinct from '1' or checkpoint->>'committed_rows' is distinct from '1' or checkpoint->>'sealed' is distinct from 'false' then raise exception 'durable checkpoint lost'; end if;
+ if exists(select 1 from avuqo_compact_shadow.read_sealed_compact_first(d,'gbp_v2')) then raise exception 'unsealed records exposed'; end if;
+ if avuqo_compact_shadow.begin_compact_first(d,'gbp_v2',2,0,'2026-11-25T12:46:00Z') then raise exception 'resume created duplicate'; end if;
+ a:=avuqo_compact_shadow.restore_versioned_row((select row_hash from avuqo_compact_shadow.compact_first_memberships where digest=d and sku='a'),'a');
+ b:=a||'{"merchant_product_id":"b"}';
+ receipt:=avuqo_compact_shadow.append_compact_first_chunk(d,'gbp_v2',0,jsonb_build_array(a));
+ if receipt->>'reused' is distinct from 'true' then raise exception 'retry not idempotent'; end if;
+ begin
+  perform avuqo_compact_shadow.append_compact_first_chunk(d,'gbp_v2',0,jsonb_build_array(b));
+  raise exception 'changed retry accepted';
+ exception when check_violation then null; end;
+ begin
+  perform avuqo_compact_shadow.append_compact_first_chunk(d,'gbp_v2',2,jsonb_build_array(b));
+  raise exception 'sequence gap accepted';
+ exception when check_violation then null; end;
+ begin
+  perform avuqo_compact_shadow.append_compact_first(d,'gbp_v2',jsonb_build_array(b));
+  perform avuqo_compact_shadow.seal_compact_first(d,'gbp_v2');
+  raise exception 'unreceipted seal accepted';
+ exception when check_violation then null; end;
+ perform avuqo_compact_shadow.append_compact_first_chunk(d,'gbp_v2',1,jsonb_build_array(b));
+ if avuqo_compact_shadow.seal_compact_first(d,'gbp_v2')<>2 then raise exception 'resume seal failed'; end if;
+ if (select count(*) from avuqo_compact_shadow.read_sealed_compact_first(d,'gbp_v2'))<>2 or (select payload from avuqo_compact_shadow.read_sealed_compact_first(d,'gbp_v2','a',1)) is distinct from b then raise exception 'sealed read failed'; end if;
+ if has_function_privilege('service_role','avuqo_compact_shadow.append_compact_first_chunk(text,text,integer,jsonb)','execute') then raise exception 'unexpected resume grants'; end if;
+end $resume$;
+commit;
 drop schema avuqo_compact_shadow cascade;
 drop schema storage cascade;
 drop table public.feed_import_records;
