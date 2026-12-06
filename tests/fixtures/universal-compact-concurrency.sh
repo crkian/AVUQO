@@ -9,7 +9,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 scope=awin:race:synthetic
 digest="$(printf 'c%.0s' {1..64})"
-sql -c "select avuqo_universal_compact_candidate.begin_snapshot('$scope','v1','$digest',1,'2026-01-01T00:00:00Z')"
+sql -c "select avuqo_universal_compact_candidate.begin_snapshot('$scope','v1','$digest',repeat('e',64),1,'2026-01-01T00:00:00Z')"
 cat > "$tmp/first.sql" <<SQL
 begin;
 select avuqo_universal_compact_candidate.append_chunk('$scope','v1','$digest',0,'[{"identity":{"sku":"one"},"content":{"title":"synthetic"},"observation":{"price":25},"receipt":{}}]');
