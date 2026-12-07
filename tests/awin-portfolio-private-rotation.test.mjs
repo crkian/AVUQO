@@ -85,3 +85,15 @@ test("resumable rotation preserves progress and owner can select both Craft Budd
  assert.ok(outcome.includes('"private_rotation_resumable"'));
  assert.ok(outcome.includes('"google_retail_feed_identity_mismatch"'));
 });
+
+test("owner compact measurement stays on exact allowlisted read-only preflight",()=>{
+ assert.match(owner,/const isCompact=!!pair&&action==="compact"/);
+ assert.match(owner,/url\.searchParams\.set\("mode",isCompact\?"preflight":action!\)/);
+ assert.match(owner,/if\(isCompact\)url\.searchParams\.set\("compact_measurement","1"\)/);
+ assert.match(owner,/r\.ok&&src\.no_database_writes===true&&src\.no_publication===true/);
+ assert.match(owner,/m\.exact_reconstruction===true&&m\.no_database_writes===true&&m\.retention_authorized===false/);
+ assert.match(owner,/safe\.compact_physical_storage_verified=false/);
+ assert.match(ui,/\["preflight","compact","stage"\]/);
+ assert.match(ui,/!task\.endsWith\("_compact"\)/);
+ assert.match(ui,/not physical storage savings/);
+});
