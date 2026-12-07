@@ -79,6 +79,20 @@ async function sanitized(response:Promise<Response>,shoppingReview=false){
   else if(typeof value==="string"&&value.length<=100&&
    /^[a-zA-Z0-9 _-]{1,100}$/.test(value))safe[key]=value;
  }
+ // Expose aggregate logical measurements only; never supplier bytes, digests
+ // or archive paths. Require the internal preflight's no-write evidence.
+ const compact=src.compact_measurement;
+ if(r.ok&&src.no_database_writes===true&&src.no_publication===true&&compact&&typeof compact==="object"&&!Array.isArray(compact)){
+  const m=compact as Record<string,unknown>;
+  if(m.exact_reconstruction===true&&m.no_database_writes===true&&m.retention_authorized===false){
+   const keys=["rows","original_payload_bytes","unique_payload_bytes","membership_bytes","modeled_total_bytes","unique_payloads"] as const;
+   if(keys.every(k=>typeof m[k]==="number"&&Number.isSafeInteger(m[k])&&Number(m[k])>=0)&&Number(m.rows)>0&&Number(m.original_payload_bytes)>0&&Number(m.modeled_total_bytes)===Number(m.unique_payload_bytes)+Number(m.membership_bytes)){
+    for(const k of keys)safe["compact_"+k]=Number(m[k]);
+    safe.compact_exact_reconstruction=true;
+    safe.compact_physical_storage_verified=false;
+   }
+  }
+ }
  if(shoppingReview){safe.private_only=false;delete safe.no_publication;}
  return result(safe,r.status);
 }
@@ -110,7 +124,8 @@ export async function POST(request:NextRequest){
   const action=parts.pop();
   const merchant=parts.join("_");
   const pair=Object.prototype.hasOwnProperty.call(FEEDS,merchant)?FEEDS[merchant]:null;
-  const isPilot=!!pair&&(action==="preflight"||action==="stage");
+  const isCompact=!!pair&&action==="compact";
+  const isPilot=!!pair&&(action==="preflight"||action==="stage"||isCompact);
   const isTooledUp=merchant==="tooled_up"&&(action==="snapshot"||action==="validate"||action==="cohort");
   const isPneus=task==="pneus_import";
   const isTyresUk=task==="tyres_uk_recheck";
@@ -126,7 +141,7 @@ export async function POST(request:NextRequest){
     return result({error:"Invalid bounded rotation step"},400);
   }else if(step!==undefined)return result({error:"Unexpected rotation step"},400);
   if(!isShoppingReview&&!isPilot&&!isTooledUp&&!isPneus&&!isTyresUk&&!isBridge&&!isInventory&&!isPortfolio&&!isSchemaProbe&&!isBatchProbe)return result({error:"Task not approved"},403);
-  if(action==="preflight"||isInventory||isSchemaProbe||isBatchProbe){
+  if(action==="preflight"||isCompact||isInventory||isSchemaProbe||isBatchProbe){
    if(body.confirm!==undefined)return result({error:"Unexpected confirmation"},400);
   }else if(body.confirm!==(isShoppingReview?"review-eligible-shopping":"private-only-"+task))
    return result({error:"Explicit private confirmation required"},400);
@@ -188,7 +203,8 @@ export async function POST(request:NextRequest){
   if(pair){
    const [advertiser,feed]=pair;
    const url=new URL("/api/internal/awin-auto-import",request.url);
-   url.searchParams.set("mode",action!);
+   url.searchParams.set("mode",isCompact?"preflight":action!);
+   if(isCompact)url.searchParams.set("compact_measurement","1");
    url.searchParams.set("advertiser_id",advertiser);
    url.searchParams.set("feed_id",feed);
    return sanitized(importFeed(new NextRequest(url,{method:"POST",headers:auth})));
