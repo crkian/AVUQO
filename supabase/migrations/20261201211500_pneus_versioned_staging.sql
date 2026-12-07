@@ -1,5 +1,26 @@
 -- Private Pneus versioned staging; preserve every historical run.
 begin;
+-- Coordinated cutover only: pause new captures and drain existing jobs first.
+-- Acquire the journal lock before checking state to prevent a competing claim.
+set local lock_timeout='5s';
+lock table public.awin_bulk_import_jobs in access exclusive mode;
+lock table public.feed_import_runs, public.large_feed_import_sessions in share mode;
+do $release$
+begin
+ if exists(select 1 from public.awin_bulk_import_jobs where advertiser_id='15236' and feed_id='26513' and state in ('running','retryable','snapshot_ready')) then
+  raise exception 'Pneus version release blocked: unfinished private imports';
+ end if;
+ if exists(
+  select 1 from public.awin_bulk_import_jobs j
+  left join public.feed_import_runs r on r.id=j.private_import_id
+  left join public.large_feed_import_sessions s on s.import_id=r.id
+  where j.advertiser_id='15236' and j.feed_id='26513' and j.snapshot_sha256 is not null
+  and (j.snapshot_sha256 !~ '^[a-f0-9]{64}$' or r.merchant_id is distinct from '15236' or s.source_digest is distinct from j.snapshot_sha256
+   or j.snapshot_object_key is distinct from 'pneus-online/15236/26513/'||j.snapshot_sha256||'.csv.gz'
+   or (r.filename is distinct from 'GENAWIN__26513__PNEUS_AUTO_'||left(j.snapshot_sha256,32)||'.csv.gz'
+   and r.filename is distinct from 'GENAWIN__26513__PNEUS_GBP_V2_'||left(j.snapshot_sha256,32)||'.csv.gz'))
+ ) then raise exception 'Pneus version release blocked: historical binding mismatch'; end if;
+end $release$;
 alter table public.awin_bulk_import_jobs add column normalization_version text not null default 'legacy';
 update public.awin_bulk_import_jobs j set normalization_version='gbp_v2'
 from public.feed_import_runs r
