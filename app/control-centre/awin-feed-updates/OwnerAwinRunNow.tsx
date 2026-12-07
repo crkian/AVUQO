@@ -22,7 +22,7 @@ export default function OwnerAwinRunNow(){
    const body:Record<string,string|number>={task};
    if(task==="portfolio_stage_next")body.step=rotationStep;
    if(task==="shopping_review")body.confirm="review-eligible-shopping";
-   if(task!=="shopping_review"&&!task.endsWith("_preflight")&&task!=="all_feeds_check"&&task!=="portfolio_schema_probe_next"&&task!=="portfolio_schema_probe_batch")body.confirm="private-only-"+task;
+   if(task!=="shopping_review"&&!task.endsWith("_preflight")&&!task.endsWith("_compact")&&task!=="all_feeds_check"&&task!=="portfolio_schema_probe_next"&&task!=="portfolio_schema_probe_batch")body.confirm="private-only-"+task;
    const r=await fetch("/api/control-centre/awin-run-now",{
     method:"POST",credentials:"same-origin",cache:"no-store",
     headers:{"content-type":"application/json"},body:JSON.stringify(body)
@@ -64,6 +64,8 @@ export default function OwnerAwinRunNow(){
    const parsed=typeof o.parsed_rows==="number"&&Number.isSafeInteger(o.parsed_rows)
     ?" · parsed "+o.parsed_rows.toLocaleString("en-GB"):"";
    const preflightCounts=typeof o.preflight_review==="number"?" · private review "+o.preflight_review+" · excluded "+(o.preflight_excluded??0)+" · evidence candidates "+(o.preflight_evidence_candidates??0):"";
+   const compact=o.compact_exact_reconstruction===true&&typeof o.compact_original_payload_bytes==="number"&&typeof o.compact_modeled_total_bytes==="number"
+    ?" · logical original "+o.compact_original_payload_bytes.toLocaleString("en-GB")+" bytes · modeled "+o.compact_modeled_total_bytes.toLocaleString("en-GB")+" bytes · exact reconstruction · not physical storage savings":"";
    const saved=typeof o.saved_records==="number"&&(status==="private_import_resumable"||status==="private_rotation_resumable"||!r.ok)?" · saved "+o.saved_records+" rows (resume same snapshot)":"";
    const fresh=typeof o.live_verified_rows==="number"&&Number.isSafeInteger(o.live_verified_rows)
     ?" · fresh verified "+o.live_verified_rows.toLocaleString("en-GB"):"";
@@ -76,7 +78,7 @@ export default function OwnerAwinRunNow(){
    setResults(v=>({...v,[task]:(r.ok?"OK":"HTTP "+r.status)+": "+status+
     (diagnostic?" · "+diagnostic:"")+selected+importer+eligible+inventory+acceptedFeeds+changed+batch+tooled+pneus+shoppingCounts+currencyEvidence+tyres+parsed+
     (rows===null?"":" · "+rows.toLocaleString("en-GB")+" rows")+
-    preflightCounts+saved+fresh+canonical+staged+rejected+schema+(schemaFields?" · recognised "+schemaFields:"")+(safeHeaders?" · columns "+safeHeaders:"")}));
+    preflightCounts+compact+saved+fresh+canonical+staged+rejected+schema+(schemaFields?" · recognised "+schemaFields:"")+(safeHeaders?" · columns "+safeHeaders:"")}));
   }catch{
    setResults(v=>({...v,[task]:"Private task unavailable. Check server logs."}));
   }finally{
@@ -86,7 +88,7 @@ export default function OwnerAwinRunNow(){
  }
  return <section style={{display:"grid",gap:12}}>
   <h2 style={{margin:0}}>Run existing supplier checks now (owner only)</h2>
-  <p style={{margin:0,color:"#655d72",fontSize:13}}>Preflight does not write rows. Stage writes
+  <p style={{margin:0,color:"#655d72",fontSize:13}}>Preflight and compact storage measurement do not write product rows. Measurements are logical estimates, not physical storage savings. Stage writes
    only private review records. Tooled Up captures an immutable master snapshot, then validates it.
    Fresh canonical preparation converts only recently validated GBP private feed products into HELD
    offers with AVUQO Scores, never public listings. All actions retain source and emergency controls.</p>
@@ -129,9 +131,9 @@ export default function OwnerAwinRunNow(){
    {tasks.map(([slug,name])=><article key={slug} style={{background:"white",border:"1px solid #e7dfed",
     borderRadius:12,padding:13,display:"grid",gap:7}}>
     <strong>{name}</strong>
-    {(slug==="tooled_up"?["snapshot","validate","cohort"]:slug==="canonical"?["bridge"]:slug==="pneus"?["import"]:slug==="tyres_uk"?["recheck"]:["preflight","stage"]).map(mode=>{
+    {(slug==="tooled_up"?["snapshot","validate","cohort"]:slug==="canonical"?["bridge"]:slug==="pneus"?["import"]:slug==="tyres_uk"?["recheck"]:["preflight","compact","stage"]).map(mode=>{
      const task=slug+"_"+mode;
-     const caption=mode==="preflight"?"Check live feed":mode==="stage"?"Stage privately":
+     const caption=mode==="preflight"?"Check live feed":mode==="compact"?"Measure compact storage":mode==="stage"?"Stage privately":
       mode==="snapshot"?"Capture snapshot":mode==="bridge"?"Prepare held offers":mode==="cohort"?"Stage current tool cohort to HELD":mode==="import"?"Import tyre feed privately":mode==="recheck"?"Recheck exact tyre product prices":"Validate snapshot";
      return <div key={task} style={{display:"grid",gap:3}}>
       <button disabled={busy!==null} onClick={()=>run(task)} style={{padding:9,borderRadius:8,
