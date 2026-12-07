@@ -94,6 +94,35 @@ begin
  if n<1 or bad<>0 then raise exception 'archive chunk coverage mismatch'; end if;
  return avuqo_lean_candidate.seal_snapshot(binding.scope_id,binding.snapshot_id);
 end $$;
+-- Guard the underlying journal as well as the archive-specific entry point.
+-- A generic append to a bound snapshot must have the registered receipt.
+create function avuqo_lean_candidate.guard_archived_journal()
+returns trigger language plpgsql security invoker set search_path=pg_catalog as $$
+declare a bigint; e avuqo_lean_candidate.archive_chunks%rowtype;
+begin
+ select archive_id into a from avuqo_lean_candidate.archive_snapshots where snapshot_id=new.snapshot_id;
+ if not found then return new; end if;
+ if tg_op<>'INSERT' then raise exception 'immutable archived journal'; end if;
+ select * into e from avuqo_lean_candidate.archive_chunks where archive_id=a and sequence=new.sequence;
+ if not found or e.rows is distinct from new.rows or e.hash is distinct from new.hash then raise exception 'archive journal mismatch'; end if;
+ return new;
+end $$;
+create trigger guard_archive_journal_insert before insert or update on avuqo_lean_candidate.chunks for each row execute function avuqo_lean_candidate.guard_archived_journal();
+create function avuqo_lean_candidate.guard_archived_seal()
+returns trigger language plpgsql security invoker set search_path=pg_catalog as $$
+declare a bigint; bad bigint;
+begin
+ if not new.sealed then return new; end if;
+ select archive_id into a from avuqo_lean_candidate.archive_snapshots where snapshot_id=new.id;
+ if not found then return new; end if;
+ select count(*) into bad
+ from (select sequence,rows,hash from avuqo_lean_candidate.archive_chunks where archive_id=a) x
+ full join (select sequence,rows,hash from avuqo_lean_candidate.chunks where snapshot_id=new.id) y using(sequence)
+ where x.sequence is null or y.sequence is null or x.rows is distinct from y.rows or x.hash is distinct from y.hash;
+ if bad<>0 then raise exception 'archive seal journal mismatch'; end if;
+ return new;
+end $$;
+create trigger guard_archive_seal before update of sealed on avuqo_lean_candidate.snapshots for each row execute function avuqo_lean_candidate.guard_archived_seal();
 revoke all on all tables in schema avuqo_lean_candidate from public,anon,authenticated,service_role;
 revoke all on all sequences in schema avuqo_lean_candidate from public,anon,authenticated,service_role;
 revoke all on all functions in schema avuqo_lean_candidate from public,anon,authenticated,service_role;
