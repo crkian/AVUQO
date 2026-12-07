@@ -12,6 +12,20 @@ grant select,insert on public.feed_import_runs,public.large_feed_import_sessions
 insert into public.feed_import_runs values ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000099','15236','Historical','GENAWIN__26513__PNEUS_AUTO_'||repeat('a',32)||'.csv.gz','private_review','unverified',1,0,1);
 insert into public.large_feed_import_sessions values ('00000000-0000-4000-8000-000000000001',repeat('a',64));
 insert into public.awin_bulk_import_jobs(advertiser_id,feed_id,state,snapshot_sha256,snapshot_object_key,validated_total,private_import_id,committed_rows,next_sequence,completed_at) values ('15236','26513','completed',repeat('a',64),'pneus-online/15236/26513/'||repeat('a',64)||'.csv.gz',1,'00000000-0000-4000-8000-000000000001',1,1,now());
+-- Exercise the actual migration against an unfinished import. Expected error
+-- rolls back the entire candidate; assert no schema objects were installed.
+update public.awin_bulk_import_jobs set state='retryable' where snapshot_sha256=repeat('a',64);
+\set ON_ERROR_STOP off
+\ir ../../supabase/migrations/20261201211500_pneus_versioned_staging.sql
+\set ON_ERROR_STOP on
+do $$ begin
+ if exists(select 1 from information_schema.columns where table_schema='public' and table_name='awin_bulk_import_jobs' and column_name='normalization_version')
+ or to_regclass('public.awin_bulk_jobs_versioned_identity') is not null
+ or to_regclass('public.awin_bulk_jobs_snapshot_identity') is null
+ or not exists(select 1 from public.awin_bulk_import_jobs where state='retryable' and snapshot_sha256=repeat('a',64))
+ then raise exception 'Unfinished import did not block entire version migration'; end if;
+end $$;
+update public.awin_bulk_import_jobs set state='completed' where snapshot_sha256=repeat('a',64);
 \ir ../../supabase/migrations/20261201211500_pneus_versioned_staging.sql
 -- The synthetic service role lacks BYPASSRLS, unlike Supabase's service role.
 create policy fixture_service on public.awin_bulk_import_jobs for all to service_role using(true) with check(true);
