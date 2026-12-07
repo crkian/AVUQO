@@ -97,7 +97,7 @@ begin
  if q is null or q<0 or jsonb_typeof(p) is distinct from 'array' or octet_length(p::text)>4194304 then raise exception 'invalid lean batch'; end if;
  n:=jsonb_array_length(p);
  if n not between 1 and 250 then raise exception 'invalid lean batch'; end if;
- h:=sha256(convert_to(jsonb_build_array('avuqo-lean-chunk-v1',s,b,q,p)::text,'UTF8'));
+ h:=sha256(convert_to(jsonb_build_array('avuqo-lean-archive-chunk-v1',s,q,p)::text,'UTF8'));
  select * into c from avuqo_lean_candidate.chunks where snapshot_id=b and sequence=q;
  if found then
   if c.hash is distinct from h or c.rows is distinct from n then raise exception 'lean receipt conflict'; end if;
