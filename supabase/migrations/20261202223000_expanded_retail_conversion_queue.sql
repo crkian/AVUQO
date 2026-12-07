@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION public.next_awin_catalogue_conversion(p_slot integer,
 AS $function$
  with allowed(advertiser,feed,ordinal) as (values
  ('496','89987',0),('736','48599',1),('77952','103580',2),('77952','109051',2),('77952','109652',2),('77952','119210',2),
- ('31539','74135',3),('45747','F1356',4),('101445','F5142',5),('101445','96428',5),('131305','F5200',6),('130141','F4553',7)),
+ ('31539','74135',3),('45747','F1356',4),('45747','109997',4),('101445','F5142',5),('101445','96428',5),('131305','F5200',6),('130141','F4553',7)),
  eligible as materialized (
  select f.import_id,f.merchant_id advertiser,a.feed,f.metadata->>'live_feed_digest' digest,f.merchant_product_id,a.ordinal,
  case when pg_input_is_valid(f.metadata->>'live_feed_verified_at','timestamp with time zone') then (f.metadata->>'live_feed_verified_at')::timestamptz end observed,
