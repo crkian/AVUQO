@@ -25,3 +25,9 @@ test("conversion queue failures are categorised without exposing upstream detail
  assert.doesNotMatch(s,/error\.(message|details|hint)/);
  assert.ok(s.includes("outcome_code:status"));
 });
+
+test("expanded queue includes both supported Craft Buddy feeds without relaxing rights predicates",()=>{
+ const s=readFileSync("supabase/migrations/20261202223000_expanded_retail_conversion_queue.sql","utf8");
+ for(const pair of ["('45747','F1356',4)","('45747','109997',4)"])assert.ok(s.includes(pair));
+ for(const gate of ["ap.metadata->>'publication_approved'='true'","f.metadata->>'source_image_rights_confirmed'='true'","f.metadata->>'live_feed_verification'='exact_authenticated_feed_digest_rechecked'","f.merchant_id<>'45747' or f.title !~* '(harry potter|disney|marvel|star wars)'"])assert.ok(s.includes(gate));
+});
