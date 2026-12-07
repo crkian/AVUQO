@@ -44,5 +44,65 @@ begin
 end $$;
 select model,physical_bytes,records from compact_benchmark.results order by model;
 select round(100.0*(1-(select physical_bytes from compact_benchmark.results where model='compact_incremental')::numeric/(select physical_bytes from compact_benchmark.results where model='legacy')),2) as modeled_physical_reduction_percent;
+-- Compare a lean, single-scope layout on the identical synthetic rows.
+-- This is a layout experiment, not a production schema or writer.
+create table compact_benchmark.lean_values(
+ kind smallint not null, hash bytea not null check(octet_length(hash)=32),
+ payload jsonb not null, primary key(kind,hash)
+);
+create table compact_benchmark.lean_rows(
+ id text primary key, remainder jsonb not null, row_hash bytea not null,
+ gallery bytea not null, classification bytea not null, description bytea not null, nested_raw bytea not null,
+ gallery_kind smallint generated always as (1::smallint) stored,
+ classification_kind smallint generated always as (2::smallint) stored,
+ description_kind smallint generated always as (3::smallint) stored,
+ raw_kind smallint generated always as (4::smallint) stored,
+ foreign key(gallery_kind,gallery) references compact_benchmark.lean_values,
+ foreign key(classification_kind,classification) references compact_benchmark.lean_values,
+ foreign key(description_kind,description) references compact_benchmark.lean_values,
+ foreign key(raw_kind,nested_raw) references compact_benchmark.lean_values
+);
+create function compact_benchmark.fingerprint(k smallint,p jsonb)
+returns bytea language sql immutable strict set search_path=pg_catalog as $$
+ select sha256(convert_to(jsonb_build_array('synthetic-fixed-scope',k,p)::text,'UTF8'))
+$$;
+insert into compact_benchmark.lean_values
+select distinct kind,compact_benchmark.fingerprint(kind,payload),payload
+from compact_benchmark.legacy_rows l cross join lateral (values
+ (1::smallint,l.payload#>'{raw_data,permitted_image_gallery}'),
+ (2::smallint,l.payload#>'{raw_data,catalogue_classification}'),
+ (3::smallint,l.payload#>'{normalized_data,description}'),
+ (4::smallint,l.payload#>'{normalized_data,raw}')
+) v(kind,payload);
+insert into compact_benchmark.lean_rows(id,remainder,row_hash,gallery,classification,description,nested_raw)
+select id,payload#-'{raw_data,permitted_image_gallery}'#-'{raw_data,catalogue_classification}'#-'{normalized_data,description}'#-'{normalized_data,raw}',
+ sha256(convert_to(payload::text,'UTF8')),
+ compact_benchmark.fingerprint(1::smallint,payload#>'{raw_data,permitted_image_gallery}'),
+ compact_benchmark.fingerprint(2::smallint,payload#>'{raw_data,catalogue_classification}'),
+ compact_benchmark.fingerprint(3::smallint,payload#>'{normalized_data,description}'),
+ compact_benchmark.fingerprint(4::smallint,payload#>'{normalized_data,raw}')
+from compact_benchmark.legacy_rows;
+do $$
+declare n bigint; bad bigint;
+begin
+ with reconstructed as (
+  select l.id,l.row_hash,
+   jsonb_set(jsonb_set(jsonb_set(jsonb_set(l.remainder,'{raw_data,permitted_image_gallery}',g.payload),'{raw_data,catalogue_classification}',c.payload),'{normalized_data,description}',d.payload),'{normalized_data,raw}',r.payload) payload
+  from compact_benchmark.lean_rows l
+  join compact_benchmark.lean_values g on (g.kind,g.hash)=(l.gallery_kind,l.gallery)
+  join compact_benchmark.lean_values c on (c.kind,c.hash)=(l.classification_kind,l.classification)
+  join compact_benchmark.lean_values d on (d.kind,d.hash)=(l.description_kind,l.description)
+  join compact_benchmark.lean_values r on (r.kind,r.hash)=(l.raw_kind,l.nested_raw)
+ )
+ select count(*),count(*) filter(where l.payload is distinct from x.payload or x.row_hash is distinct from sha256(convert_to(x.payload::text,'UTF8'))) into n,bad
+ from compact_benchmark.legacy_rows l full join reconstructed x using(id);
+ if n<>10000 or bad<>0 then raise exception 'lean reconstruction failed'; end if;
+end $$;
+analyze compact_benchmark.lean_rows;
+analyze compact_benchmark.lean_values;
+insert into compact_benchmark.results values('lean_fixed_scope',pg_total_relation_size('compact_benchmark.lean_rows')+pg_total_relation_size('compact_benchmark.lean_values'),10000);
+select model,physical_bytes,records from compact_benchmark.results order by model;
+select model,round(100.0*(1-physical_bytes::numeric/(select physical_bytes from compact_benchmark.results where model='legacy')),2) as physical_reduction_percent from compact_benchmark.results where model<>'legacy' order by model;
+
 -- A negative reduction is evidence, not a failed benchmark. Never grant retention.
 rollback;
