@@ -31,3 +31,12 @@ test("unknown department never silently expands to the all-retailer catalogue",(
  const shelf=readFileSync("components/shopping/ShoppingDepartmentShelf.tsx","utf8");
  for(const slug of ["home","toys-games"])assert.ok(shelf.includes('/shop/retail?department='+slug));
 });
+
+test("department landing exposes known product types even without current first-page stock",()=>{
+ const s=readFileSync("app/categories/[department]/products/page.tsx","utf8");
+ assert.match(s,/const productTypes=retailSubcategories\(department\)/);
+ assert.match(s,/productTypes\.map\(label=>/);
+ assert.match(s,/new URLSearchParams\(\{department,subcategory:label\}\)/);
+ assert.match(s,/may have no currently verified offers/);
+ assert.match(s,/representedTypes\.has\(label\)/);
+});
