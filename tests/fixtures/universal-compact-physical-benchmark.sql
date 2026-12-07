@@ -67,7 +67,7 @@ returns bytea language sql immutable strict set search_path=pg_catalog as $$
  select sha256(convert_to(jsonb_build_array('synthetic-fixed-scope',k,p)::text,'UTF8'))
 $$;
 insert into compact_benchmark.lean_values
-select distinct kind,compact_benchmark.fingerprint(kind,payload),payload
+select distinct v.kind,compact_benchmark.fingerprint(v.kind,v.payload),v.payload
 from compact_benchmark.legacy_rows l cross join lateral (values
  (1::smallint,l.payload#>'{raw_data,permitted_image_gallery}'),
  (2::smallint,l.payload#>'{raw_data,catalogue_classification}'),
