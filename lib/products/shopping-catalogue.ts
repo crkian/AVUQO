@@ -20,6 +20,7 @@ export async function ordinaryShoppingPage(input:RetailQuery):Promise<{enabled:b
  const q=cleanShopSearch(input.q);
  const rawDepartment=Array.isArray(input.department)?input.department[0]:input.department;
  const department=typeof rawDepartment==="string"?departmentBySlug(rawDepartment)?.slug??"":"";
+ const invalidDepartment=typeof rawDepartment==="string"&&rawDepartment.length>0&&!department;
  const rawSubcategory=Array.isArray(input.subcategory)?input.subcategory[0]:input.subcategory;
  const subcategory=knownRetailSubcategory(department,rawSubcategory);
  const invalidSubcategory=Boolean(rawSubcategory)&&!subcategory;
@@ -33,6 +34,7 @@ export async function ordinaryShoppingPage(input:RetailQuery):Promise<{enabled:b
  const invalidMerchant=typeof rawMerchant==="string"&&rawMerchant.length>0&&!partner;
  const merchant=partner?.slug??"";
  const empty={enabled:false,offers:[] as ShoppingRelease[],q,merchant,department,subcategory,page,sort,hasNext:false,maxPage};
+ if(invalidDepartment)return {...empty,department:rawDepartment.slice(0,80),enabled:await shoppingCatalogueEnabled()};
  if(invalidSubcategory)return {...empty,subcategory:typeof rawSubcategory==="string"?rawSubcategory.slice(0,80):"",merchant:invalidMerchant?rawMerchant:merchant,enabled:await shoppingCatalogueEnabled()};
  if(invalidMerchant)return {...empty,merchant:rawMerchant,enabled:await shoppingCatalogueEnabled()};
  if(!await shoppingCatalogueEnabled())return empty;
