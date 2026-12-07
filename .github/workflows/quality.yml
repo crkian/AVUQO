@@ -50,6 +50,9 @@ jobs:
         run: sudo -u postgres bash tests/fixtures/universal-compact-concurrency.sh
       - name: Rehearse independent compact backup and restore
         run: sudo -u postgres bash tests/fixtures/universal-compact-backup-restore.sh
+      - name: Verify lean scoped transactional candidate
+        run: sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/lean-compact-local-acceptance.sql
+
       - name: Measure synthetic physical compact storage and verify all recovered records
         run: sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/universal-compact-physical-benchmark.sql
 
