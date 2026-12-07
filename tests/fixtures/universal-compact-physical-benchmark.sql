@@ -104,5 +104,34 @@ insert into compact_benchmark.results values('lean_fixed_scope',pg_total_relatio
 select model,physical_bytes,records from compact_benchmark.results order by model;
 select model,round(100.0*(1-physical_bytes::numeric/(select physical_bytes from compact_benchmark.results where model='legacy')),2) as physical_reduction_percent from compact_benchmark.results where model<>'legacy' order by model;
 
+-- Measure the complete scoped candidate, including manifests and chunk journal.
+-- The lean acceptance fixture has already installed the schema.
+do $$
+declare s bigint; b bigint; q integer:=0; batch jsonb; before_bytes bigint; after_bytes bigint; n bigint; bad bigint; cursor_id text:=null; page_count integer;
+begin
+ select coalesce(sum(pg_total_relation_size(c.oid)),0) into before_bytes from pg_class c join pg_namespace ns on ns.oid=c.relnamespace where ns.nspname='avuqo_lean_candidate' and c.relkind='r';
+ insert into avuqo_lean_candidate.scopes(source_id,merchant,feed) values('bench-source','496','bench') returning id into s;
+ b:=avuqo_lean_candidate.begin_snapshot(s,decode(repeat('9',64),'hex'),decode(repeat('8',64),'hex'),10000,'2026-01-01T00:00:00Z');
+ for batch in select jsonb_agg(payload order by id) from (select *, (row_number() over(order by id)-1)/250 as chunk from compact_benchmark.legacy_rows) x group by chunk order by chunk loop
+  perform avuqo_lean_candidate.append_chunk(s,b,q,batch);
+  q:=q+1;
+ end loop;
+ if avuqo_lean_candidate.seal_snapshot(s,b)<>10000 then raise exception 'scoped benchmark seal failed'; end if;
+ create temporary table lean_benchmark_recovered(id text primary key,payload jsonb not null) on commit drop;
+ loop
+  insert into lean_benchmark_recovered select z->>'id',z from avuqo_lean_candidate.restore_page(s,b,cursor_id,250) z;
+  get diagnostics page_count=row_count;
+  exit when page_count=0;
+  select row_id into cursor_id from avuqo_lean_candidate.members where snapshot_id=b and (cursor_id is null or row_id>cursor_id) order by row_id offset page_count-1 limit 1;
+ end loop;
+ select count(*) into n from lean_benchmark_recovered;
+ select count(*) into bad from compact_benchmark.legacy_rows l full join lean_benchmark_recovered r using(id) where l.payload is distinct from r.payload;
+ if n<>10000 or bad<>0 then raise exception 'scoped lean benchmark reconstruction failed'; end if;
+ select coalesce(sum(pg_total_relation_size(c.oid)),0) into after_bytes from pg_class c join pg_namespace ns on ns.oid=c.relnamespace where ns.nspname='avuqo_lean_candidate' and c.relkind='r';
+ insert into compact_benchmark.results values('lean_transactional',after_bytes-before_bytes,10000);
+end $$;
+select model,physical_bytes,records from compact_benchmark.results order by model;
+select model,round(100.0*(1-physical_bytes::numeric/(select physical_bytes from compact_benchmark.results where model='legacy')),2) as physical_reduction_percent from compact_benchmark.results where model<>'legacy' order by model;
+
 -- A negative reduction is evidence, not a failed benchmark. Never grant retention.
 rollback;
