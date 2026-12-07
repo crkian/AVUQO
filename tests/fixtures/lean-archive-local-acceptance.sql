@@ -41,10 +41,13 @@ begin
  values(s,decode(repeat('4',64),'hex'),d,'synthetic-raw-2','lean-ingestion-v1/archive-test/496/bench/'||encode(d,'hex')||'.ndjson','lean-ingestion-v1',1,now(),'2026-01-01T00:00:00Z') returning id into a2;
  insert into avuqo_lean_candidate.archive_chunks values(a2,0,1,avuqo_lean_candidate.archive_chunk_hash(s,0,p));
  b2:=avuqo_lean_candidate.begin_archived_snapshot(a2);
- perform avuqo_lean_candidate.append_chunk(s,b2,0,changed);
+ denied:=false;
+ begin perform avuqo_lean_candidate.append_chunk(s,b2,0,changed); exception when others then if sqlerrm<>'archive journal mismatch' then raise; end if; denied:=true; end;
+ if not denied then raise exception 'altered generic chunk committed'; end if;
+ if exists(select 1 from avuqo_lean_candidate.members where snapshot_id=b2) then raise exception 'failed generic append leaked members'; end if;
  denied:=false;
  begin perform avuqo_lean_candidate.seal_archived_snapshot(a2); exception when others then if sqlerrm<>'archive chunk coverage mismatch' then raise; end if; denied:=true; end;
- if not denied then raise exception 'altered generic chunk sealed through archive'; end if;
+ if not denied then raise exception 'incomplete generic snapshot sealed through archive'; end if;
  if exists(select 1 from unnest(array['anon','authenticated','service_role']) role_name where has_function_privilege(role_name,'avuqo_lean_candidate.begin_archived_snapshot(bigint)','EXECUTE') or has_table_privilege(role_name,'avuqo_lean_candidate.archives','SELECT')) then raise exception 'archive grant leak'; end if;
 end $$;
 rollback;
