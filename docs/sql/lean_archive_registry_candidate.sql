@@ -39,6 +39,15 @@ begin raise exception 'immutable archive evidence'; end $$;
 create trigger archive_immutable before update or delete on avuqo_lean_candidate.archives for each row execute function avuqo_lean_candidate.deny_archive_change();
 create trigger archive_chunk_immutable before update or delete on avuqo_lean_candidate.archive_chunks for each row execute function avuqo_lean_candidate.deny_archive_change();
 create trigger archive_snapshot_immutable before update or delete on avuqo_lean_candidate.archive_snapshots for each row execute function avuqo_lean_candidate.deny_archive_change();
+-- Freeze expected chunk membership once a snapshot is bound, serialize with begin.
+create function avuqo_lean_candidate.freeze_bound_archive_chunks()
+returns trigger language plpgsql security invoker set search_path=pg_catalog as $$
+begin
+ perform 1 from avuqo_lean_candidate.archives where id=new.archive_id for update;
+ if exists(select 1 from avuqo_lean_candidate.archive_snapshots where archive_id=new.archive_id) then raise exception 'archive already bound'; end if;
+ return new;
+end $$;
+create trigger freeze_bound_archive_chunks before insert on avuqo_lean_candidate.archive_chunks for each row execute function avuqo_lean_candidate.freeze_bound_archive_chunks();
 -- Native chunk digest is intentionally separate from normalized NDJSON hash.
 create function avuqo_lean_candidate.archive_chunk_hash(s bigint,q integer,p jsonb)
 returns bytea language sql immutable strict security invoker set search_path=pg_catalog as $$
@@ -78,10 +87,10 @@ begin
  select * into strict binding from avuqo_lean_candidate.archive_snapshots where archive_id=a;
  perform 1 from avuqo_lean_candidate.snapshots where id=binding.snapshot_id for update;
  -- Recheck exact chunk coverage; append_archived_chunk verifies expected content.
- select count(*),count(*) filter(where x.sequence is null or y.sequence is null or x.rows<>y.rows)
+ select count(*),count(*) filter(where x.sequence is null or y.sequence is null or x.rows<>y.rows or x.hash is distinct from y.hash)
  into n,bad
- from (select sequence,rows from avuqo_lean_candidate.archive_chunks where archive_id=a) x
- full join (select sequence,rows from avuqo_lean_candidate.chunks where snapshot_id=binding.snapshot_id) y using(sequence);
+ from (select sequence,rows,hash from avuqo_lean_candidate.archive_chunks where archive_id=a) x
+ full join (select sequence,rows,hash from avuqo_lean_candidate.chunks where snapshot_id=binding.snapshot_id) y using(sequence);
  if n<1 or bad<>0 then raise exception 'archive chunk coverage mismatch'; end if;
  return avuqo_lean_candidate.seal_snapshot(binding.scope_id,binding.snapshot_id);
 end $$;
