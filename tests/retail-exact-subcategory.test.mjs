@@ -21,3 +21,13 @@ test("department vocabulary is exact, distinct and available without page stock"
  assert.ok(page.includes('name="subcategory" defaultValue={data.subcategory}'));
  assert.ok(page.includes("subcategory:data.subcategory"));
 });
+
+test("unknown department never silently expands to the all-retailer catalogue",()=>{
+ const app=readFileSync("lib/products/shopping-catalogue.ts","utf8");
+ assert.match(app,/const invalidDepartment=typeof rawDepartment==="string"&&rawDepartment.length>0&&!department/);
+ assert.ok(app.indexOf("if(invalidDepartment)return")<app.indexOf('db.rpc("shopping_catalogue_subcategory_page_ids"'));
+ const page=readFileSync("app/shop/retail/page.tsx","utf8");
+ assert.match(page,/Unavailable department filter/);
+ const shelf=readFileSync("components/shopping/ShoppingDepartmentShelf.tsx","utf8");
+ for(const slug of ["home","toys-games"])assert.ok(shelf.includes('/shop/retail?department='+slug));
+});
