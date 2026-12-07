@@ -46,6 +46,24 @@ async function privateStagingAllowed(db:ReturnType<typeof createAdminClient>){
  return evaluateSourceControls(data,!!error).ingestion;
 }
 
+/** Read-only compact pilot evidence. Re-read the exact source and accepted
+ * membership rather than trusting a stale preflight or caller-supplied flags.
+ * A fresh feed digest is NOT a durable archive or write authorization. */
+async function compactPreflightSourceAllowed(db:ReturnType<typeof createAdminClient>,sourceId:string,advertiser:string,connectorConfigured:boolean){
+ const [{data:current,error:sourceError},{data:programme,error:programmeError},{data:controls,error:controlError}]=await Promise.all([
+  db.from("sources").select("id,metadata,status,sync_enabled,credential_status,connector_key,source_type").eq("id",sourceId).eq("connector_key","awin").maybeSingle(),
+  db.from("affiliate_programs").select("metadata").eq("provider","awin").eq("region","GB").eq("external_account_id",advertiser).maybeSingle(),
+  db.from("system_controls").select("control_key,enabled").in("control_key",["source_ingestion","global_emergency_stop"])
+ ]);
+ if(sourceError||programmeError||controlError||!current||!programme||!connectorConfigured||current.credential_status!=="ready")return false;
+ if(!controls||controls.length!==2||new Set(controls.map(x=>x.control_key)).size!==2||!evaluateSourceControls(controls).ingestion)return false;
+ const meta=programme.metadata&&typeof programme.metadata==="object"&&!Array.isArray(programme.metadata)?programme.metadata as Record<string,unknown>:{};
+ const accepted=meta.owner_joined_accepted_attestation;
+ if(!accepted||typeof accepted!=="object"||Array.isArray(accepted)||(accepted as Record<string,unknown>).membership_status!=="accepted")return false;
+ return (current.status==="paused"&&current.sync_enabled===false)||
+  sourceIngestionFailures(current,{advertiserId:advertiser,connectorConfigured}).length===0;
+}
+
 /** A fresh authenticated download matched an ALREADY completed immutable
  * feed digest. Record a new observation ONLY for exact, unchanged GBP/stocked
  * product rows and VERIFIED own-publisher links; never rewrite created_at,
@@ -204,7 +222,7 @@ export async function POST(request:NextRequest){
   return reply({error:"Feed not approved for physical-product auto import"},403);
  const db=createAdminClient();
  const {data:source,error:sourceError}=await db.from("sources")
-  .select("metadata,status,sync_enabled,credential_status,connector_key,source_type").eq("connector_key","awin").maybeSingle();
+  .select("id,metadata,status,sync_enabled,credential_status,connector_key,source_type").eq("connector_key","awin").maybeSingle();
  if(sourceError||!source)return reply({error:"Awin source registry unavailable"},503);
  // The accepted membership registry is canonical: source.metadata roster
  // predates newly joined advertisers such as PlayPress.
@@ -237,6 +255,9 @@ export async function POST(request:NextRequest){
   return reply({error:"Private import stopped by global ingestion controls",private_only:true},423);
  // This worker can stage while the general Awin source is paused. It NEVER
  // changes source controls, publication permissions, offers or products.
+ const compactRequested=preflight&&url.searchParams.get("compact_measurement")==="1";
+ if(compactRequested&&!(await compactPreflightSourceAllowed(db,source.id,advertiser,Boolean(key&&publisher))))
+  return reply({error:"Compact preflight source controls denied",private_only:true,no_database_writes:true,no_publication:true},423);
  const {data:owner,error:ownerError}=await db.from("user_roles")
   .select("user_id").eq("role","owner").limit(2);
  if(ownerError||!owner||owner.length!==1)return reply({error:"Unique owner attribution unavailable"},503);
@@ -287,7 +308,7 @@ export async function POST(request:NextRequest){
  let header:string[]|null=null;let rows:string[][]=[];
  let rawColumnCount=0;
  let preflightReview=0,preflightExcluded=0,preflightEligibleEvidence=0;
- const compactMeasure=preflight&&url.searchParams.get("compact_measurement")==="1"?createAwinCompactMeasurement(advertiser,feed):null;
+ const compactMeasure=compactRequested?createAwinCompactMeasurement(advertiser,feed):null;
  let currencySource:PilotCurrencySource="feed_column";
  let parseStage:"header"|"rows"|"normalize"|"validate"="header";
  let detectedDelimiter:"comma"|"tab"|"semicolon"|"pipe"="comma";
@@ -368,10 +389,17 @@ export async function POST(request:NextRequest){
  }
  const name=programme.programme_name;
  if(!name)return reply({error:"Unrecognised advertiser"},403);
+ if(compactRequested&&!(await compactPreflightSourceAllowed(db,source.id,advertiser,Boolean(key&&publisher))))
+  return reply({error:"Compact preflight source controls changed",private_only:true,no_database_writes:true,no_publication:true},423);
+ let compactResult;
+ if(compactMeasure){
+  try{compactResult=compactMeasure.finish(rows.length);}
+  catch{return reply({error:"Compact measurement reconciliation failed",private_only:true,no_database_writes:true,no_publication:true},422);}
+ }
  if(preflight)return reply({status:"preflight_passed",advertiser_id:advertiser,feed_id:feed,
   source_format:identifyFormat(header!),columns:header!.length,source_columns:rawColumnCount,rows:rows.length,
   preflight_review:preflightReview,preflight_excluded:preflightExcluded,preflight_evidence_candidates:preflightEligibleEvidence,
-  ...(compactMeasure?{compact_measurement:compactMeasure.finish(rows.length)}:{}),
+  ...(compactResult?{compact_measurement:compactResult,compact_source_evidence:{source_id:source.id,advertiser_id:advertiser,feed_id:feed,download_sha256:digest,source_controls_rechecked:true,durable_archive_verified:false,production_write_authorized:false,retention_authorized:false}}:{}),
   currency_source:currencySource,source_currency_explicit:currencySource==="feed_column",
   schema_status:profileAwinHeader(csv).status,
   schema_fields:profileAwinHeader(csv).fields,
