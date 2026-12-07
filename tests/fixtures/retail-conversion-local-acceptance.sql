@@ -60,6 +60,13 @@ begin
  update public.feed_import_records set metadata=jsonb_set(metadata,'{source_image_rights_confirmed}','true') where merchant_id='45747';
  update public.feed_import_records set metadata=jsonb_set(metadata,'{live_feed_verified_at}',to_jsonb(to_char((now()-interval '1 hour') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'))) where merchant_id='45747';
  if exists(select 1 from public.next_awin_catalogue_conversion(4,20)) then raise exception 'stale evidence admitted'; end if;
+ -- Restore fresh standard feed and reject programme or stock evidence loss.
+ update public.feed_import_records set metadata=jsonb_set(metadata,'{live_feed_verified_at}',to_jsonb(to_char((now()-interval '1 minute') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'))) where merchant_id='45747';
+ update public.affiliate_programs set metadata=jsonb_set(metadata,'{publication_approved}','false') where external_account_id='45747';
+ if exists(select 1 from public.next_awin_catalogue_conversion(4,20)) then raise exception 'programme rights bypass'; end if;
+ update public.affiliate_programs set metadata=jsonb_set(metadata,'{publication_approved}','true') where external_account_id='45747';
+ update public.feed_import_records set metadata=jsonb_set(metadata,'{availability}','"out_of_stock"') where merchant_id='45747';
+ if exists(select 1 from public.next_awin_catalogue_conversion(4,20)) then raise exception 'out-of-stock row admitted'; end if;
  update public.feed_import_runs set status='private_review';
  update public.system_controls set enabled=true where control_key='global_emergency_stop';
  if exists(select 1 from public.next_awin_catalogue_conversion(0,20)) then raise exception 'emergency stop bypass'; end if;
