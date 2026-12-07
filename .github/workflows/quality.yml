@@ -53,6 +53,9 @@ jobs:
       - name: Verify lean scoped transactional candidate
         run: sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/lean-compact-local-acceptance.sql
 
+      - name: Verify trusted archive registry and exact chunk admission
+        run: sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/lean-archive-local-acceptance.sql
+
       - name: Verify independent lean backup and restore
         run: sudo -u postgres bash tests/fixtures/lean-compact-backup-restore.sh
 
