@@ -288,10 +288,28 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
   pneusNormalizationVersion(run.filename,j.snapshot_sha256)!==j.normalization_version)
   throw Error("compact_replay_binding_invalid");
  if(await readySource(db)!=="ready")throw Error("permission_revoked");
- const {data:blob,error:storageError}=await db.storage.from(PNEUS_PRIVATE_BUCKET).download(j.snapshot_object_key);
- if(storageError||!blob)throw Error("snapshot_unavailable");
- if(blob.size<2||blob.size>PNEUS_MAX_DOWNLOADED)throw Error("snapshot_size_limit");
- const compressed=new Uint8Array(await blob.arrayBuffer());
+ const {readVerifiedPneusArchive,assessPneusArchiveParity}=await import("../../../../lib/awin/pneus-verified-archive.mjs");
+ const authorize=async()=>await readySource(db)==="ready";
+ const verified=await readVerifiedPneusArchive(db.storage,j,authorize);
+ const compressed=verified.compressed;
+ // Explicit measurement-only mode: no compact database writer, no new archive,
+ // no publication. Existing cron attempt journaling is unchanged.
+ if(process.env.PNEUS_COMPACT_REPLAY_MEASUREMENT_ONLY==="true"){
+  const historical=async function*(){
+   for(let offset=0;offset<j.validated_total;offset+=250){
+    if(Date.now()-started>=230_000)throw Error("compact_replay_budget_exhausted");
+    if(!(await authorize()))throw Error("permission_revoked");
+    const {data,error}=await db.from("feed_import_records")
+     .select("merchant_id,merchant_product_id,awin_product_id,title,price,currency,brand,category,status,reasons,image_url,metadata")
+     .eq("import_id",j.private_import_id).order("id",{ascending:true})
+     .range(offset,offset+249);
+    if(error||!data||data.length!==Math.min(250,j.validated_total-offset))throw Error("compact_replay_count_mismatch");
+    yield* data;
+   }
+  };
+  const measured=await assessPneusArchiveParity({compressed,sha256:j.snapshot_sha256,expectedRows:j.validated_total,observedAt:j.created_at,normalizationVersion:j.normalization_version},historical(),authorize);
+  return {status:measured.exactParity?"pneus_compact_measurement_passed":"pneus_compact_measurement_mismatch",...measured,archive_stored_bytes:verified.storedBytes,archive_expanded_bytes:verified.expandedBytes,no_product_row_writes:true,no_product_downloads:true,physical_storage_verified:false};
+ }
  const {resumePneusCompactSnapshot}=await import("../../../../lib/awin/pneus-compact-resume.mjs");
  const {createPneusCompactDbTransport}=await import("../../../../lib/awin/pneus-compact-db-transport.mjs");
  if(await readySource(db)!=="ready")throw Error("permission_revoked");
@@ -371,7 +389,7 @@ async function runPrivatePneus(){
    "pneus_unsupported_format","pneus_stock_evidence_missing",
    "pneus_normalization_binding_invalid","pneus_bad_row_shape",
    "private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns",
-   "compact_replay_binding_invalid","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
+   "compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
   ]);
   return response({error:"private_pneus_import_unavailable",
    reason:allowed.has(code)?code:"private_import_failed",
