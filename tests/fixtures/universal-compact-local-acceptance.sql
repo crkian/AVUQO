@@ -7,6 +7,7 @@ create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin;
 \ir ../../docs/sql/universal_compact_writer_candidate.sql
+\ir ../../docs/sql/nested_ingestion_storage_candidate.sql
 begin;
 do $$
 declare
@@ -84,6 +85,18 @@ begin
  if n<>3 then raise exception 'cross-snapshot reuse failed'; end if;
  if exists(select 1 from avuqo_universal_compact_candidate.payloads x join avuqo_universal_compact_candidate.payloads y on x.hash=y.hash where x.scope=a and y.scope=b) then raise exception 'scope hash leak'; end if;
  if exists(select 1 from unnest(array['anon','authenticated','service_role']) role_name where has_schema_privilege(role_name,'avuqo_universal_compact_candidate','USAGE') or has_function_privilege(role_name,'avuqo_universal_compact_candidate.append_chunk(text,text,text,integer,jsonb)','EXECUTE')) then raise exception 'unexpected grant'; end if;
+end $$;
+do $$
+declare h text; h2 text; denied boolean;
+begin
+ h:=avuqo_universal_compact_candidate.intern_nested('awin:source:736:48599','normalized_data:description','"synthetic"'::jsonb);
+ h2:=avuqo_universal_compact_candidate.intern_nested('awin:source:736:48599','normalized_data:description','"synthetic"'::jsonb);
+ if h<>h2 then raise exception 'nested reuse failed'; end if;
+ if avuqo_universal_compact_candidate.resolve_nested('awin:source:736:48599','normalized_data:description',h) is distinct from '"synthetic"'::jsonb then raise exception 'nested recovery failed'; end if;
+ denied:=false;
+ begin perform avuqo_universal_compact_candidate.resolve_nested('awin:source:496:89987','normalized_data:description',h); exception when no_data_found then denied:=true; end;
+ if not denied then raise exception 'nested scope leak'; end if;
+ if exists(select 1 from unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r,'avuqo_universal_compact_candidate.resolve_nested(text,text,text)','EXECUTE')) then raise exception 'nested grant leak'; end if;
 end $$;
 rollback;
 do $$ begin
