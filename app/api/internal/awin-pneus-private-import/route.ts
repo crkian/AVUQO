@@ -295,6 +295,11 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
  // Explicit measurement-only mode: no compact database writer, no new archive,
  // no publication. Existing cron attempt journaling is unchanged.
  if(process.env.PNEUS_COMPACT_REPLAY_MEASUREMENT_ONLY==="true"){
+  const checkCount=async()=>{
+   const {count,error}=await db.from("feed_import_records").select("id",{count:"exact",head:true}).eq("import_id",j.private_import_id);
+   if(error||count!==j.validated_total)throw Error("compact_replay_count_mismatch");
+  };
+  await checkCount();
   const historical=async function*(){
    for(let offset=0;offset<j.validated_total;offset+=250){
     if(Date.now()-started>=230_000)throw Error("compact_replay_budget_exhausted");
@@ -308,6 +313,8 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
    }
   };
   const measured=await assessPneusArchiveParity({compressed,sha256:j.snapshot_sha256,expectedRows:j.validated_total,observedAt:j.created_at,normalizationVersion:j.normalization_version},historical(),authorize);
+  await checkCount();
+  if(!(await authorize()))throw Error("permission_revoked");
   return {status:measured.exactParity?"pneus_compact_measurement_passed":"pneus_compact_measurement_mismatch",...measured,archive_stored_bytes:verified.storedBytes,archive_expanded_bytes:verified.expandedBytes,no_product_row_writes:true,no_product_downloads:true,physical_storage_verified:false};
  }
  const {resumePneusCompactSnapshot}=await import("../../../../lib/awin/pneus-compact-resume.mjs");
