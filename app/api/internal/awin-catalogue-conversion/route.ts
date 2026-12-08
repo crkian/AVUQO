@@ -33,14 +33,16 @@ export async function GET(request:NextRequest){
     status=error.code==="57014"?"conversion_queue_timeout":error.code==="42501"?"conversion_queue_permission_denied":error.code==="42883"||error.code==="PGRST202"?"conversion_queue_function_missing":"conversion_queue_unavailable";
     throw Error("queue unavailable");
    }
-   status="conversion_queue_contract_invalid";
-   const next=checkedConversionCohort(data,batch);
+   let next:ConversionCohort|null;
+   try{next=checkedConversionCohort(data,batch);}catch{
+    status="conversion_queue_contract_invalid";throw Error("queue contract invalid");
+   }
    if(Date.now()>=deadline){
     status="conversion_queue_budget_exhausted";http=503;break;
    }
-   if(!next){if(!cohort){status="no_current_unconverted_rows";http=200;}else status=accepted>0?"canonical_held":"no_fresh_exact_feed_rows";continue;}
+   if(!next){if(!cohort){status="no_current_unconverted_rows";http=200;}continue;}
    const key=JSON.stringify([next.import_id,next.advertiser,next.feed,next.digest,next.merchant_product_ids.slice().sort()]);
-   if(seen.has(key)){status=accepted>0?"canonical_held":"no_fresh_exact_feed_rows";continue;}
+   if(seen.has(key))continue;
    seen.add(key);
    cohort=next;
    processedFeeds.add(cohort.advertiser+":"+cohort.feed);
