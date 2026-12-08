@@ -1,10 +1,10 @@
 import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "../../../../lib/supabase/admin";
 import {stageLiveAwinCanonicalCandidates} from "../../../../lib/awin/private-live-canonical-stage";
+import {checkedConversionCohort,type ConversionCohort} from "../../../../lib/awin/conversion-cohort";
 
 export const maxDuration=300;
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
-type Cohort={import_id:string;advertiser:string;feed:string;digest:string;merchant_product_ids:string[]};
 /** Bounded exact-evidence conversion. No direct activation or publication. */
 export async function GET(request:NextRequest){
  const secret=process.env.CRON_SECRET;
@@ -19,7 +19,7 @@ export async function GET(request:NextRequest){
  const {data:attempt,error:claimError}=await db.rpc("claim_awin_catalogue_conversion");
  if(claimError)return reply({status:"conversion_claim_unavailable"},503);
  if(!attempt)return reply({status:"already_running"});
- let cohort:Cohort|undefined;
+ let cohort:ConversionCohort|undefined;
  let accepted=0,selected=0,eligible=0,rejected=0;
  const processedFeeds=new Set<string>();
  let status="conversion_failed",http=503;
@@ -33,10 +33,14 @@ export async function GET(request:NextRequest){
     status=error.code==="57014"?"conversion_queue_timeout":error.code==="42501"?"conversion_queue_permission_denied":error.code==="42883"||error.code==="PGRST202"?"conversion_queue_function_missing":"conversion_queue_unavailable";
     throw Error("queue unavailable");
    }
-   const next=(data as Cohort[]|null)?.[0];
-   if(!next){if(!cohort){status="no_current_unconverted_rows";http=200;}continue;}
+   status="conversion_queue_contract_invalid";
+   const next=checkedConversionCohort(data,batch);
+   if(Date.now()>=deadline){
+    status="conversion_queue_budget_exhausted";http=503;break;
+   }
+   if(!next){if(!cohort){status="no_current_unconverted_rows";http=200;}else status=accepted>0?"canonical_held":"no_fresh_exact_feed_rows";continue;}
    const key=JSON.stringify([next.import_id,next.advertiser,next.feed,next.digest,next.merchant_product_ids.slice().sort()]);
-   if(seen.has(key))continue;
+   if(seen.has(key)){status=accepted>0?"canonical_held":"no_fresh_exact_feed_rows";continue;}
    seen.add(key);
    cohort=next;
    processedFeeds.add(cohort.advertiser+":"+cohort.feed);
