@@ -41,7 +41,7 @@ create index fixture_fresh_conversion_idx on public.feed_import_records ((metada
  where status='review' and metadata->>'live_feed_verification'='exact_authenticated_feed_digest_rechecked';
 analyze public.feed_import_records;
 \ir retail-conversion-matched-benchmark.sql
-do $
+do $$
 declare f record; c record; n int;
 begin
  for f in select * from fixture_pairs order by slot,feed loop
