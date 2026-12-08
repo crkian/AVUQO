@@ -300,6 +300,10 @@ async function runPrivatePneus(){
    const result=await processSnapshot(db,job,started);
    return response(result);
   }
+  // Drain existing private snapshots normally; stop only new Pneus captures.
+  // This is compatible with the legacy journal schema, before version migration.
+  if(process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED==="true")
+   return response({status:"pneus_new_capture_paused",private_only:true,no_publication:true,no_product_downloads:true});
   stage="credentials";
   const key=process.env.AWIN_DATAFEED_API_KEY??"",publisher=process.env.AWIN_PUBLISHER_ID??"";
   if(!/^[A-Za-z0-9_-]{16,200}$/.test(key)||!/^[0-9]{3,15}$/.test(publisher))
