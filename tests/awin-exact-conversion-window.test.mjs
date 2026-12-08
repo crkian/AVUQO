@@ -45,3 +45,12 @@ test("queue budget is checked after RPC and before canonical writes",()=>{
  assert.ok(s.indexOf("checkedConversionCohort(data,batch)")<s.indexOf("conversion_queue_budget_exhausted"));
  assert.ok(s.indexOf("conversion_queue_budget_exhausted")<s.indexOf("await stageLiveAwinCanonicalCandidates"));
 });
+
+test("worker cohort allowlist stays aligned with the actual SQL conversion matrix",()=>{
+ const sql=readFileSync("supabase/migrations/20261202223000_expanded_retail_conversion_queue.sql","utf8");
+ const allowed=[...sql.matchAll(/\('([0-9]+)','([A-Za-z0-9_-]+)',[0-7]\)/g)].map(m=>m[1]+":"+m[2]);
+ const source=readFileSync("lib/awin/conversion-cohort.ts","utf8");
+ const worker=[...source.matchAll(/"([0-9]+:[A-Za-z0-9_-]+)"/g)].map(m=>m[1]);
+ assert.equal(allowed.length,13);
+ assert.deepEqual(worker.sort(),allowed.sort());
+});
