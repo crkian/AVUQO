@@ -1,4 +1,15 @@
 {
+  "pneus_legacy_drain_release_20261208": {
+    "status": "isolated_candidate_not_deployed",
+    "pr": 367,
+    "bridge_commit": "6e6b98bd6db0db0d6cded29aa737871ae4d10bd7",
+    "consolidated_pr": 366,
+    "consolidated_head": "241158591b2f76f1293c8b4183028f122f432ac3",
+    "base": "d798314356f01cc20f64e5a9d45d78ec69fe07bd",
+    "production_ready_sha": "5ed419e1f43c2626ce7243c4431887bf8b53dafa",
+    "summary": "8 December 2026: exact four-line legacy Pneus capture pause, compatible with current 0.5.6 worker. Existing private imports resume before pause check, permissions and leases unchanged. Original bridge tests 3/3 passed in consolidated CI; standalone quality 48171929589 build, deployment safety, recovery, native concurrency passed; lint workflow failed only at mandatory register update before lint executed. Secrets 48171929474 passed. Register compliance corrected in this batch; new CI required. Prior live preflight 77 digest jobs, zero incorrect bindings, one retryable import with 19,952 validated rows, zero active leases and unfinalised attempts. DB 7,770,191,539 bytes; two ingestion tables 6,678,208,512 bytes; measured archive bucket 98 objects / 1,130,002,803 bytes. No deployment, environment change, schema mutation, publication or deletion. npm ci reported 7 moderate and 1 critical dependency advisories; scope and production exposure untriaged.",
+    "next": "Verify fresh standalone checks, obtain release approval, set production capture pause, deploy only bridge, allow ordinary drain, verify zero pending/leases/attempts, then reconcile migrations and consolidated acceptance."
+  },
   "branch_consolidation_20261129": {
     "application_head": "2d1ae3ee408a583e22faeabda9da22de211dbf05",
     "status": "source_recovered_runtime_unverified",
