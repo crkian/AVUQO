@@ -10,12 +10,21 @@ AS $function$
  with allowed(advertiser,feed,ordinal) as (values
  ('496','89987',0),('736','48599',1),('77952','103580',2),('77952','109051',2),('77952','109652',2),('77952','119210',2),
  ('31539','74135',3),('45747','F1356',4),('45747','109997',4),('101445','F5142',5),('101445','96428',5),('131305','F5200',6),('130141','F4553',7)),
- eligible as materialized (
+ -- One indexed scan of the current review window, before joining programmes.
+ -- Avoid repeatedly evaluating expensive JSON predicates for each retailer.
+ fresh as materialized (
+ select f.import_id,f.merchant_id,f.merchant_product_id,f.metadata,f.status,f.currency,f.price,f.title,f.image_url
+ from public.feed_import_records f
+ where f.status='review'
+ and f.metadata->>'live_feed_verification'='exact_authenticated_feed_digest_rechecked'
+ and f.metadata->>'live_feed_verified_at'>=to_char((now()-interval '15 minutes') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS')
+ and f.merchant_id in (select a.advertiser from allowed a)
+ ), eligible as materialized (
  select f.import_id,f.merchant_id advertiser,a.feed,f.metadata->>'live_feed_digest' digest,f.merchant_product_id,a.ordinal,
  case when pg_input_is_valid(f.metadata->>'live_feed_verified_at','timestamp with time zone') then (f.metadata->>'live_feed_verified_at')::timestamptz end observed,
  o.id is null as missing_offer,
  case when pg_input_is_valid(o.raw_data->>'live_feed_verified_at','timestamp with time zone') then (o.raw_data->>'live_feed_verified_at')::timestamptz end canonical_observed
- from public.feed_import_records f join allowed a on a.advertiser=f.merchant_id and a.feed=f.metadata->>'feed_id'
+ from fresh f join allowed a on a.advertiser=f.merchant_id and a.feed=f.metadata->>'feed_id'
  join public.feed_import_runs r on r.id=f.import_id and r.merchant_id=f.merchant_id and r.status='private_review' and r.permission_status='unverified'
  join public.sources s on s.connector_key='awin' and s.status='active' and s.sync_enabled and s.credential_status='ready'
  join public.affiliate_programs ap on ap.provider='awin' and ap.region='GB' and ap.external_account_id=f.merchant_id
