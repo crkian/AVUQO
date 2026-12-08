@@ -1,4 +1,7 @@
 -- Frozen baseline from 6505768, synthetic benchmark only.
+do $$ begin
+ if current_database()<>'avuqo_conversion_ci_synthetic' then raise exception 'synthetic database required'; end if;
+end $$;
 SET LOCAL lock_timeout = '5s';
 -- Full catalogue scale: preserve all existing admission predicates and ACLs.
 -- Deploy database functions before enabling the optional application limits.
