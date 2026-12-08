@@ -32,6 +32,25 @@ jobs:
           sudo -u postgres createdb -h /var/run/postgresql avuqo_retail_ci_synthetic
           sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE PGHOST=/var/run/postgresql PGDATABASE=avuqo_retail_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/retail-subcategory-local-acceptance.sql
 
+  pneus_legacy_drain:
+    name: Legacy Pneus capture drain bridge acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d798314356f01cc20f64e5a9d45d78ec69fe07bd
+          path: legacy-drain-base
+          persist-credentials: false
+      - name: Verify exact legacy patch and mocked worker control flow
+        run: |
+          git -C legacy-drain-base apply --check "$PWD/docs/release/pneus-legacy-capture-drain.patch"
+          git -C legacy-drain-base apply "$PWD/docs/release/pneus-legacy-capture-drain.patch"
+          node --test tests/pneus-legacy-capture-drain.test.mjs
+
   retail_conversion_native:
     name: Exact retail conversion native PostgreSQL acceptance
     runs-on: ubuntu-24.04
