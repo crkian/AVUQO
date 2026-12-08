@@ -28,6 +28,17 @@ insert into public.feed_import_records
  'live_feed_verification','exact_authenticated_feed_digest_rechecked','tracking_link_verified',true,'verified_awin_deep_link','https://www.awin1.com/pclick.php?m='||advertiser||'&a=3135746&p=1',
  'source_image_rights_confirmed',true,'listing_kind','physical_product','availability','in_stock','source_currency_explicit',true,'currency_source','feed_column'),
  'review','GBP',19.99,'Synthetic physical product','https://example.invalid/product.png' from fixture_pairs;
+-- Unrelated specialist rows can be plentiful and fresh, but must never enter
+-- the ordinary retail queue. Include a realistic relative number of decoys.
+insert into public.affiliate_programs values('awin','GB','12715','{"owner_joined_accepted_attestation":{"membership_status":"accepted"},"publication_approved":true}');
+insert into public.feed_import_runs values('00000000-0000-4000-8000-000000000002','12715','private_review','unverified');
+insert into public.feed_import_records
+ select '00000000-0000-4000-8000-000000000002','12715','tyre-'||g,
+ jsonb_set(metadata,'{feed_id}','"93988"'),'review','GBP',89.99,'Synthetic tyre','https://example.invalid/tyre.png'
+ from (select metadata from public.feed_import_records where merchant_id='496' limit 1) t cross join generate_series(1,4000) g;
+create index fixture_fresh_conversion_idx on public.feed_import_records ((metadata->>'live_feed_verified_at'))
+ where status='review' and metadata->>'live_feed_verification'='exact_authenticated_feed_digest_rechecked';
+analyze public.feed_import_records;
 do $$
 declare f record; c record; n int;
 begin
@@ -42,13 +53,22 @@ begin
   select * into c from public.next_awin_catalogue_conversion(n,20);
   if not exists(select 1 from fixture_pairs where advertiser=c.advertiser and feed=c.feed and slot=n) then raise exception 'rotation slot failed: %',n; end if;
  end loop;
+ -- Fresh exact-looking rows from specialist feeds remain outside every slot.
+ update public.feed_import_runs set status='importing' where merchant_id<>'12715';
+ if exists(select 1 from public.next_awin_catalogue_conversion(0,50)) then raise exception 'specialist feed entered ordinary conversion'; end if;
+ update public.feed_import_runs set status='private_review';
+ -- A malformed observation time must be rejected without poisoning the queue.
+ insert into public.feed_import_records
+ select import_id,merchant_id,'malformed-time',jsonb_set(metadata,'{live_feed_verified_at}','"zz-invalid"'),status,currency,price,title,image_url
+ from public.feed_import_records where merchant_id='496' limit 1;
+ if exists(select 1 from public.next_awin_catalogue_conversion(0,50) q where 'malformed-time'=any(q.merchant_product_ids)) then raise exception 'malformed time admitted'; end if;
  -- Exact duplicate SKU observation cannot duplicate the output.
- insert into public.feed_import_records select * from public.feed_import_records where merchant_id='496';
+ insert into public.feed_import_records select * from public.feed_import_records where merchant_id='496' and merchant_product_id='sku-89987';
  select * into c from public.next_awin_catalogue_conversion(0,1);
  if cardinality(c.merchant_product_ids)<>1 or c.advertiser<>'496' then raise exception 'bounded distinct SKU failed'; end if;
  -- Already-current canonical evidence must not keep occupying conversion capacity.
  insert into public.offers(source_id,source_offer_id,raw_data)
- select '00000000-0000-4000-8000-000000000001',merchant_id||':'||merchant_product_id,metadata from public.feed_import_records where merchant_id='496' limit 1;
+ select '00000000-0000-4000-8000-000000000001',merchant_id||':'||merchant_product_id,metadata from public.feed_import_records where merchant_id='496' and merchant_product_id='sku-89987' limit 1;
  select * into c from public.next_awin_catalogue_conversion(0,20);
  if c.advertiser='496' then raise exception 'already converted repeated'; end if;
  update public.feed_import_runs set status='importing' where merchant_id<>'45747';
