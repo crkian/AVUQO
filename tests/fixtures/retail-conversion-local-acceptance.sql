@@ -13,6 +13,7 @@ create table public.affiliate_programs(provider text,region text,external_accoun
 create table public.offers(id uuid primary key default gen_random_uuid(),source_id uuid,source_offer_id text,raw_data jsonb);
 create table public.system_controls(control_key text primary key,enabled boolean);
 \ir ../../supabase/migrations/20261202223000_expanded_retail_conversion_queue.sql
+\ir retail-conversion-baseline.sql
 begin;
 insert into public.sources values('00000000-0000-4000-8000-000000000001','awin','active',true,'ready','{"publication_permission":"verified","price_evidence_status":"verified"}');
 insert into public.system_controls values('source_ingestion',true),('global_emergency_stop',false);
@@ -39,7 +40,8 @@ insert into public.feed_import_records
 create index fixture_fresh_conversion_idx on public.feed_import_records ((metadata->>'live_feed_verified_at'))
  where status='review' and metadata->>'live_feed_verification'='exact_authenticated_feed_digest_rechecked';
 analyze public.feed_import_records;
-do $$
+\ir retail-conversion-matched-benchmark.sql
+do $
 declare f record; c record; n int;
 begin
  for f in select * from fixture_pairs order by slot,feed loop
