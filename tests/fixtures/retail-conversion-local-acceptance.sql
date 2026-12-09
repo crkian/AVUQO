@@ -12,8 +12,16 @@ create table public.sources(id uuid primary key,connector_key text,status text,s
 create table public.affiliate_programs(provider text,region text,external_account_id text,metadata jsonb);
 create table public.offers(id uuid primary key default gen_random_uuid(),source_id uuid,source_offer_id text,raw_data jsonb);
 create table public.system_controls(control_key text primary key,enabled boolean);
-\ir ../../supabase/migrations/20261202223000_expanded_retail_conversion_queue.sql
 \ir retail-conversion-baseline.sql
+-- Recreate the exact installed function body from the frozen baseline.
+select replace(pg_get_functiondef('public.fixture_baseline_conversion(integer,integer)'::regprocedure),'public.fixture_baseline_conversion(','public.next_awin_catalogue_conversion(') \gexec
+revoke all on function public.next_awin_catalogue_conversion(integer,integer) from public,anon,authenticated;
+grant execute on function public.next_awin_catalogue_conversion(integer,integer) to service_role;
+-- Exercise the actual guarded release wrapper, not just the edited historical migration.
+\ir ../../docs/sql/retail_conversion_optimisation_release_candidate.sql
+do $ begin
+ if (select prosrc from pg_proc where oid='public.next_awin_catalogue_conversion(integer,integer)'::regprocedure) not like '%fresh as materialized%' then raise exception 'release optimisation not installed'; end if;
+end $;
 begin;
 insert into public.sources values('00000000-0000-4000-8000-000000000001','awin','active',true,'ready','{"publication_permission":"verified","price_evidence_status":"verified"}');
 insert into public.system_controls values('source_ingestion',true),('global_emergency_stop',false);
