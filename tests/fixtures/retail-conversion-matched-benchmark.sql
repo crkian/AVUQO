@@ -4,6 +4,9 @@ do $$ begin
  if current_database()<>'avuqo_conversion_ci_synthetic' then raise exception 'synthetic database required'; end if;
 end $$;
 savepoint conversion_benchmark;
+-- Compare only the 12 pairs shared with production. The new Craft Buddy pair
+-- 45747:109997 is exercised separately in the full 13-pair acceptance fixture.
+delete from public.feed_import_records where merchant_id='45747' and metadata->>'feed_id'='109997';
 create unique index fixture_offer_identity_idx on public.offers(source_id,source_offer_id);
 insert into public.feed_import_records
 select f.import_id,f.merchant_id,'bench-'||g,
