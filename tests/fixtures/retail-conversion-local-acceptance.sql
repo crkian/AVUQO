@@ -105,3 +105,14 @@ begin
  if has_function_privilege('anon','public.next_awin_catalogue_conversion(integer,integer)','EXECUTE') or has_function_privilege('authenticated','public.next_awin_catalogue_conversion(integer,integer)','EXECUTE') or not has_function_privilege('service_role','public.next_awin_catalogue_conversion(integer,integer)','EXECUTE') then raise exception 'unexpected queue grants'; end if;
 end $$;
 rollback;
+
+-- Rehearse the real rollback only after all candidate acceptance checks pass.
+\ir ../../docs/rollback/retail_conversion_optimisation_rollback.sql
+do $rollback_assert$ begin
+ if (select md5(prosrc) from pg_proc where oid='public.next_awin_catalogue_conversion(integer,integer)'::regprocedure) is distinct from 'e953e702fb8379880f6ddac449202f03' then raise exception 'rollback body mismatch'; end if;
+end $rollback_assert$;
+-- Confirm the same guarded release can be reapplied after restoration.
+\ir ../../docs/sql/retail_conversion_optimisation_release_candidate.sql
+do $reapply_assert$ begin
+ if (select prosrc from pg_proc where oid='public.next_awin_catalogue_conversion(integer,integer)'::regprocedure) not like '%fresh as materialized%' then raise exception 'reapply failed'; end if;
+end $reapply_assert$;
