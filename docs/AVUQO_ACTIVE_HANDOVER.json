@@ -9266,5 +9266,19 @@
     "status": "partial",
     "summary": "8 December 2026: quality 48166116600 and secrets 48166116814 passed at 71913d0, all nine quality jobs, including isolated legacy drain bridge 147831350279 (git apply and three mocked control-flow tests). Master Product & Build Specification reopened directly from original 26-page PDF, sections Source Registry and Autopilot & Exception Handling pp16–17 checked; p17 visually inspected. In line with exact evidence, retry and audit requirements, conversion RPC now validates single exact allowlisted cohort, UUID/digest, nonempty unique bounded SKU list and all 13 retailer/feed pairs (a54ddee/b130344), rejects exhausted pre-stage time budget and preserves prior valid result on later empty/repeated selection (d8cfa11), regression tests 8655952/02836b1 including SQL matrix consistency. New CI pending. This bounds admission before staging, not an execution timeout on already-started canonical pipeline. Legacy bridge proven only against pinned main with mocked dependencies; approval, deployment and actual drain still outstanding. Prior read-only audit 77 jobs, 1 pending 19,952 rows, no leases/unfinalized attempts and all five migrations absent, not refreshed this batch. Prior verified synthetic benchmark 91.17% conversion latency reduction and 74.39% DB physical storage reduction remain synthetic. No production changes or deletion, no public catalogue count increase. Next: verify new CI, approve and execute coordinated release steps, measure production conversion and recoverability without relaxing rights.",
     "production": "unchanged"
+  },
+  "ebay_current_topology_checkpoint_20261209": {
+    "status": "native_acceptance_passed_static_contract_correction_pending",
+    "source": "Production read-only audit 9 December: seven original function hashes match, six foundation object checks pass; all nine pending migration versions absent. Exact 14 public offer FKs: nine CASCADE, four SET NULL, one RESTRICT awin_shopping_release_reviews_offer_id_fkey. Original 13 named definitions unchanged.",
+    "candidate": "e03f665 native PostgreSQL eBay job 148691692513 passed, build and seven other checks including secrets passed; lint job failed only two outdated exact_thirteen_offer_fks assertions; corrected bc927a7. Recovered PR246 non-persistence test, production Browse approval guard and CI restored. Nine-only production schema archive rehearsal remains unexecuted.",
+    "production": "eBay paused, no production API credentials or entitlement evidenced; no production eBay DDL/DML, no provider activation or deletion.",
+    "next": "Verify correction CI, secure schema-only archive without data, run existing nine-only local rehearsal, obtain separate production privacy migration approval, verify operational privacy and provider access. Preserve Awin RESTRICT and all existing quarantine."
+  },
+  "retail_conversion_production_release_20261209": {
+    "status": "installed_verified",
+    "migration": "20261209213258_retail_conversion_optimisation_guarded",
+    "commit": "3b13109",
+    "body_hash": "0a36c86082d4e1396727015b8a5540a7",
+    "scope": "Owner explicitly approved independent conversion only. Service-only stable invoker, invalid bounds zero, Craft Buddy 109997 added; live slot 4 returned zero eligible batches. No Pneus changes or historical data deletion. Production throughput and catalogue growth not yet demonstrated."
   }
 }
