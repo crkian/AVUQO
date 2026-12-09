@@ -15,7 +15,7 @@ printf '%s\n' "$report"
 [[ "$(printf '%s\n' "$report" | wc -l)" -eq 3 ]] || {
  echo "FAIL: incomplete cascade preflight"; exit 1;
 }
-for check in seven_validated_cascade_fks exact_thirteen_offer_fks cascade_containment_guard_enabled; do
+for check in seven_validated_cascade_fks exact_fourteen_offer_fks cascade_containment_guard_enabled; do
  [[ "$(printf '%s\n' "$report" | awk -F'|' -v id="$check" '$1==id{print $2}')" == PASS ]] || {
   echo "FAIL: $check not PASS"; exit 1;
  }
