@@ -28,3 +28,9 @@ create table public.published_deals(
  id bigint generated always as identity primary key,
  offer_id uuid references public.offers(id) on delete cascade
 );
+
+-- Current production's additional RESTRICT dependency.
+create table public.awin_shopping_release_reviews(
+ id bigint generated always as identity primary key,
+ offer_id uuid references public.offers(id) on delete restrict
+);
