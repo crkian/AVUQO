@@ -10,15 +10,15 @@ const cascading=["availability","awin_offer_release_reviews","awin_release_audit
  "promotion_candidates","published_deals"];
 
 test("Read-only live contract pins all thirteen exact named FK relationships",()=>{
- for(const [tables,code] of [[nullSet,"n"],[cascading,"c"]]){
+ for(const [tables,code] of [[nullSet,"n"],[cascading,"c"],[["awin_shopping_release_reviews"],"r"]]){
   for(const table of tables){
    assert.ok(topology.includes("('"+table+"'::text,'"+table+"_offer_id_fkey'::text,'"+code+"'::\"char\")"),table);
   }
  }
  assert.equal(nullSet.length,4);
  assert.equal(cascading.length,9);
- assert.equal((topology.match(/_offer_id_fkey'::text/g)||[]).length,13);
- for(const invariant of ["count(*)=13","c.convalidated","not a.condeferrable",
+ assert.equal((topology.match(/_offer_id_fkey'::text/g)||[]).length,14);
+ for(const invariant of ["count(*)=14","c.convalidated","not a.condeferrable",
  "not a.condeferred","a.child_column='offer_id'","a.parent_column='id'",
  "a.conkey=array[a.child_attnum]","a.confkey=array[a.parent_attnum]"]){
   assert.ok(topology.includes(invariant),invariant);
@@ -35,7 +35,7 @@ test("Production schema-only runner fails closed before touching a database",()=
  'pg_restore --schema-only --exit-on-error --single-transaction',
  '--no-owner --no-privileges',
  'scripts/ebay-seven-foundation-body-hash-readonly.sql',
- '13|9|4|t','ON_ERROR_STOP=1 -1','ebay_receipt_queue_ready',
+ '14|9|4|1|t','ON_ERROR_STOP=1 -1','ebay_receipt_queue_ready',
  'ebay_offer_02_unreviewed_cascade_gate',
  'EBAY_PRODUCTION_SCHEMA_ONLY_NINE_REPLAY_PASS'
  ]) assert.ok(replay.includes(term),term);
