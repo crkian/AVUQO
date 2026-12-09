@@ -77,10 +77,10 @@ hash_rows="$(psql -X -v ON_ERROR_STOP=1 -At -F '|' -h /var/run/postgresql -U pos
 fk_rows="$(psql -X -v ON_ERROR_STOP=1 -At -F '|' -h /var/run/postgresql -U postgres \
  -d "$db" -c "
  select count(*),count(*) filter(where confdeltype='c'),
- count(*) filter(where confdeltype='n'),bool_and(convalidated and not condeferrable)
+ count(*) filter(where confdeltype='n'),count(*) filter(where confdeltype='r'),bool_and(convalidated and not condeferrable)
  from pg_constraint where contype='f' and confrelid=to_regclass('public.offers');")"
-[[ "$fk_rows" == '13|9|4|t' ]] || {
- echo "FAIL: production-derived offer dependency graph is not 13/9/4"; exit 1;
+[[ "$fk_rows" == '14|9|4|1|t' ]] || {
+ echo "FAIL: production-derived offer dependency graph is not 14/9/4/1"; exit 1;
 }
 
 # Source 9-file list is pinned to the exact suffix of reviewed 13-file manifest.
