@@ -1,10 +1,8 @@
--- Frozen baseline from 6505768, synthetic benchmark only.
+-- Exact production function definition, captured read-only 2026-12-09.
+-- Synthetic database only. No production writes.
 do $$ begin
  if current_database()<>'avuqo_conversion_ci_synthetic' then raise exception 'synthetic database required'; end if;
 end $$;
-SET LOCAL lock_timeout = '5s';
--- Full catalogue scale: preserve all existing admission predicates and ACLs.
--- Deploy database functions before enabling the optional application limits.
 CREATE OR REPLACE FUNCTION public.fixture_baseline_conversion(p_slot integer, p_limit integer DEFAULT 20)
  RETURNS TABLE(import_id uuid, advertiser text, feed text, digest text, merchant_product_ids text[])
  LANGUAGE sql
@@ -13,7 +11,7 @@ CREATE OR REPLACE FUNCTION public.fixture_baseline_conversion(p_slot integer, p_
 AS $function$
  with allowed(advertiser,feed,ordinal) as (values
  ('496','89987',0),('736','48599',1),('77952','103580',2),('77952','109051',2),('77952','109652',2),('77952','119210',2),
- ('31539','74135',3),('45747','F1356',4),('45747','109997',4),('101445','F5142',5),('101445','96428',5),('131305','F5200',6),('130141','F4553',7)),
+ ('31539','74135',3),('45747','F1356',4),('101445','F5142',5),('101445','96428',5),('131305','F5200',6),('130141','F4553',7)),
  eligible as materialized (
  select f.import_id,f.merchant_id advertiser,a.feed,f.metadata->>'live_feed_digest' digest,f.merchant_product_id,a.ordinal,
  case when pg_input_is_valid(f.metadata->>'live_feed_verified_at','timestamp with time zone') then (f.metadata->>'live_feed_verified_at')::timestamptz end observed,
@@ -62,7 +60,7 @@ AS $function$
  select b.import_id,b.advertiser,b.feed,b.digest,array_agg(b.merchant_product_id order by b.missing_offer desc,b.observed desc,b.merchant_product_id)
  from bounded b group by b.import_id,b.advertiser,b.feed,b.digest;
 $function$;
-
-
-revoke all on function public.fixture_baseline_conversion(integer,integer) from public,anon,authenticated;
-revoke all on function public.fixture_baseline_conversion(integer,integer) from service_role;
+revoke all on function public.fixture_baseline_conversion(integer,integer) from public,anon,authenticated,service_role;
+do $$ begin
+ if (select md5(prosrc) from pg_proc where oid='public.fixture_baseline_conversion(integer,integer)'::regprocedure) is distinct from 'e953e702fb8379880f6ddac449202f03' then raise exception 'frozen baseline fingerprint mismatch'; end if;
+end $$;
