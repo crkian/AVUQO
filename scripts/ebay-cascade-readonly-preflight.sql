@@ -35,8 +35,8 @@ with known(rel) as (values
 select 'seven_validated_cascade_fks' as check_id,
  case when (select valid_count from fks)=7 then 'PASS' else 'BLOCK' end as status
 union all
-select 'exact_thirteen_offer_fks',
- case when (select count_all from total_fks)=13 then 'PASS' else 'BLOCK' end
+select 'exact_fourteen_offer_fks',
+ case when (select count_all from total_fks)=14 then 'PASS' else 'BLOCK' end
 union all
 select 'cascade_containment_guard_enabled',
  case when (select enabled_count from guard)=1 then 'PASS' else 'BLOCK' end
