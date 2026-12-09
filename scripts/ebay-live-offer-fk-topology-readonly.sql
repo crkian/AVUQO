@@ -9,6 +9,7 @@ with required(child_table,fk_name,delete_action) as (
   ('availability'::text,'availability_offer_id_fkey'::text,'c'::"char"),
   ('awin_offer_release_reviews'::text,'awin_offer_release_reviews_offer_id_fkey'::text,'c'::"char"),
   ('awin_release_audit'::text,'awin_release_audit_offer_id_fkey'::text,'c'::"char"),
+  ('awin_shopping_release_reviews'::text,'awin_shopping_release_reviews_offer_id_fkey'::text,'r'::"char"),
   ('click_events'::text,'click_events_offer_id_fkey'::text,'c'::"char"),
   ('deal_scores'::text,'deal_scores_offer_id_fkey'::text,'c'::"char"),
   ('ebay_account_item_links'::text,'ebay_account_item_links_offer_id_fkey'::text,'c'::"char"),
@@ -50,12 +51,12 @@ with required(child_table,fk_name,delete_action) as (
 )
 select check_id,case when valid then 'PASS' else 'BLOCK' end result,detail
 from (
- select 1 sort,'exact_thirteen_foreign_keys' check_id,
- (select count(*)=13 from actual) valid,
+ select 1 sort,'exact_fourteen_foreign_keys' check_id,
+ (select count(*)=14 from actual) valid,
  'Refuse changed or unexpected total offers.id dependencies' detail
- union all select 2,'all_thirteen_shapes_and_actions',
+ union all select 2,'all_fourteen_shapes_and_actions',
  (select count(*)=0 from discrepancies),
- '13 individually named validated offer_id to id FKs; four SET NULL, nine CASCADE'
+ '14 individually named validated offer_id to id FKs; four SET NULL, nine CASCADE, one RESTRICT'
  union all select 3,'ebay_quarantined',
  (select n=1 and paused=1 from quarantine),
  'Require eBay source paused with sync off'
