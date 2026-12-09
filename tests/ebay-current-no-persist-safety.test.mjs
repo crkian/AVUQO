@@ -35,3 +35,15 @@ test("delayed persistent eBay importer must be explicitly reviewed before any ex
  const webhook=read("app/api/ebay/account-deletion/route.ts");
  assert.match(webhook,/status:503/);
 });
+
+test("production diagnostic cannot contact eBay before recorded Browse approval",()=>{
+ const route=read("app/api/internal/ebay-browse-preflight/route.ts");
+ const guard=route.indexOf('process.env.EBAY_BROWSE_PRODUCTION_APPROVED!=="true"');
+ const oauth=route.indexOf('const oauth=await fetch');
+ assert.ok(guard>=0&&oauth>guard);
+ assert.match(route,/needs_ebay_browse_production_approval[\s\S]*?403/);
+ const pilot=read("lib/ebay/private-uk-browse.ts");
+ assert.match(pilot,/cache:"no-store"/);
+ assert.match(pilot,/!config.productionApproved/);
+ assert.doesNotMatch(pilot,/createAdminClient|\.insert\(|\.upsert\(|localStorage|sessionStorage/);
+});
