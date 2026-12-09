@@ -227,7 +227,7 @@ jobs:
       - name: eBay signed deletion runtime crypto and network-mock acceptance
         run: node --test tests/ebay-deletion-signature-runtime.test.mjs
       - name: Public eBay UK EPN partner searches without fabricated offers
-        run: node --experimental-strip-types --test tests/ebay-epn-public-search.test.mjs
+        run: node --experimental-strip-types --test tests/ebay-epn-public-search.test.mjs tests/ebay-current-no-persist-safety.test.mjs
       - name: Saved, Watches and shared-list offer links
         run: node --test tests/deal-links.test.mjs
       - name: Fresh private Awin to held canonical pipeline, and atomic exact-draft release
