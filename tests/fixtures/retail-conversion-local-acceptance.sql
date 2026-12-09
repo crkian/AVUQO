@@ -19,9 +19,9 @@ revoke all on function public.next_awin_catalogue_conversion(integer,integer) fr
 grant execute on function public.next_awin_catalogue_conversion(integer,integer) to service_role;
 -- Exercise the actual guarded release wrapper, not just the edited historical migration.
 \ir ../../docs/sql/retail_conversion_optimisation_release_candidate.sql
-do $ begin
+do $release_assert$ begin
  if (select prosrc from pg_proc where oid='public.next_awin_catalogue_conversion(integer,integer)'::regprocedure) not like '%fresh as materialized%' then raise exception 'release optimisation not installed'; end if;
-end $;
+end $release_assert$;
 begin;
 insert into public.sources values('00000000-0000-4000-8000-000000000001','awin','active',true,'ready','{"publication_permission":"verified","price_evidence_status":"verified"}');
 insert into public.system_controls values('source_ingestion',true),('global_emergency_stop',false);
