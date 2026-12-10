@@ -2,6 +2,8 @@ import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "../../../../lib/supabase/admin";
 import {stageLiveAwinCanonicalCandidates} from "../../../../lib/awin/private-live-canonical-stage";
 import {checkedConversionCohort,type ConversionCohort} from "../../../../lib/awin/conversion-cohort";
+import {runPneusCompactPrivateAssessment} from "../../../../lib/awin/pneus-compact-private-assessment-worker.mjs";
+import {createPneusPrivateAssessmentTransport} from "../../../../lib/awin/pneus-compact-private-assessment-transport.mjs";
 
 export const maxDuration=300;
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
@@ -23,6 +25,7 @@ export async function GET(request:NextRequest){
  let accepted=0,selected=0,eligible=0,rejected=0;
  const processedFeeds=new Set<string>();
  let status="conversion_failed",http=503;
+ let privateAssessment:unknown={status:"disabled"};
  try{
   const slot=Math.floor(start/60000)%8;
   const seen=new Set<string>();
@@ -57,6 +60,20 @@ export async function GET(request:NextRequest){
    if(http!==200)break;
   }
  }catch{http=503;}
+ // Reuse the existing exclusive conversion lease. Never count private assessment
+ // as canonical acceptance or displace the ordinary retailer conversion loop.
+ if(process.env.PNEUS_COMPACT_PRIVATE_ASSESSMENT_ENABLED==="true"){
+  if(http!==200||Date.now()>=deadline-15_000)privateAssessment={status:"deferred"};
+  else{
+   try{
+    privateAssessment=await runPneusCompactPrivateAssessment({transport:createPneusPrivateAssessmentTransport(db),limit:batch});
+   }catch{
+    // Keep ordinary conversion audit semantics unchanged; expose the isolated
+    // private failure separately without upstream error details.
+    privateAssessment={status:"private_assessment_failed"};
+   }
+  }
+ }
  const {error:finishError}=await db.from("awin_private_cron_attempts").update({
   state:http===200?"completed":"rejected",outcome_code:status,http_status:http,
   finished_at:new Date().toISOString(),duration_ms:Math.min(3600000,Date.now()-start),
@@ -64,5 +81,5 @@ export async function GET(request:NextRequest){
   live_verified_rows:selected,canonical_accepted:accepted
  }).eq("id",attempt).eq("state","started");
  if(finishError)return reply({status:"conversion_audit_unavailable"},503);
- return reply({status,selected,eligible,canonical_accepted:accepted,canonical_rejected:rejected,feeds_processed:processedFeeds.size,no_direct_publication:true},http);
+ return reply({status,selected,eligible,canonical_accepted:accepted,canonical_rejected:rejected,feeds_processed:processedFeeds.size,private_assessment:privateAssessment,no_direct_publication:true},http);
 }
