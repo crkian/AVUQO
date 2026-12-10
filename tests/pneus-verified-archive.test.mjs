@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {gzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
-import {readVerifiedPneusArchive,assessPneusArchiveParity} from "../lib/awin/pneus-verified-archive.mjs";
+import {readVerifiedPneusArchive,readVerifiedPneusCapture,assessPneusArchiveParity} from "../lib/awin/pneus-verified-archive.mjs";
 import {preparePneusUkGbpBatch,pneusPrivateObjectKey,PNEUS_PRIVATE_BUCKET} from "../lib/awin/pneus-online-private.ts";
 const header=["merchant_id","merchant_product_id","product_name","search_price","in_stock","last_updated","description","delivery_cost","aw_deep_link"];
 const rows=["a","b"].map(sku=>["15236",sku,"Synthetic tyre","89.99","1","2026-11-24","Synthetic description","5.00","https://www.awin1.com/pclick.php?m=15236&a=3135746&p=123"]);
@@ -33,4 +33,17 @@ test("real normalizer parity reports aggregates and rejects duplicate or incompl
  assert.equal(changed.exactParity,false);assert.equal(changed.mismatches,1);
  await assert.rejects(assessPneusArchiveParity(input,[historical[0]],async()=>true),/count_mismatch/);
  await assert.rejects(assessPneusArchiveParity(input,[historical[0],historical[0]],async()=>true),/identity_mismatch/);
+});
+
+test("fresh compact capture verifies archive without a completed legacy job",async()=>{
+ const {committed_rows,...manifest}=job;
+ const r=await readVerifiedPneusCapture(storage(),manifest,async()=>true);
+ assert.equal(r.expandedBytes,plain.length);
+ await assert.rejects(readVerifiedPneusArchive(storage(),manifest,async()=>true),/binding_invalid/);
+ await assert.rejects(readVerifiedPneusCapture(storage(),job,async()=>true),/binding_invalid/);
+ await assert.rejects(readVerifiedPneusCapture(storage(),{...manifest,normalization_version:"legacy"},async()=>true),/binding_invalid/);
+ await assert.rejects(readVerifiedPneusCapture(storage(),{...manifest,validated_total:3},async()=>true),/count_mismatch/);
+ await assert.rejects(readVerifiedPneusCapture(storage(compressed,true),manifest,async()=>true),/bucket_not_private/);
+ let checks=0;
+ await assert.rejects(readVerifiedPneusCapture(storage(),manifest,async()=>++checks<3),/permission_revoked/);
 });
