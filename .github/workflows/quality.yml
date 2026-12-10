@@ -151,6 +151,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Shopping checkpoint and chronological retail migration contracts
+        run: node --test tests/shopping-publication-checkpoint-candidate.test.mjs tests/retail-conversion-chronological-replay.test.mjs
       - name: Enforce versioned project register
         run: node scripts/check-project-register.mjs
         env:
