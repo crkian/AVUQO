@@ -410,4 +410,44 @@ drop table storage.buckets;
 drop function public.next_pneus_compact_capture();
 drop function public.register_pneus_compact_capture(text,integer,integer);
 drop function public.pneus_compact_private_write(text,text,text,jsonb,integer,integer,integer,timestamptz);
+-- Isolated journal contract fixture; do not replace an existing journal.
+create table public.awin_private_cron_attempts (id integer primary key,job_key text not null);
+insert into public.awin_private_cron_attempts values(1,'catalogue_conversion'),(2,'pneus_private_import');
+\ir ../../docs/sql/pneus_private_assessment_audit_candidate.sql
+begin;
+do $assessment_audit$
+declare good jsonb:='{"status":"advanced","processed":2,"held":1,"private_candidates":1,"no_direct_publication":true}'; bad jsonb;
+begin
+ update public.awin_private_cron_attempts set pneus_private_assessment=good where id=1;
+ foreach bad in array array[
+ good||'{"processed":3}'::jsonb,
+ good||'{"processed":251,"held":250}'::jsonb,
+ good||'{"status":"conflict"}'::jsonb,
+ good||'{"status":"no_private_assessment_work"}'::jsonb,
+ good||'{"processed":0,"held":0,"private_candidates":0}'::jsonb,
+ good||'{"processed":"2"}'::jsonb,
+ good||'{"processed":1.5}'::jsonb,
+ good||'{"processed":null}'::jsonb,
+ good||'{"no_direct_publication":false}'::jsonb,
+ good||'{"raw_product":"forbidden"}'::jsonb,
+ good-'held',
+ '{"status":"private_assessment_failed","message":"forbidden"}'::jsonb,
+ '{"status":"unknown"}'::jsonb
+ ] loop
+  begin
+   update public.awin_private_cron_attempts set pneus_private_assessment=bad where id=1;
+   raise exception 'invalid audit accepted: %',bad;
+  exception when check_violation then null; end;
+ end loop;
+ begin
+  update public.awin_private_cron_attempts set pneus_private_assessment=good where id=2;
+  raise exception 'wrong job audit accepted';
+ exception when check_violation then null; end;
+ update public.awin_private_cron_attempts set pneus_private_assessment='{"status":"private_assessment_failed"}' where id=1;
+ update public.awin_private_cron_attempts set pneus_private_assessment='{"status":"conflict","processed":0,"held":0,"private_candidates":0,"no_direct_publication":true}' where id=1;
+ update public.awin_private_cron_attempts set pneus_private_assessment=null where id=1;
+end $assessment_audit$;
+rollback;
+drop table public.awin_private_cron_attempts;
+\echo PNEUS_PRIVATE_ASSESSMENT_AUDIT_PASS
 -- Cleanup follows the two-session compact concurrency test.
