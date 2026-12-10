@@ -327,6 +327,25 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
  return {status:"pneus_compact_"+result.state,committed:result.committedRows,total:result.total,
   private_only:true,no_publication:true,retention_authorized:false,no_product_downloads:true};
 }
+/** Resume only a durable compact manifest; never create a legacy job. */
+async function resumePendingCompactCapture(db:Admin,started:number){
+ const authorize=async()=>await readySource(db)==="ready";
+ if(!(await authorize()))throw Error("permission_revoked");
+ const {data:manifest,error}=await db.rpc("next_pneus_compact_capture");
+ if(error||manifest===undefined)throw Error("compact_capture_discovery_failed");
+ if(manifest===null)return null;
+ const {readVerifiedPneusCapture}=await import("../../../../lib/awin/pneus-verified-archive.mjs");
+ const {resumePneusCompactSnapshot}=await import("../../../../lib/awin/pneus-compact-resume.mjs");
+ const {createPneusCompactDbTransport}=await import("../../../../lib/awin/pneus-compact-db-transport.mjs");
+ const verified=await readVerifiedPneusCapture(db.storage,manifest,authorize);
+ const result=await resumePneusCompactSnapshot({
+  compressed:verified.compressed,sha256:manifest.snapshot_sha256,
+  expectedRows:manifest.validated_total,observedAt:manifest.created_at,
+  normalizationVersion:manifest.normalization_version
+ },createPneusCompactDbTransport(db),{maxBatches:12,shouldContinue:async()=>Date.now()-started<240_000&&await authorize()&&Date.now()-started<240_000});
+ return {status:"pneus_compact_capture_"+result.state,committed:result.committedRows,total:result.total,
+  private_only:true,no_publication:true,no_product_downloads:true,retention_authorized:false};
+}
 export async function GET(request:NextRequest){
  const secret=process.env.CRON_SECRET;
  if(!secret||secret.length<16||request.headers.get("authorization")!=="Bearer "+secret)
@@ -360,6 +379,15 @@ async function runPrivatePneus(){
    stage="resume_snapshot";
    const result=await processSnapshot(db,job,started);
    return response(result);
+  }
+  // Recovery-only pilot: the legacy capture circuit breaker must remain on.
+  // Never fall back to full-row capture, even when the compact queue is empty.
+  if(process.env.PNEUS_COMPACT_CAPTURE_RECOVERY_ENABLED==="true"){
+   stage="compact_capture_recovery";
+   if(process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED!=="true"||process.env.PNEUS_COMPACT_REPLAY_ENABLED==="true")
+    throw Error("compact_capture_recovery_configuration_invalid");
+   const recovered=await resumePendingCompactCapture(db,started);
+   return response(recovered??{status:"pneus_compact_capture_queue_empty",private_only:true,no_publication:true,no_product_downloads:true});
   }
   // Explicit pilot only; complete existing leased imports before replaying an archive.
   // No fallback to full-row capture if the selected compact rehearsal fails.
@@ -396,7 +424,7 @@ async function runPrivatePneus(){
    "pneus_unsupported_format","pneus_stock_evidence_missing",
    "pneus_normalization_binding_invalid","pneus_bad_row_shape",
    "private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns",
-   "compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
+   "compact_capture_discovery_failed","compact_capture_recovery_configuration_invalid","compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
   ]);
   return response({error:"private_pneus_import_unavailable",
    reason:allowed.has(code)?code:"private_import_failed",
