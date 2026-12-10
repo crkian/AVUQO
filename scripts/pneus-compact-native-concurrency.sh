@@ -102,3 +102,59 @@ alter table public.large_feed_import_sessions drop column completed_at,drop colu
 SQL
 echo 'PNEUS_COMPACT_NATIVE_CONCURRENCY_PASS'
 echo 'PNEUS_COMPACT_REGISTRATION_CONCURRENCY_PASS'
+
+
+# Recreate only the disposable fixture foundation to exercise the assembled release.
+p <<'SQL'
+create schema storage;
+create table storage.objects(bucket_id text,name text);
+create table storage.buckets(id text primary key,public boolean not null);
+insert into storage.buckets values('awin-bulk-private-snapshots',false);
+create schema avuqo_compact_shadow;
+revoke all on schema avuqo_compact_shadow from public,anon,authenticated,service_role;
+create function avuqo_compact_shadow.require_pneus_rights() returns void language plpgsql as $$begin return; end$$;
+create function avuqo_compact_shadow.deny_mutation() returns trigger language plpgsql as $$begin raise exception 'immutable' using errcode='23514'; end$$;
+create function avuqo_compact_shadow.legacy_row(uuid,text) returns jsonb language sql as $$select null::jsonb$$;
+alter table public.large_feed_import_sessions add column completed_at timestamptz, add column committed_count integer default 0;
+create table public.feed_import_records(import_id uuid, merchant_id text, merchant_product_id text, awin_product_id text,title text,price numeric,currency text,brand text,category text,status text,reasons text[],image_url text,metadata jsonb);
+-- This is disposable synthetic journal data only. Preserve fixture records, restore states after test.
+SQL
+# Force a late DDL collision to prove earlier table creation rolls back.
+# Drain the synthetic legacy queue in a transaction that is restored after the test.
+p <<'SQL'
+-- Avoid mutating journal state; temporarily move the fixture journal out of the gate by
+-- running the package against an empty synthetic journal with its exact column layout.
+alter table public.awin_bulk_import_jobs rename to atomic_original_jobs;
+create table public.awin_bulk_import_jobs (like public.atomic_original_jobs including defaults);
+create function public.register_pneus_compact_capture(text,integer,integer) returns jsonb language sql as $$select null::jsonb$$;
+SQL
+release=docs/sql/pneus_compact_capture_atomic_release_candidate.sql
+if p -f "$release" >"$tmp/atomic-failure" 2>&1; then
+ echo 'FAIL: late collision accepted'; exit 1
+fi
+grep -q 'already exists' "$tmp/atomic-failure" || { cat "$tmp/atomic-failure"; exit 1; }
+[[ "$(p -Atqc "select to_regclass('avuqo_compact_shadow.versioned_row_payloads') is null and to_regclass('avuqo_compact_shadow.compact_first_snapshots') is null and to_regprocedure('public.next_pneus_compact_capture()') is null")" == t ]] || { echo 'FAIL: partial installation survived'; exit 1; }
+p -c 'drop function public.register_pneus_compact_capture(text,integer,integer)'
+p -f "$release"
+p <<'SQL'
+insert into storage.objects values('awin-bulk-private-snapshots','pneus-online/15236/26513/'||repeat('a',64)||'.csv.gz');
+set role service_role;
+do $atomic$
+declare d text:=repeat('a',64); m jsonb;
+begin
+ m:=public.register_pneus_compact_capture(d,1,0);
+ if m->>'reused' is distinct from 'false' or public.next_pneus_compact_capture()->>'snapshot_sha256' is distinct from d then raise exception 'atomic release registration failed'; end if;
+ if public.pneus_compact_private_write('checkpoint',d,'gbp_v2')->>'committed_rows' is distinct from '0' then raise exception 'atomic release checkpoint failed'; end if;
+end $atomic$;
+reset role;
+drop function public.register_pneus_compact_capture(text,integer,integer);
+drop function public.next_pneus_compact_capture();
+drop function public.pneus_compact_private_write(text,text,text,jsonb,integer,integer,integer,timestamptz);
+drop schema avuqo_compact_shadow cascade;
+drop schema storage cascade;
+drop table public.feed_import_records;
+drop table public.awin_bulk_import_jobs;
+alter table public.atomic_original_jobs rename to awin_bulk_import_jobs;
+alter table public.large_feed_import_sessions drop column completed_at,drop column committed_count;
+SQL
+echo 'PNEUS_COMPACT_ATOMIC_RELEASE_PASS'
