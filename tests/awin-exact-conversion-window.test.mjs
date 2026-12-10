@@ -27,7 +27,7 @@ test("conversion queue failures are categorised without exposing upstream detail
 });
 
 test("expanded queue includes both supported Craft Buddy feeds without relaxing rights predicates",()=>{
- const s=readFileSync("supabase/migrations/20261202223000_expanded_retail_conversion_queue.sql","utf8");
+ const s=readFileSync("supabase/migrations/20261209213258_retail_conversion_optimisation_guarded.sql","utf8");
  for(const pair of ["('45747','F1356',4)","('45747','109997',4)"])assert.ok(s.includes(pair));
  for(const gate of ["ap.metadata->>'publication_approved'='true'","f.metadata->>'source_image_rights_confirmed'='true'","f.metadata->>'live_feed_verification'='exact_authenticated_feed_digest_rechecked'","f.merchant_id<>'45747' or f.title !~* '(harry potter|disney|marvel|star wars)'"])assert.ok(s.includes(gate));
 });
@@ -47,7 +47,7 @@ test("queue budget is checked after RPC and before canonical writes",()=>{
 });
 
 test("worker cohort allowlist stays aligned with the actual SQL conversion matrix",()=>{
- const sql=readFileSync("supabase/migrations/20261202223000_expanded_retail_conversion_queue.sql","utf8");
+ const sql=readFileSync("supabase/migrations/20261209213258_retail_conversion_optimisation_guarded.sql","utf8");
  const allowed=[...sql.matchAll(/\('([0-9]+)','([A-Za-z0-9_-]+)',[0-7]\)/g)].map(m=>m[1]+":"+m[2]);
  const source=readFileSync("lib/awin/conversion-cohort.ts","utf8");
  const worker=[...source.matchAll(/"([0-9]+:[A-Za-z0-9_-]+)"/g)].map(m=>m[1]);
