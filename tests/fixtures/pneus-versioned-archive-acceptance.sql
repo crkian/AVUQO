@@ -283,6 +283,42 @@ begin
 end $missing_archive$;
 reset role;
 rollback;
+-- Checkpoint primitives are deliberately DBA-only pending catalogue coupling.
+\ir ../../docs/sql/pneus_compact_conversion_checkpoint_candidate.sql
+begin;
+do $conversion_checkpoint$
+declare d text:=repeat('c',64); c jsonb; a jsonb;
+begin
+ if has_table_privilege('service_role','avuqo_compact_shadow.conversion_checkpoints','update')
+ or has_function_privilege('service_role','avuqo_compact_shadow.advance_conversion_checkpoint(text,text,integer,text,integer,text[])','execute')
+ or has_function_privilege('authenticated','avuqo_compact_shadow.lock_conversion_checkpoint(text,text)','execute')
+ or has_function_privilege('anon','avuqo_compact_shadow.lock_conversion_checkpoint(text,text)','execute')
+ then raise exception 'checkpoint access leakage'; end if;
+ c:=avuqo_compact_shadow.lock_conversion_checkpoint(d,'gbp_v2');
+ if c->>'processed' is distinct from '0' or c->>'after' is distinct from '' then raise exception 'initial checkpoint mismatch'; end if;
+ begin
+  perform avuqo_compact_shadow.advance_conversion_checkpoint(d,'gbp_v2',0,'',0,array['b']);
+  raise exception 'skipped SKU accepted';
+ exception when check_violation then null; end;
+ begin
+  perform avuqo_compact_shadow.advance_conversion_checkpoint(d,'gbp_v2',0,'',0,array['a']);
+  raise exception 'synthetic catalogue transaction failure' using errcode='23514';
+ exception when check_violation then null; end;
+ if avuqo_compact_shadow.lock_conversion_checkpoint(d,'gbp_v2') is distinct from c then raise exception 'rollback lost checkpoint'; end if;
+ a:=avuqo_compact_shadow.advance_conversion_checkpoint(d,'gbp_v2',0,'',0,array['a']);
+ if a->>'status' is distinct from 'committed' or a->>'after' is distinct from 'a' then raise exception 'first advance failed'; end if;
+ a:=avuqo_compact_shadow.advance_conversion_checkpoint(d,'gbp_v2',0,'',0,array['a']);
+ if a->>'status' is distinct from 'conflict' then raise exception 'stale revision accepted'; end if;
+ a:=avuqo_compact_shadow.advance_conversion_checkpoint(d,'gbp_v2',1,'a',1,array['b']);
+ if a->>'processed' is distinct from '2' or a->>'revision' is distinct from '2' then raise exception 'terminal advance failed'; end if;
+ if avuqo_compact_shadow.lock_conversion_checkpoint(d,'gbp_v2')->>'complete' is distinct from 'true' then raise exception 'completion lost'; end if;
+ begin
+  perform avuqo_compact_shadow.advance_conversion_checkpoint(d,'gbp_v2',2,'b',2,array['b']);
+  raise exception 'completed checkpoint advanced';
+ exception when check_violation then null; end;
+end $conversion_checkpoint$;
+rollback;
+\echo PNEUS_COMPACT_CONVERSION_CHECKPOINT_PASS
 drop function public.pneus_compact_private_read(text,text,text,integer);
 drop table storage.buckets;
 \echo PNEUS_COMPACT_PRIVATE_READER_PASS
