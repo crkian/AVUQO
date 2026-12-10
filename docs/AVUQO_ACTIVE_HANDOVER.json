@@ -9268,11 +9268,11 @@
     "production": "unchanged"
   },
   "ebay_current_topology_checkpoint_20261209": {
-    "status": "native_acceptance_passed_static_contract_correction_pending",
+    "status": "development_ci_passed_production_archive_and_provider_blocked",
     "source": "Production read-only audit 9 December: seven original function hashes match, six foundation object checks pass; all nine pending migration versions absent. Exact 14 public offer FKs: nine CASCADE, four SET NULL, one RESTRICT awin_shopping_release_reviews_offer_id_fkey. Original 13 named definitions unchanged.",
-    "candidate": "e03f665 native PostgreSQL eBay job 148691692513 passed, build and seven other checks including secrets passed; lint job failed only two outdated exact_thirteen_offer_fks assertions; corrected bc927a7. Recovered PR246 non-persistence test, production Browse approval guard and CI restored. Nine-only production schema archive rehearsal remains unexecuted.",
+    "candidate": "All 9 quality jobs and secrets passed at e445307 (48529011526, 48529011335). Includes 14-FK native synthetic acceptance, recovered non-persistence test, Browse approval guard, portable fingerprint static regression. Production-derived scoped baseline has 20 relations and 461 definitions including RLS state; role names normalized and fixed pg_catalog search path. Existing offline runner requires matching baseline before nine migrations. Actual production archive restore has NOT run; ACL/ownership equivalence not certified.",
     "production": "eBay paused, no production API credentials or entitlement evidenced; no production eBay DDL/DML, no provider activation or deletion.",
-    "next": "Verify correction CI, secure schema-only archive without data, run existing nine-only local rehearsal, obtain separate production privacy migration approval, verify operational privacy and provider access. Preserve Awin RESTRICT and all existing quarantine."
+    "next": "Secure private schema-only archive with dependency closure; run offline rehearsal, resolve any real schema/ACL discrepancies, obtain separate production migration approval and provider access. Do not repeat synthetic tests unless code changes. Keep source paused. Continue independent shopping/retailer expansion while owner-dependent eBay gates remain blocked."
   },
   "retail_conversion_production_release_20261209": {
     "status": "installed_verified",
