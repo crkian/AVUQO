@@ -80,3 +80,29 @@ test("database adapter maps exact RPC operations and redacts upstream errors",as
  const failed=createPneusCompactDbTransport({async rpc(){return {error:{message:"sensitive provider detail"}};}});
  await assert.rejects(failed.checkpoint(m),{message:"compact_db_checkpoint_failed"});
 });
+
+test("async denial prevents even manifest creation",async()=>{
+ const writer=transport();let begins=0;
+ const begin=writer.begin;writer.begin=async(m)=>{begins++;return begin(m);};
+ const result=await resumePneusCompactSnapshot(archive(1),writer,{shouldContinue:async()=>false});
+ assert.equal(result.state,"paused");assert.equal(begins,0);assert.equal(writer.chunks.length,0);
+});
+test("async permission withdrawal after first chunk preserves checkpoint",async()=>{
+ const writer=transport(),source=archive(501);
+ const result=await resumePneusCompactSnapshot(source,writer,{shouldContinue:async()=>writer.chunks.length===0});
+ assert.equal(result.state,"resumable");assert.equal(result.committedRows,250);
+ assert.equal(writer.chunks.length,1);
+ assert.equal((await resumePneusCompactSnapshot(source,writer,{shouldContinue:async()=>true})).state,"sealed");
+});
+test("async permission withdrawal before sealing leaves complete unsealed snapshot",async()=>{
+ const writer=transport(),source=archive(1);
+ const result=await resumePneusCompactSnapshot(source,writer,{shouldContinue:async()=>writer.chunks.length===0});
+ assert.equal(result.state,"resumable");assert.equal(result.committedRows,1);
+ assert.equal((await writer.checkpoint()).sealed,false);
+ assert.equal((await resumePneusCompactSnapshot(source,writer)).state,"sealed");
+});
+test("permission lookup rejection fails closed",async()=>{
+ const writer=transport();
+ await assert.rejects(resumePneusCompactSnapshot(archive(1),writer,{shouldContinue:async()=>{throw Error("permission lookup failed");}}),/permission lookup failed/);
+ assert.equal(writer.chunks.length,0);
+});
