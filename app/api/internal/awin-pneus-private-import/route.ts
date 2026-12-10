@@ -327,6 +327,38 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
  return {status:"pneus_compact_"+result.state,committed:result.committedRows,total:result.total,
   private_only:true,no_publication:true,retention_authorized:false,no_product_downloads:true};
 }
+/** Explicit compact-first capture pilot; no legacy import creation. */
+async function registerFreshCompactCapture(db:Admin,key:string,publisher:string){
+ const authorize=async()=>await readySource(db)==="ready";
+ if(!(await authorize()))throw Error("permission_not_ready");
+ const {data:bucket,error:bucketError}=await db.storage.getBucket(PNEUS_PRIVATE_BUCKET);
+ if(bucketError||bucket?.id!==PNEUS_PRIVATE_BUCKET||bucket.public!==false)throw Error("snapshot_bucket_not_private");
+ const downloadUrl=await inventory(key,publisher);
+ if(!(await authorize()))throw Error("permission_revoked");
+ const upstream=await fetch(downloadUrl,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(25000)});
+ const {plain,compressed,digest}=expand(await readBounded(upstream,PNEUS_MAX_DOWNLOADED));
+ const stats=await inspect(csvText(plain));
+ if(compressed.byteLength>PNEUS_MAX_DOWNLOADED)throw Error("snapshot_size_limit");
+ const path=pneusPrivateObjectKey(digest);
+ if(!(await authorize()))throw Error("permission_revoked");
+ const {error:storageError}=await db.storage.from(PNEUS_PRIVATE_BUCKET)
+  .upload(path,Buffer.from(compressed),{upsert:false,contentType:"application/gzip"});
+ if(storageError&&String(storageError.statusCode)!=="409")throw Error("private_snapshot_store_failed");
+ const {readVerifiedPneusCapture}=await import("../../../../lib/awin/pneus-verified-archive.mjs");
+ await readVerifiedPneusCapture(db.storage,{
+  snapshot_sha256:digest,snapshot_object_key:path,validated_total:stats.count,
+  normalization_version:"gbp_v2",created_at:new Date().toISOString()
+ },authorize);
+ if(!(await authorize()))throw Error("permission_revoked");
+ const {data:manifest,error}=await db.rpc("register_pneus_compact_capture",{p_digest:digest,p_rows:stats.count,p_excluded:stats.excluded});
+ if(error||!manifest||manifest.snapshot_sha256!==digest||manifest.snapshot_object_key!==path||
+  manifest.validated_total!==stats.count||manifest.normalization_version!=="gbp_v2"||
+  !Number.isFinite(Date.parse(manifest.created_at))||typeof manifest.sealed!=="boolean"||typeof manifest.reused!=="boolean")
+  throw Error("compact_capture_registration_failed");
+ return {status:manifest.sealed?"pneus_compact_capture_already_sealed":"pneus_compact_capture_registered",
+  reused:manifest.reused,records:stats.count,review:stats.review,excluded:stats.excluded,
+  private_only:true,no_publication:true,retention_authorized:false};
+}
 /** Resume only a durable compact manifest; never create a legacy job. */
 async function resumePendingCompactCapture(db:Admin,started:number){
  const authorize=async()=>await readySource(db)==="ready";
@@ -380,14 +412,21 @@ async function runPrivatePneus(){
    const result=await processSnapshot(db,job,started);
    return response(result);
   }
-  // Recovery-only pilot: the legacy capture circuit breaker must remain on.
+  // Compact capture pilot: the legacy capture circuit breaker must remain on.
   // Never fall back to full-row capture, even when the compact queue is empty.
-  if(process.env.PNEUS_COMPACT_CAPTURE_RECOVERY_ENABLED==="true"){
+  if(process.env.PNEUS_COMPACT_CAPTURE_RECOVERY_ENABLED==="true"||process.env.PNEUS_COMPACT_CAPTURE_ENABLED==="true"){
    stage="compact_capture_recovery";
    if(process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED!=="true"||process.env.PNEUS_COMPACT_REPLAY_ENABLED==="true")
     throw Error("compact_capture_recovery_configuration_invalid");
    const recovered=await resumePendingCompactCapture(db,started);
-   return response(recovered??{status:"pneus_compact_capture_queue_empty",private_only:true,no_publication:true,no_product_downloads:true});
+   if(recovered)return response(recovered);
+   if(process.env.PNEUS_COMPACT_CAPTURE_ENABLED!=="true")
+    return response({status:"pneus_compact_capture_queue_empty",private_only:true,no_publication:true,no_product_downloads:true});
+   stage="compact_capture_registration";
+   const key=process.env.AWIN_DATAFEED_API_KEY??"",publisher=process.env.AWIN_PUBLISHER_ID??"";
+   if(!/^[A-Za-z0-9_-]{16,200}$/.test(key)||!/^[0-9]{3,15}$/.test(publisher))
+    return response({error:"server_feed_credentials_missing"},503);
+   return response(await registerFreshCompactCapture(db,key,publisher));
   }
   // Explicit pilot only; complete existing leased imports before replaying an archive.
   // No fallback to full-row capture if the selected compact rehearsal fails.
@@ -424,7 +463,7 @@ async function runPrivatePneus(){
    "pneus_unsupported_format","pneus_stock_evidence_missing",
    "pneus_normalization_binding_invalid","pneus_bad_row_shape",
    "private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns",
-   "compact_capture_discovery_failed","compact_capture_recovery_configuration_invalid","compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
+   "compact_capture_registration_failed","compact_capture_discovery_failed","compact_capture_recovery_configuration_invalid","compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
   ]);
   return response({error:"private_pneus_import_unavailable",
    reason:allowed.has(code)?code:"private_import_failed",
