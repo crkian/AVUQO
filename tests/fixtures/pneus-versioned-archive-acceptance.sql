@@ -170,5 +170,55 @@ begin
 end $transport$;
 reset role;
 rollback;
+\ir ../../docs/sql/pneus_compact_capture_discovery_candidate.sql
+\ir ../../docs/sql/pneus_compact_capture_registration_candidate.sql
+begin;
+insert into storage.objects values
+ ('awin-bulk-private-snapshots','pneus-online/15236/26513/'||repeat('e',64)||'.csv.gz'),
+ ('awin-bulk-private-snapshots','pneus-online/15236/26513/'||repeat('f',64)||'.csv.gz');
+do $capture_acl$
+begin
+ if has_function_privilege('anon','public.register_pneus_compact_capture(text,integer,integer)','execute')
+ or has_function_privilege('authenticated','public.next_pneus_compact_capture()','execute')
+ or has_table_privilege('service_role','avuqo_compact_shadow.compact_first_snapshots','insert')
+ then raise exception 'capture privilege leakage'; end if;
+end $capture_acl$;
+set local role service_role;
+do $capture$
+declare d text:=repeat('e',64); a jsonb; b jsonb; row1 jsonb:='{"merchant_id":"15236","merchant_product_id":"capture-a","title":"Synthetic tyre","price":89.99,"currency":"GBP","status":"review","metadata":{"feed_id":"26513","release_approved":false,"tyre_fitment_verified":false,"source_image_rights_confirmed":false,"source_description_rights_confirmed":false,"source_currency_explicit":true}}';
+begin
+ if public.next_pneus_compact_capture() is not null then raise exception 'unexpected pending manifest'; end if;
+ a:=public.register_pneus_compact_capture(d,1,0);
+ b:=public.register_pneus_compact_capture(d,1,0);
+ if a->>'reused' is distinct from 'false' or b->>'reused' is distinct from 'true'
+ or a->>'created_at' is distinct from b->>'created_at' or a->>'snapshot_sha256' is distinct from d
+ then raise exception 'registration retry lost identity'; end if;
+ if public.next_pneus_compact_capture()->>'snapshot_sha256' is distinct from d then raise exception 'recovery discovery failed'; end if;
+ begin
+  perform public.register_pneus_compact_capture(d,2,0);
+  raise exception 'conflicting manifest accepted';
+ exception when check_violation then null; end;
+ begin
+  perform public.register_pneus_compact_capture(repeat('f',64),1,0);
+  raise exception 'second pending manifest accepted';
+ exception when check_violation then null; end;
+ begin
+  perform public.register_pneus_compact_capture(repeat('9',64),1,0);
+  raise exception 'missing archive accepted';
+ exception when check_violation then null; end;
+ if public.pneus_compact_private_write('begin',d,'gbp_v2',p_expected_rows=>1,p_expected_excluded=>0,p_observed=>(a->>'created_at')::timestamptz) is distinct from 'false'::jsonb then raise exception 'registered manifest not resumable'; end if;
+ perform public.pneus_compact_private_write('append',d,'gbp_v2',jsonb_build_array(row1),0);
+ if public.pneus_compact_private_write('seal',d,'gbp_v2') is distinct from '1'::jsonb then raise exception 'registered capture seal failed'; end if;
+ if public.next_pneus_compact_capture() is not null then raise exception 'sealed capture rediscovered'; end if;
+ if public.register_pneus_compact_capture(d,1,0)->>'sealed' is distinct from 'true' then raise exception 'sealed retry not reused'; end if;
+end $capture$;
+reset role;
+do $capture_no_legacy$
+begin
+ if exists(select 1 from public.feed_import_records) then raise exception 'unexpected legacy staging rows'; end if;
+end $capture_no_legacy$;
+rollback;
+drop function public.next_pneus_compact_capture();
+drop function public.register_pneus_compact_capture(text,integer,integer);
 drop function public.pneus_compact_private_write(text,text,text,jsonb,integer,integer,integer,timestamptz);
 -- Cleanup follows the two-session compact concurrency test.
