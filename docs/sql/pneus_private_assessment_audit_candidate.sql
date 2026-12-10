@@ -16,7 +16,30 @@ alter table public.awin_private_cron_attempts
   and (pneus_private_assessment->>'processed') ~ '^(0|[1-9][0-9]{0,2})$'
   and (pneus_private_assessment->>'held') ~ '^(0|[1-9][0-9]{0,2})$'
   and (pneus_private_assessment->>'private_candidates') ~ '^(0|[1-9][0-9]{0,2})$'
-  and pneus_private_assessment->'no_direct_publication'='true'::jsonb,false)
+  and pneus_private_assessment->'no_direct_publication'='true'::jsonb
+  and case when (pneus_private_assessment->>'processed') ~ '^(0|[1-9][0-9]{0,2})
+ else pneus_private_assessment=jsonb_build_object('status',pneus_private_assessment->>'status') end
+ ));
+-- Existing table access controls unchanged. No raw product evidence stored.
+commit;
+
+   and (pneus_private_assessment->>'held') ~ '^(0|[1-9][0-9]{0,2})
+ else pneus_private_assessment=jsonb_build_object('status',pneus_private_assessment->>'status') end
+ ));
+-- Existing table access controls unchanged. No raw product evidence stored.
+commit;
+
+   and (pneus_private_assessment->>'private_candidates') ~ '^(0|[1-9][0-9]{0,2})
+ else pneus_private_assessment=jsonb_build_object('status',pneus_private_assessment->>'status') end
+ ));
+-- Existing table access controls unchanged. No raw product evidence stored.
+commit;
+ then
+   (pneus_private_assessment->>'processed')::integer <=250
+   and (pneus_private_assessment->>'processed')::integer=(pneus_private_assessment->>'held')::integer+(pneus_private_assessment->>'private_candidates')::integer
+   and (pneus_private_assessment->>'status' not in ('conflict','no_private_assessment_work') or (pneus_private_assessment->>'processed')::integer=0)
+   and (pneus_private_assessment->>'status'<>'advanced' or (pneus_private_assessment->>'processed')::integer>0)
+   else false end,false)
  else pneus_private_assessment=jsonb_build_object('status',pneus_private_assessment->>'status') end
  ));
 -- Existing table access controls unchanged. No raw product evidence stored.
