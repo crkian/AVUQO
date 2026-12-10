@@ -48,9 +48,57 @@ begin
  if avuqo_compact_shadow.seal_compact_first(d,'gbp_v2')<>1 then raise exception 'seal failed'; end if;
  if (select payload from avuqo_compact_shadow.read_sealed_compact_first(d,'gbp_v2')) is distinct from a then raise exception 'restored payload differs'; end if;
 end $test$;
+SQL
+# Competing fresh registrations use the actual candidate functions retained by the fixture.
+p <<'SQL'
+insert into storage.objects values
+ ('awin-bulk-private-snapshots','pneus-online/15236/26513/'||repeat('e',64)||'.csv.gz'),
+ ('awin-bulk-private-snapshots','pneus-online/15236/26513/'||repeat('f',64)||'.csv.gz');
+SQL
+export PGAPPNAME=avuqo_capture_register_a
+p >"$tmp/register-a" 2>&1 <<'SQL' &
+begin;
+select avuqo_compact_shadow.register_pneus_capture(repeat('e',64),1,0);
+select pg_sleep(6);
+commit;
+SQL
+pid=$!
+held=false
+for i in $(seq 1 40); do
+ if [[ "$(p -Atqc "select exists(select 1 from pg_stat_activity where application_name='avuqo_capture_register_a' and wait_event='PgSleep')")" == t ]]; then held=true; break; fi
+ sleep 0.1
+done
+[[ "$held" == true ]] || { cat "$tmp/register-a"; exit 1; }
+export PGAPPNAME=avuqo_capture_register_b
+for digest in e f; do
+ if p -v digest="$digest" >"$tmp/register-b" 2>&1 <<'SQL'
+set lock_timeout='300ms';
+select avuqo_compact_shadow.register_pneus_capture(repeat(:'digest',64),1,0);
+SQL
+ then echo 'FAIL: concurrent registration bypassed admission lock'; exit 1; fi
+ grep -q 'lock timeout' "$tmp/register-b" || { cat "$tmp/register-b"; exit 1; }
+done
+wait "$pid" || { cat "$tmp/register-a"; exit 1; }
+pid=''
+p <<'SQL'
+do $registration$
+declare d text:=repeat('e',64); r jsonb; t timestamptz;
+begin
+ select observed_at into strict t from avuqo_compact_shadow.compact_first_snapshots where digest=d and normalization_version='gbp_v2';
+ r:=avuqo_compact_shadow.register_pneus_capture(d,1,0);
+ if r->>'reused' is distinct from 'true' or (r->>'created_at')::timestamptz is distinct from t then raise exception 'concurrent registration identity lost'; end if;
+ begin
+  perform avuqo_compact_shadow.register_pneus_capture(repeat('f',64),1,0);
+  raise exception 'second competing manifest accepted';
+ exception when check_violation then null; end;
+ if (select count(*) from avuqo_compact_shadow.compact_first_snapshots where normalization_version='gbp_v2' and sealed_at is null)<>1 then raise exception 'duplicate pending registration'; end if;
+ if avuqo_compact_shadow.next_pneus_capture()->>'snapshot_sha256' is distinct from d then raise exception 'pending capture undiscoverable'; end if;
+ if exists(select 1 from public.feed_import_records) then raise exception 'legacy rows written'; end if;
+end $registration$;
 drop schema avuqo_compact_shadow cascade;
 drop schema storage cascade;
 drop table public.feed_import_records;
 alter table public.large_feed_import_sessions drop column completed_at,drop column committed_count;
 SQL
 echo 'PNEUS_COMPACT_NATIVE_CONCURRENCY_PASS'
+echo 'PNEUS_COMPACT_REGISTRATION_CONCURRENCY_PASS'
