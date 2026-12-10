@@ -72,7 +72,7 @@ hash_rows="$(psql -X -v ON_ERROR_STOP=1 -At -F '|' -h /var/run/postgresql -U pos
  echo "FAIL: production authorisation gate invalid"; exit 1;
 }
 
-# Ensure exact 13 FK dependency topology in restored schema. Data checks are
+# Ensure exact 14 FK dependency topology in restored schema. Data checks are
 # inapplicable because the schema-only restore intentionally has zero rows.
 fk_rows="$(psql -X -v ON_ERROR_STOP=1 -At -F '|' -h /var/run/postgresql -U postgres \
  -d "$db" -c "
@@ -82,6 +82,19 @@ fk_rows="$(psql -X -v ON_ERROR_STOP=1 -At -F '|' -h /var/run/postgresql -U postg
 [[ "$fk_rows" == '14|9|4|1|t' ]] || {
  echo "FAIL: production-derived offer dependency graph is not 14/9/4/1"; exit 1;
 }
+
+# Compare all 20 scoped production definitions BEFORE any candidate migration.
+# Role names and pg_catalog search_path avoid database-local role OID differences.
+# This is a strict structure comparison, not an ACL/ownership certification.
+baseline=tests/fixtures/ebay-production-portable-fingerprints-2026-12-10.tsv
+[[ -f "$baseline" && "$(wc -l < "$baseline")" -eq 20 ]] || {
+ echo "FAIL: reviewed production fingerprint baseline missing"; exit 1;
+}
+observed="$(PGOPTIONS='-c search_path=pg_catalog -c default_transaction_read_only=on' psql -X -v ON_ERROR_STOP=1 -At -F '|' -h /var/run/postgresql -U postgres -d "$db" -f scripts/ebay-scoped-definition-portable-readonly.sql)"
+if [[ "$observed" != "$(cat "$baseline")" ]]; then
+ echo "FAIL: restored scoped definitions differ from reviewed production baseline"; exit 1
+fi
+echo "EBAY_PORTABLE_DEFINITION_BASELINE_MATCH (20 relations)"
 
 # Source 9-file list is pinned to the exact suffix of reviewed 13-file manifest.
 mapfile -t all < <(grep '^supabase/migrations/' tests/fixtures/ebay-migration-replay-manifest.txt)
