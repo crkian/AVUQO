@@ -39,11 +39,17 @@ begin
  ) select count(*) into n from processed;
  return n;
 end $$;
-do $$ begin
- if public.fixture_scan(2)<>2 or exists(select 1 from shopping_private.shopping_scan_state) then raise exception 'First batch lost pending work'; end if;
- if public.fixture_scan(2)<>2 or exists(select 1 from shopping_private.shopping_scan_state) then raise exception 'Second batch lost pending work'; end if;
- if public.fixture_scan(2)<>2 or not exists(select 1 from shopping_private.shopping_scan_state) then raise exception 'Exhausted window did not advance'; end if;
+do $$ declare processed integer; begin
+ -- Separate volatile worker execution from observations so each query sees the
+ -- preceding command's writes; do not rely on boolean expression evaluation order.
+ processed:=public.fixture_scan(2);
+ if processed<>2 or exists(select 1 from shopping_private.shopping_scan_state) then raise exception 'First batch lost pending work'; end if;
+ processed:=public.fixture_scan(2);
+ if processed<>2 or exists(select 1 from shopping_private.shopping_scan_state) then raise exception 'Second batch lost pending work'; end if;
+ processed:=public.fixture_scan(2);
+ if processed<>2 or not exists(select 1 from shopping_private.shopping_scan_state) then raise exception 'Exhausted window did not advance'; end if;
  if exists(select 1 from public.offers where eligible) then raise exception 'Eligible records stranded'; end if;
- if public.fixture_scan(2)<>0 or exists(select 1 from shopping_private.shopping_scan_state) then raise exception 'Empty window did not reset'; end if;
+ processed:=public.fixture_scan(2);
+ if processed<>0 or exists(select 1 from shopping_private.shopping_scan_state) then raise exception 'Empty window did not reset'; end if;
 end $$;
 select 'SHOPPING_CHECKPOINT_CTE_NATIVE_PASS' result;
