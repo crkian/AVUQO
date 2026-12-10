@@ -50,3 +50,12 @@ test("recovery scans the indexed SKU cursor with bounded retries, never deep off
  assert.doesNotMatch(s,/\.range\(/);
  assert.match(s,/seen\.has\(sku\)/);
 });
+
+test("previous archive skips every version of the latest digest; replay checks journal version",()=>{
+ const s=readFileSync("lib/awin/pneus-snapshot-recovery.ts","utf8");
+ assert.match(s,/\.neq\("snapshot_sha256",job\.snapshot_sha256\)/);
+ assert.match(s,/version!==job\.normalization_version/);
+ assert.ok(s.indexOf("version!==job.normalization_version")<s.indexOf('stage="archive"'));
+ assert.match(s,/normalizationVersion:version/);
+ assert.match(s,/retention_authorized:false/);
+});

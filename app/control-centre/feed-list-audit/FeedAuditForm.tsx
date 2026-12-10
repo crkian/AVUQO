@@ -52,7 +52,7 @@ export default function FeedAuditForm(){
     {[["Inventory rows",result.rowsInspected],["Active feeds",result.activeRows],["Joined advertisers with active feeds",result.byMerchant.length],["Invalid entries",result.invalidRows]].map(([k,v])=><div key={k} style={{padding:18,background:"white",border:"1px solid #e7e2ea",borderRadius:14,minWidth:155}}><span style={{display:"block",fontSize:12,color:"#706679"}}>{k}</span><strong style={{fontSize:27}}>{v}</strong></div>)}
    </section>
    <p style={{padding:16,borderRadius:12,background:"#fff8ed",lineHeight:1.6,fontSize:13}}>{result.warning} {result.tooledUpRule}</p>
-   <h2 style={{fontSize:26,margin:"16px 0 0",letterSpacing:"-.035em"}}>All 16 accepted programmes and their feed types</h2>
+   <h2 style={{fontSize:26,margin:"16px 0 0",letterSpacing:"-.035em"}}>All 26 accepted programmes and their feed types</h2>
    <p style={{color:"#716979",fontSize:13,lineHeight:1.6,margin:0}}>This view groups the actual Awin feed-list entries, including large files and overlapping brand/category exports. A listed feed is not proof that an import is compatible, current, or licensed for publication. Counts from overlapping feeds must not be summed as unique products.</p>
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:10}}>
     {[["Listed joined feeds",matrix?.feedsCount??0],["Programmes with listed feeds",matrix?.programmesWithFeeds??0],["Standard / legacy",matrix?.formatCounts.standard??0],["Google / enhanced",matrix?.formatCounts.enhanced??0],["Other formats",matrix?.formatCounts.other??0]].map(([label,count])=><div key={label} style={{border:"1px solid #e7e2ea",borderRadius:12,background:"#fff",padding:14}}><small style={{display:"block",color:"#736b76"}}>{label}</small><strong style={{fontSize:24}}>{count}</strong></div>)}
@@ -63,7 +63,7 @@ export default function FeedAuditForm(){
    </div>
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}>
     <select id="merchant" value={merchant} onChange={e=>setMerchant(e.target.value)} style={{padding:12,borderRadius:10,width:"100%"}}>
-     <option value="all">All 16 accepted programmes</option>
+     <option value="all">All 26 accepted programmes</option>
      {joinedAwinAdvertisers.map(([id,name])=><option value={id} key={id}>{name} ({matrix?.groups.find(g=>g.id===id)?.count??0} feeds)</option>)}
     </select>
     <select id="format" value={format} onChange={e=>setFormat(e.target.value)} style={{padding:12,borderRadius:10,width:"100%"}}>

@@ -5,10 +5,10 @@ import {PARTNERS} from "../lib/partners/advertiser-directory.ts";
 import {PARTNER_STUDIOS} from "../lib/partners/studio-editorial.ts";
 const read=path=>readFileSync(path,"utf8");
 
-test("premium retailer studios preserve all 21 independent editorial identities and original categories",()=>{
- assert.equal(PARTNERS.length,21);
- assert.equal(Object.keys(PARTNER_STUDIOS).length,21);
- assert.equal(new Set(PARTNERS.map(p=>p.slug)).size,21);
+test("premium retailer studios preserve all 26 independent editorial identities and original categories",()=>{
+ assert.equal(PARTNERS.length,26);
+ assert.equal(Object.keys(PARTNER_STUDIOS).length,26);
+ assert.equal(new Set(PARTNERS.map(p=>p.slug)).size,26);
  const styles=read("app/partners/studios.module.css");
  for(const studio of Object.values(PARTNER_STUDIOS))
   assert.ok(styles.includes('.hero[data-scene="'+studio.scene+'"]'),"missing original unique scene "+studio.scene);

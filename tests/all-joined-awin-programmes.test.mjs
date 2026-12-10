@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {joinedAwinAdvertisers} from "../lib/awin/joined-catalogue.ts";
+import {joinedAwinAdvertisers,historicalJoinedAwinAdvertisers} from "../lib/awin/joined-catalogue.ts";
 const read=p=>readFileSync(p,"utf8");
 test("every accepted Awin advertiser appears in the full owner register",()=>{
- assert.equal(joinedAwinAdvertisers.length,16);
- assert.equal(new Set(joinedAwinAdvertisers.map(([id])=>id)).size,16);
+ assert.equal(joinedAwinAdvertisers.length,26);
+ assert.equal(new Set(joinedAwinAdvertisers.map(([id])=>id)).size,26);
+ assert.equal(historicalJoinedAwinAdvertisers.length,16);
  const page=read("app/control-centre/awin-programmes/page.tsx");
  assert.match(page,/joinedAwinAdvertisers\.map/);
  assert.match(page,/joinedInSource/);
@@ -36,7 +37,7 @@ test("known large feeds are not directed through the small importer",()=>{
 });
 test("all joined merchant register is discoverable in existing Control Centre",()=>{
  const page=read("app/control-centre/feed-imports/page.tsx");
- assert.match(page,/All 16 accepted Awin programmes/);
+ assert.match(page,/All 26 accepted Awin programmes/);
  assert.match(page,/href="\/control-centre\/awin-programmes"/);
  const css=read("app/control-centre/awin-programmes/programmes.module.css");
  assert.match(css,/@media\(max-width:880px\)/);

@@ -1,0 +1,106 @@
+{
+  "scope": "20 production relations; catalog metadata only; not full schema restore or authorization; policy role OIDs are environment-specific",
+  "date": "2026-12-10",
+  "relations": [
+    {
+      "relname": "analytics_events",
+      "objects": 15,
+      "definition_hash": "c04d266002efb9475baf905d2bacb24b"
+    },
+    {
+      "relname": "attribution_events",
+      "objects": 27,
+      "definition_hash": "14c6b826b7deead290772e9271dea6b7"
+    },
+    {
+      "relname": "availability",
+      "objects": 16,
+      "definition_hash": "6371f2ae3b8afdfa3f2e823f57a57a5b"
+    },
+    {
+      "relname": "awin_offer_release_reviews",
+      "objects": 21,
+      "definition_hash": "1c70938d3cf51b5ddd23af7be50f1335"
+    },
+    {
+      "relname": "awin_release_audit",
+      "objects": 18,
+      "definition_hash": "63dd3113e8760677332f4c60927a5f07"
+    },
+    {
+      "relname": "awin_shopping_release_reviews",
+      "objects": 23,
+      "definition_hash": "ca3f435ab4205b265ba43a7ea9034726"
+    },
+    {
+      "relname": "click_events",
+      "objects": 16,
+      "definition_hash": "d5a2cab6eaa9e12b17e6e627a0798e5c"
+    },
+    {
+      "relname": "deal_scores",
+      "objects": 23,
+      "definition_hash": "fcd7c2937cbefe5780ee540c9630b5da"
+    },
+    {
+      "relname": "ebay_account_item_links",
+      "objects": 20,
+      "definition_hash": "54307df8a21134775e40b799faaa25cf"
+    },
+    {
+      "relname": "ebay_deletion_receipts",
+      "objects": 29,
+      "definition_hash": "d3fe5bb17f515aed89c2b50d32532956"
+    },
+    {
+      "relname": "ebay_partial_erasure_audit",
+      "objects": 18,
+      "definition_hash": "6fee3c711eeea89333db0d5350c4699c"
+    },
+    {
+      "relname": "offers",
+      "objects": 43,
+      "definition_hash": "5e0c7a13c79d6511d7fb51db5bcb81ad"
+    },
+    {
+      "relname": "price_history",
+      "objects": 21,
+      "definition_hash": "16acb853445219021e88a5edbfbfb050"
+    },
+    {
+      "relname": "product_matches",
+      "objects": 26,
+      "definition_hash": "81a6b4a2e1dff1e773ee8fdaeb46be6e"
+    },
+    {
+      "relname": "promotion_candidates",
+      "objects": 37,
+      "definition_hash": "bbb311a1d7d3529ab9f758d31a0c80cb"
+    },
+    {
+      "relname": "published_deals",
+      "objects": 29,
+      "definition_hash": "e009aef8bfb528ea675c949dddc41b68"
+    },
+    {
+      "relname": "source_ingestion_items",
+      "objects": 20,
+      "definition_hash": "1956ef92a6d209a563d88e8088d34bf2"
+    },
+    {
+      "relname": "sources",
+      "objects": 30,
+      "definition_hash": "7f05f35cef4acb74aa56e760b619e82c"
+    },
+    {
+      "relname": "user_feedback",
+      "objects": 16,
+      "definition_hash": "653dee79f3fbbdbc28549daf4fc72b8e"
+    },
+    {
+      "relname": "watch_events",
+      "objects": 13,
+      "definition_hash": "42e565cac9a4830748945f83c51981ba"
+    }
+  ]
+}

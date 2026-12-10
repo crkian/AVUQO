@@ -7,12 +7,12 @@ import {
 } from "../lib/partners/advertiser-directory.ts";
 import {DEFAULT_NAVIGATION,parseNavigation,isValidNavigation} from "../lib/content/navigation.ts";
 const read=path=>readFileSync(path,"utf8");
-test("all 21 owner-attested Awin advertisers have distinct public destinations and unique visual themes",()=>{
- assert.equal(PARTNERS.length,21);
- assert.equal(new Set(PARTNERS.map(p=>p.slug)).size,21);
- assert.equal(PARTNER_BY_SLUG.size,21);
- assert.equal(new Set(PARTNERS.map(p=>p.name)).size,21);
- assert.equal(new Set(PARTNERS.map(p=>p.accent+p.deep+p.glow)).size,21);
+test("all 26 owner-attested Awin advertisers have distinct public destinations and unique visual themes",()=>{
+ assert.equal(PARTNERS.length,26);
+ assert.equal(new Set(PARTNERS.map(p=>p.slug)).size,26);
+ assert.equal(PARTNER_BY_SLUG.size,26);
+ assert.equal(new Set(PARTNERS.map(p=>p.name)).size,26);
+ assert.equal(new Set(PARTNERS.map(p=>p.accent+p.deep+p.glow)).size,26);
  assert.ok(PARTNERS.every(p=>p.description.length>40&&p.whatToCheck.length>40&&p.topics.length>0));
  assert.ok(PARTNERS.every(p=>/^\/[a-z0-9/-]+$/.test(p.categoryHref)));
  assert.ok(PARTNERS.every(p=>p.links.every(isApprovedPartnerLink)));
@@ -77,3 +77,5 @@ test("home, shopping, travel, motoring, broadband, sales and menu expose verifie
  assert.match(read("components/partners/RetailerCatalogueBrowser.tsx"),/PARTNER_DEPARTMENTS/);
  assert.match(read("app/partners/[slug]/page.tsx"),/generateStaticParams/);
 });
+
+test("all directory identities are unique and include five new owner-approved programmes",()=>{assert.equal(new Set(PARTNERS.map(p=>p.advertiserId)).size,26);assert.ok(PARTNERS.every(p=>/^\d+$/.test(p.advertiserId)));for(const [slug,id] of Object.entries({"worldsim":"104675","lush-lobster":"130141","willow-parking":"121428","rit-concept":"131305","brickzonehub":"121692","simply-mot":"126889","broadband-genie":"12213","broadband-mobile-coop":"30943","your-coop-energy":"86971"}))assert.equal(PARTNER_BY_SLUG.get(slug)?.advertiserId,id);});

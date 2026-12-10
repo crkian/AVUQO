@@ -5,14 +5,14 @@ import {PARTNERS,studioForVerifiedMerchant,partnerHref,activePartnerPromotions} 
 import {PARTNER_STUDIOS,partnerStudio,matchStudioChapters} from "../lib/partners/studio-editorial.ts";
 import {BROWSE_DEPARTMENTS} from "../lib/categories/browse-tree.ts";
 const read=path=>readFileSync(path,"utf8");
-test("all 21 accepted partners have substantial genuinely distinct source-safe studio editorials",()=>{
- assert.equal(PARTNERS.length,21);
- assert.equal(Object.keys(PARTNER_STUDIOS).length,21);
+test("all 26 accepted partners have substantial genuinely distinct source-safe studio editorials",()=>{
+ assert.equal(PARTNERS.length,26);
+ assert.equal(Object.keys(PARTNER_STUDIOS).length,26);
  assert.deepEqual(Object.keys(PARTNER_STUDIOS).sort(),PARTNERS.map(p=>p.slug).sort());
- assert.equal(new Set(Object.values(PARTNER_STUDIOS).map(s=>s.scene)).size,21);
- assert.equal(new Set(Object.values(PARTNER_STUDIOS).map(s=>s.edition)).size,21);
- assert.equal(new Set(Object.values(PARTNER_STUDIOS).map(s=>s.heroWord)).size,21);
- assert.equal(new Set(Object.values(PARTNER_STUDIOS).map(s=>s.storyTitle)).size,21);
+ assert.equal(new Set(Object.values(PARTNER_STUDIOS).map(s=>s.scene)).size,26);
+ assert.equal(new Set(Object.values(PARTNER_STUDIOS).map(s=>s.edition)).size,26);
+ assert.equal(new Set(Object.values(PARTNER_STUDIOS).map(s=>s.heroWord)).size,26);
+ assert.equal(new Set(Object.values(PARTNER_STUDIOS).map(s=>s.storyTitle)).size,26);
  assert.ok(PARTNERS.every(p=>partnerStudio(p.slug)?.chapters.length===3));
  assert.ok(Object.values(PARTNER_STUDIOS).every(s=>s.story.length>90&&s.lead.length>30));
  assert.ok(Object.values(PARTNER_STUDIOS).every(s=>s.chapters.every(ch=>ch.detail.length>55)));
@@ -60,7 +60,7 @@ test("merchant pages use real approved offer admission, never private feed rows 
  assert.ok(publicCatalog.includes("ownAffiliateLink"));
  assert.doesNotMatch(page+experience,/feed_import_records|raw_data|private_image|suppressedOffer|\bcommission_rate\b/);
 });
-test("all 21 bespoke visual motifs exist without replacing original AVUQO theme",()=>{
+test("all 26 bespoke visual motifs exist without replacing original AVUQO theme",()=>{
  const css=read("app/partners/studios.module.css");
  const directoryCss=read("app/partners/partners.module.css");
  const directory=read("components/partners/RetailerCatalogueBrowser.tsx");

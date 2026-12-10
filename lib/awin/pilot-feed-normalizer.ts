@@ -59,7 +59,9 @@ export function normalizePilotAwinFeed(advertiser:string,feedId:string,header:st
   return {header:projected,rows:projectedRows,currencySource:"feed_column" as const};
  }
  if((advertiser==="45747"&&feedId==="F1356")||
-    (advertiser==="101445"&&feedId==="F5142")){
+    (advertiser==="101445"&&feedId==="F5142")||
+    (advertiser==="131305"&&feedId==="F5200")||
+    (advertiser==="130141"&&feedId==="F4553")){
   if(header.length<6||header.length>256||new Set(header).size!==header.length)
    throw Error("invalid_google_retail_columns");
   const required=["advertiser_id","id","title","price","availability","aw_deep_link"];
@@ -76,6 +78,8 @@ export function normalizePilotAwinFeed(advertiser:string,feedId:string,header:st
   const projectedRows=rows.map(row=>{
    if(row.length!==header.length||row[merchantCol]?.trim()!==advertiser)
     throw Error("google_retail_advertiser_mismatch");
+   const feedCol=header.indexOf("data_feed_id");
+   if(feedCol>=0&&row[feedCol]?.trim()!==feedId)throw Error("google_retail_feed_identity_mismatch");
    return positions.map(i=>row[i]);
   });
   identifyFormat(projected);

@@ -18,6 +18,8 @@ const reply=(data:unknown,status=200)=>NextResponse.json(data,{
  */
 const PAIRS=[
  {advertiser:"101445",feed:"F5142",kind:"Google"},
+ {advertiser:"131305",feed:"F5200",kind:"Google"},
+ {advertiser:"130141",feed:"F4553",kind:"Google"},
  {advertiser:"101445",feed:"96428",kind:"Awin"},
  {advertiser:"77952",feed:"109051",kind:"Awin"},
  {advertiser:"77952",feed:"109652",kind:"Awin"},
@@ -42,10 +44,11 @@ async function runRotation(request:NextRequest,attemptId:string){
  // Cron uses zero offset. The signed-in owner gateway can pass a bounded
  // ordinal to inspect a different supported feed after a validation failure.
  // The ordinal never supplies a feed URL, advertiser or arbitrary feed ID.
+ if(process.env.AWIN_AUTO_IMPORT_ENABLED!=="true")return reply({status:"disabled",private_only:true,no_publication:true});
  const offsetString=new URL(request.url).searchParams.get("offset");
  const offset=offsetString===null?0:Number(offsetString);
- if((offsetString!==null&&!/^[0-9]$/.test(offsetString))||
-    !Number.isSafeInteger(offset)||offset<0||offset>9)
+ if((offsetString!==null&&!/^(?:[0-9]|10|11)$/.test(offsetString))||
+    !Number.isSafeInteger(offset)||offset<0||offset>11)
   return reply({error:"Invalid rotation offset"},400);
  const db=createAdminClient();
  const [{data:source,error:sourceError},{data:controls,error:controlError},
@@ -55,9 +58,13 @@ async function runRotation(request:NextRequest,attemptId:string){
    .in("control_key",["global_emergency_stop","source_ingestion"]),
   db.from("affiliate_programs").select("external_account_id,metadata")
    .eq("provider","awin").eq("region","GB"),
-  db.from("awin_feed_update_observations")
+  Promise.all(PAIRS.map(pair=>db.from("awin_feed_update_observations")
    .select("advertiser_id,feed_id,feed_format,listed_products,observed_at")
-   .order("observed_at",{ascending:false}).limit(300),
+   .eq("advertiser_id",pair.advertiser).eq("feed_id",pair.feed)
+   .order("observed_at",{ascending:false}).limit(1))).then(results=>({
+    data:results.flatMap(result=>result.data??[]),
+    error:results.find(result=>result.error)?.error??null
+   })),
  ]);
  if(sourceError||controlError||programmesError||observationsError||!source)
   return reply({status:"source_or_portfolio_unavailable",private_only:true,no_publication:true},503);
@@ -83,10 +90,10 @@ async function runRotation(request:NextRequest,attemptId:string){
    connectorConfigured:Boolean(process.env.AWIN_PUBLISHER_ID&&process.env.AWIN_DATAFEED_API_KEY)
   }).length)return false;
   if(!accepted.has(pair.advertiser))return false;
-  const observed=(observations??[]).find(o=>
-   o.advertiser_id===pair.advertiser&&o.feed_id===pair.feed&&
-   typeof o.feed_format==="string"&&o.feed_format.toLowerCase()===pair.kind.toLowerCase()&&
-   Number(o.listed_products)>0&&Number(o.listed_products)<=5000);
+  const largeLush=pair.advertiser==="130141"&&pair.feed==="F4553";
+  if(largeLush&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return false;
+  const observed=(observations??[]).find(o=>o.advertiser_id===pair.advertiser&&o.feed_id===pair.feed);
+  if(!observed||typeof observed.feed_format!=="string"||observed.feed_format.toLowerCase()!==pair.kind.toLowerCase()||!Number.isSafeInteger(Number(observed.listed_products))||Number(observed.listed_products)<1||Number(observed.listed_products)>(largeLush?20_000:5000))return false;
   const checked=Date.parse(observed?.observed_at??"");
   return !!observed&&Number.isFinite(checked)&&checked>=freshCutoff&&checked<=now+300000;
  });
@@ -95,9 +102,12 @@ async function runRotation(request:NextRequest,attemptId:string){
  // Rotate across supported feeds, no client-controlled feed ID, URL or token.
  // Choose the least recently attempted eligible feed using the durable journal.
  // Offset is limited to owner diagnostics; failing feeds do not starve others.
- const {data:attempts,error:historyError}=await db.from("awin_private_cron_attempts")
+ const histories=await Promise.all(available.map(pair=>db.from("awin_private_cron_attempts")
   .select("advertiser_id,feed_id,started_at").eq("job_key","portfolio_rotation")
-  .not("feed_id","is",null).order("started_at",{ascending:false}).limit(1000);
+  .eq("advertiser_id",pair.advertiser).eq("feed_id",pair.feed)
+  .order("started_at",{ascending:false}).limit(1)));
+ const historyError=histories.find(result=>result.error)?.error;
+ const attempts=histories.flatMap(result=>result.data??[]);
  if(historyError)return reply({status:"portfolio_history_unavailable",private_only:true,no_publication:true},503);
  const selected=selectPortfolioFeed(available,attempts??[],offset);
  if(!selected)return reply({status:"no_current_supported_retail_feeds",private_only:true,no_publication:true});
@@ -116,7 +126,7 @@ async function runRotation(request:NextRequest,attemptId:string){
  try{const data=await result.json();if(data&&typeof data==="object"&&!Array.isArray(data))body=data;}catch{}
  const canonical=body.canonical&&typeof body.canonical==="object"&&!Array.isArray(body.canonical)
   ?body.canonical as Record<string,unknown>:{};
- const safeCount=(v:unknown)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0&&v<=5000?v:0;
+ const safeCount=(v:unknown,max=5000)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0&&v<=max?v:0;
  const safeStatus=(v:unknown)=>typeof v==="string"&&/^[a-z_0-9]{1,80}$/.test(v)?v:"unavailable";
  // The importer uses fixed, internal failure messages. Return the structured
  // validation code, rather than the generic "unavailable" shown on HTTP 422.
@@ -145,18 +155,19 @@ async function runRotation(request:NextRequest,attemptId:string){
   ?await autoReleaseEligibleAwinOffers(db,5)
   :{status:"not_attempted",checked:0,approved:0,skipped:0,failed:0};
  const {error:countsError}=await db.from("awin_private_cron_attempts")
-  .update({live_verified_rows:safeCount(body.live_verified_rows),canonical_accepted:safeCount(canonical.canonicalAccepted)})
+  .update({live_verified_rows:safeCount(body.live_verified_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),canonical_accepted:safeCount(canonical.canonicalAccepted)})
   .eq("id",attemptId).eq("state","started");
  if(countsError)return reply({status:"portfolio_attempt_counts_unavailable",private_only:true,no_publication_claim:true},503);
- return reply({status:result.ok?"private_rotation_checked":"private_rotation_failed",
+ return reply({status:result.status===202&&body.status==="private_import_resumable"?"private_rotation_resumable":result.ok?"private_rotation_checked":"private_rotation_failed",
+  saved_records:safeCount(body.saved_records,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),
   advertiser_id:selected.advertiser,feed_id:selected.feed,
   eligible:available.length,upstream_http_status:result.status,
   importer_status:safeStatus(body.status),importer_error:safeError,
   reason:importerReason,failure_kind:failureKind,
   diagnostic_stage:safeStatus(body.diagnostic_stage),
   detected_delimiter:safeStatus(body.detected_delimiter),
-  parsed_rows:safeCount(body.parsed_rows),column_names:safeColumnNames,
-  live_verified_rows:safeCount(body.live_verified_rows),
+  parsed_rows:safeCount(body.parsed_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),column_names:safeColumnNames,
+  live_verified_rows:safeCount(body.live_verified_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),
   canonical_status:safeStatus(canonical.status),
   canonical_accepted:safeCount(canonical.canonicalAccepted),
   private_only:true,accepted_programmes:accepted.size,eligible_retail_feeds:available.length,automatic_publication:publication,

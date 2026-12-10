@@ -18,9 +18,10 @@ export const metadata:Metadata={
  alternates:{canonical:"/tyres/find"},
  robots:{index:false,follow:true}
 };
-const widths=[155,165,175,185,195,205,215,225,235,245,255,265,275,285,295,305];
-const profiles=[30,35,40,45,50,55,60,65,70,75,80];
-const rims=[13,14,15,16,17,18,19,20,21,22];
+const range=(start:number,end:number)=>Array.from({length:end-start+1},(_,i)=>start+i);
+const widths=range(125,385);
+const profiles=range(20,95);
+const rims=range(10,26);
 const money=(v:number)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(v);
 async function Results({query}:{query:Query}){
  await connection();

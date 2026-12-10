@@ -1,4 +1,37 @@
 {
+  "universal_compact_quality_checkpoint_20261206": {
+    "status": "partial",
+    "summary": "8 December 2026: quality 48166116600 and secrets 48166116814 passed at 71913d0, all nine quality jobs, including isolated legacy drain bridge 147831350279 (git apply and three mocked control-flow tests). Master Product & Build Specification reopened directly from original 26-page PDF, sections Source Registry and Autopilot & Exception Handling pp16–17 checked; p17 visually inspected. In line with exact evidence, retry and audit requirements, conversion RPC now validates single exact allowlisted cohort, UUID/digest, nonempty unique bounded SKU list and all 13 retailer/feed pairs (a54ddee/b130344), rejects exhausted pre-stage time budget and preserves prior valid result on later empty/repeated selection (d8cfa11), regression tests 8655952/02836b1 including SQL matrix consistency. New CI pending. This bounds admission before staging, not an execution timeout on already-started canonical pipeline. Legacy bridge proven only against pinned main with mocked dependencies; approval, deployment and actual drain still outstanding. Prior read-only audit 77 jobs, 1 pending 19,952 rows, no leases/unfinalized attempts and all five migrations absent, not refreshed this batch. Prior verified synthetic benchmark 91.17% conversion latency reduction and 74.39% DB physical storage reduction remain synthetic. No production changes or deletion, no public catalogue count increase. Next: verify new CI, approve and execute coordinated release steps, measure production conversion and recoverability without relaxing rights.",
+    "report": "docs/AVUQO_UNIVERSAL_STORAGE_LIFECYCLE_2026-12-06.md"
+  },
+  "universal_compact_payload_candidate_20261206": {
+    "status": "candidate_tests_added_ci_pending",
+    "summary": "6 December 2026: universal compact payload primitives f33f3df; 501-observation reconstruction, scope isolation, invalid-input and synthetic size regressions 3188e45; wired into existing recovery CI 0d8f58b. Latest combined quality and secrets passed at 9618c89 (47709784710/47709784798); new tests pending. Read-only dependency audit found cascade edges from feed_import_runs to feed_import_records, sources/source_sync_runs to source_ingestion_items, and source_ingestion_items to ebay_account_item_links; preserve reviewer references and privacy mappings. Repeatable 1% page sample of general ingestion: 2442 rows, 2276 distinct source record IDs, 2442 distinct raw and normalized MD5 fingerprints each, mean stored payload sizes 1408 and 2142 bytes respectively. Sample is not population estimate or deletion authority. Next: explicit general Awin and ingestion adapters, durable writer and complete genuine snapshot parity; no production mutations or retention decisions.",
+    "report": "docs/AVUQO_UNIVERSAL_STORAGE_LIFECYCLE_2026-12-06.md"
+  },
+  "universal_storage_audit_20261206": {
+    "status": "read_only_audit_measured_implementation_pending",
+    "summary": "Owner-confirmed universal compact storage across all supplier and operational pipelines. Read-only production audit 2026-12-06: feed_import_records 4,771,020,800 bytes (estimated 1,580,952 live rows), source_ingestion_items 1,299,652,608 bytes (263,003 estimated rows), combined 6,070,673,408 bytes; physical footprint not proven reclaimable. Import register Pneus 69 runs/1,348,504 declared excluded rows; Tooled Up 84,284; Craft Buddy 69 runs/69,664; Tyres UK 31,372; Cadbury 20,645; Mozillion 5,883. General ingestion retains raw and normalized JSON. Boolean callback build correction committed 8b855b6; CI pending. No production mutations, deletion or cutover. Next audit dependencies and repeated payloads, develop universal compact contracts, test parity and staged source cutover.",
+    "report": "docs/AVUQO_UNIVERSAL_STORAGE_LIFECYCLE_2026-12-06.md"
+  },
+  "pneus_gbp_native_acceptance_20261130": {
+    "status": "synthetic_transaction_passed",
+    "summary": "Native PostgreSQL job 142217303699 in workflow 46523121591 passed on correction 21387817bdb4380ddcae640eab15c1699e0c34e4. Dedicated rollback-only synthetic GBP transaction fixture and existing tyre tests passed. Previous failure was malformed SQL guard quoting, corrected; production schema parity and authenticated fresh ingestion remain unverified. Build and lint still running at observation. No production writes or deployment."
+  },
+  "pneus_gbp_v2_acceptance_20261130": {
+    "status": "implemented_previous_ci_passed_extended_regression_pending",
+    "summary": "Pneus GBP v2 private normalization implemented for exact Awin 15236:26513, omitted/blank currency defaults GBP, explicit foreign currency excluded; source prices preserved, no publication rights granted. New import filename binds adapter version to digest prefix, legacy worker and archive replay preserved, unknown version rejected. Worker, compact replay and archive recovery updated. CI on bee8104e610611d183cbe375c5cfd7d5d6bf3503 passed secret checks 46521115168 and quality 46521115223 (lint, native PostgreSQL synthetic, archive tests, build). Extended deterministic GBP replay regression e3e82a2b3cd11cb51b84c7b5bd1e623791e84885: secrets 46521768240 passed, quality 46521767926 in progress at check. Live append_general_awin_feed_chunk definition accepts new filename prefix and metadata at interface level; no transactional GBP fixture executed. Live prior inventory 880422 excluded import records, 21621 distinct historical SKUs, feed list 19490, no authenticated live tyre observations for Pneus. No fresh import, DB mutation or deployment. Next: dedicated transactional acceptance, current feed refresh, rights and exact variant validation, wider retailer GBP policy. Same-digest historical job dedup remains a limitation; no blanket historical rewrite."
+  },
+  "gbp_platform_policy_20261130": {
+    "status": "owner_confirmed_implementation_pending",
+    "summary": "Owner reconfirmed 30 November 2026: AVUQO is UK-first and GBP is the platform-wide operating and customer-facing currency. Apply to all approved retailers, shopping, bargains, tyres, groceries, travel, experiences, delivery/fitting, affiliate revenue and Control Centre financial reporting. For missing currency use GBP where exact UK feed/programme pricing basis is established; preserve raw source and record basis. Never relabel explicit foreign currency; if conversion is supported retain original currency, rate, timestamp and provenance. Currency default does not waive current price, stock, identity, rights, tracking or emergency controls. Extend existing UK currency policy and ingestion paths, not a parallel system. Implementation and tests outstanding."
+  },
+  "tyre_digest_production_install_20261130": {
+    "status": "production_database_installed_public_content_verified",
+    "summary": "30 November 2026: production tyre digest reader optimisation installed as Supabase migration 20261130202556 (repository source 20261130192249; do not replay; reconcile migration history before release). All three readers optimised; anonymous/authenticated execution denied, service_role allowed, original security modes retained. Exact row parity: 49 name results, 49 price-low second-page results, 29 manufacturer facets, 592 size facets; zero differences. Warm candidate plan times 113 ms, 1.22 s, 1.25 s; earlier exact search 3.62 s. Post-install RPC counts 49/29/592; public /tyres/shop?width=205&profile=55&rim=16 rendered 48 source-verified products and /tyres rendered. Extracted content only, not interactive/mobile acceptance. Rollback docs/rollback/20261130_tyre_current_digest_read_plan_rollback.sql at 695680971ca5f0ec35a24acc29f67725cecbc9ba. No application release. Pneus GBP, variant identity, wider catalogue and consolidated release outstanding.",
+    "installed_version": "20261130202556",
+    "repository_version": "20261130192249"
+  },
   "schema_version": 1,
   "project": "AVUQO",
   "as_of_utc": "2026-11-30",
@@ -9,13 +42,13 @@
     "url": "https://www.avuqo.com",
     "platform": "Vercel",
     "project": "avuqo",
-    "deployment_id": "dpl_FwaE9Ke8gTWNnk9g8TxTQ3SpUVvd",
-    "verified_ready_sha": "8c9efa76b07c68da531bb07d387c238d25a19899",
+    "deployment_id": "dpl_7fbdcNQjyoNm8BWQuP2snLXTtVTC",
+    "verified_ready_sha": "5ed419e1f43c2626ce7243c4431887bf8b53dafa",
     "verified_aliases": [
       "www.avuqo.com",
       "avuqo.com"
     ],
-    "verification": "0.5.5 Vercel READY, browser search-to-category navigation and all 25 department links observed. About runtime clock error recorded. 0.5.6 PR #365 consolidated candidate pending production acceptance; prior release evidence retained in active handover.",
+    "verification": "0.5.6 Vercel READY, PR #365 merged; About and four legal pages, legacy sitemap redirect with 214 visible links and Control Centre observed. Tyre price and optional manufacturer queries unavailable. 0.5.7 candidate not released.",
     "status": "verified_at_snapshot_not_live_poll"
   },
   "stack": {
@@ -25,7 +58,7 @@
     "supabase_project_id": "tfoukwcruaamrtgxzshh",
     "local_workdir_windows": "C:\\avuqo"
   },
-  "version_at_snapshot": "0.5.3",
+  "version_at_snapshot": "0.5.6",
   "product_direction": {
     "tagline": "Find what's worth it.",
     "model": "one catalogue for both product comparison and genuine bargain discovery",
@@ -1001,6 +1034,11 @@
     "ci": "pending",
     "production_scheduler": "not applied"
   },
+  "consolidated_057_checkpoint_20261130": {
+    "version": "0.5.7",
+    "status": "candidate_not_deployed",
+    "report": "docs/AVUQO_057_CONSOLIDATED_CHECKPOINT_2026-11-30.md"
+  },
   "consolidated_reliability_20261130": {
     "version": "0.5.6",
     "pr": 365,
@@ -1015,5 +1053,108 @@
     "production": "not applied",
     "plan": "pending",
     "public_inventory": "not verified"
+  },
+  "owner_26_programme_attestation_20261130": {
+    "status": "owner_confirmed_backend_registered",
+    "source": "advertiser-directory (2).csv",
+    "total": 26,
+    "additional": [
+      {
+        "name": "WorldSIM",
+        "id": "104675",
+        "feed_enabled": "no",
+        "scope": "All eligible travel and mobile connectivity plans"
+      },
+      {
+        "name": "Lush Lobster Affiliate Program (UK)",
+        "id": "130141",
+        "feed_enabled": "yes",
+        "scope": "All eligible gifts and retail products"
+      },
+      {
+        "name": "Willow Parking Ltd",
+        "id": "121428",
+        "feed_enabled": "yes",
+        "scope": "All eligible airport parking quotes"
+      },
+      {
+        "name": "Rit Concept",
+        "id": "131305",
+        "feed_enabled": "yes",
+        "scope": "All eligible furniture and soft furnishings"
+      },
+      {
+        "name": "brickzonehub",
+        "id": "121692",
+        "feed_enabled": "no",
+        "scope": "All eligible toys and games"
+      }
+    ],
+    "resolved_ids": {
+      "Simply MOT (UK)": "126889",
+      "Broadband Genie": "12213",
+      "BroadbandCoop & MobileCoop": "30943",
+      "Your Co-op Energy": "86971"
+    },
+    "summary": "Owner confirmed all 26 CSV programmes accepted and authorised for integration on 30 November 2026; 5 new programmes and 4 previously unresolved IDs. Directory feedEnabled is discovery metadata, not observed stock or feed count. Native tyre synthetic acceptance passed CI run 46496184180 job 142121592993 (three success markers). Production performance and new programme feed/source/affiliate/product evidence remain outstanding. Live Supabase reconciliation completed: five new rows, four existing identities updated, 26 distinct IDs, 26 recorded owner publication approvals and 26 accepted memberships independently verified. New source discovery and item-level eligibility remain pending; no app deployment.",
+    "backend_verification": {
+      "programmes": 26,
+      "distinct_ids": 26,
+      "owner_approved": 26,
+      "accepted": 26,
+      "inserted": 5,
+      "updated": 4,
+      "observed_on": "2026-11-30",
+      "product_level_evidence_pending": true
+    }
+  },
+  "pneus_versioned_native_candidate_20261201": {
+    "status": "partial",
+    "summary": "Version-aware staging candidate now aligns 100,000-row limit with worker and validates exact journal/archive/filename/session binding on inserts and updates. Native synthetic migration, idempotency, version isolation, private execute grants, failure rollback and two-session concurrency acceptance are included in the existing CI runner.",
+    "prior_head": "5941a10b685c840f6588f39f9068b30683d7a1ef",
+    "prior_quality_run": 46747146510,
+    "prior_secrets_run": 46747146711,
+    "prior_checks": "Both completed successfully; do not treat as new native fixture acceptance.",
+    "production": "No production mutation or deployment; PR 366 remains draft.",
+    "next": "Verify new native and quality jobs, actual service-role grants and historical binding compatibility before migration installation; archive rotation and supplier replay acceptance remain outstanding."
+  },
+  "pneus_versioned_acceptance_20261201": {
+    "status": "partial",
+    "tested_commit": "756335ffff26fc9eb8ef26acbc92d8b8acef97b4",
+    "quality_run": 46751969528,
+    "secrets_run": 46751969480,
+    "synthetic_native_acceptance": "passed",
+    "production_read_only": {
+      "pneus_jobs": 49,
+      "bad_binding": 0,
+      "max_rows": 20016,
+      "pending": 1,
+      "service_bypass_rls": true,
+      "run_grants": true,
+      "session_grants": true,
+      "job_grants": true,
+      "owner_count": 1
+    },
+    "candidate_changes": "Distinct digest recovery additionally validates journal normalization version before archive download, bounded cron diagnostic, read-only preflight query and regression contract.",
+    "release_policy": "Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.",
+    "next": "Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised."
+  },
+  "pneus_compact_v1_guard_20261202": {
+    "status": "partial",
+    "summary": "Offline normalization pair supported; digest-keyed dormant compact v1 guarded to legacy only. Native test added.",
+    "production": "Unchanged; no cutover or retention.",
+    "next": "CI, durable version-keyed writer, private pending job reconciliation, wider catalogue expansion."
+  },
+  "pneus_terminal_reconciliation_20261202": {
+    "status": "candidate",
+    "archive": "Version-keyed whole-row pooling and synthetic tests committed; CI unverified",
+    "reconciliation": "Terminal exact Pneus repair and committed-row resume implemented; native tests pending",
+    "production": "unchanged",
+    "next": "Native acceptance, read-only preflight, retailer catalogue expansion"
+  },
+  "retail_conversion_native_checkpoint_20261207": {
+    "status": "partial",
+    "summary": "8 December 2026: quality 48166116600 and secrets 48166116814 passed at 71913d0, all nine quality jobs, including isolated legacy drain bridge 147831350279 (git apply and three mocked control-flow tests). Master Product & Build Specification reopened directly from original 26-page PDF, sections Source Registry and Autopilot & Exception Handling pp16–17 checked; p17 visually inspected. In line with exact evidence, retry and audit requirements, conversion RPC now validates single exact allowlisted cohort, UUID/digest, nonempty unique bounded SKU list and all 13 retailer/feed pairs (a54ddee/b130344), rejects exhausted pre-stage time budget and preserves prior valid result on later empty/repeated selection (d8cfa11), regression tests 8655952/02836b1 including SQL matrix consistency. New CI pending. This bounds admission before staging, not an execution timeout on already-started canonical pipeline. Legacy bridge proven only against pinned main with mocked dependencies; approval, deployment and actual drain still outstanding. Prior read-only audit 77 jobs, 1 pending 19,952 rows, no leases/unfinalized attempts and all five migrations absent, not refreshed this batch. Prior verified synthetic benchmark 91.17% conversion latency reduction and 74.39% DB physical storage reduction remain synthetic. No production changes or deletion, no public catalogue count increase. Next: verify new CI, approve and execute coordinated release steps, measure production conversion and recoverability without relaxing rights.",
+    "production": "unchanged"
   }
 }

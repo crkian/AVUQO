@@ -12,7 +12,11 @@ test("scheduled private cohort only selects observed accepted physical retail fe
  assert.match(worker,/membership_status==="accepted"/);
  assert.match(worker,/\.from\("awin_feed_update_observations"\)/);
  assert.match(worker,/freshCutoff=now-48\*3600_000/);
- assert.match(worker,/Number\(o\.listed_products\)<=5000/);
+ assert.match(worker,/\.find\(o=>o\.advertiser_id===pair\.advertiser&&o\.feed_id===pair\.feed\)/);
+ assert.match(worker,/Number\.isSafeInteger\(Number\(observed\.listed_products\)\)/);
+ assert.match(worker,/Number\(observed\.listed_products\)<1\|\|Number\(observed\.listed_products\)>\(largeLush\?20_000:5000\)/);
+ assert.match(worker,/process\.env\.AWIN_AUTO_IMPORT_ENABLED!=="true"/);
+ assert.match(worker,/\.order\("observed_at",\{ascending:false\}\)/);
  for(const pair of ["101445","77952","45747","736","31539"])assert.ok(worker.includes(pair));
  for(const restricted of ["12715","15236","3496","128157","118401"])
   assert.doesNotMatch(worker,new RegExp('advertiser:"'+restricted+'"'));
@@ -43,7 +47,7 @@ test("existing owner-protected Run Now can invoke rotation without accepting raw
  assert.match(owner,/role\?\.role!=="owner"/);
  assert.match(owner,/Same origin required/);
  assert.match(ui,/Try another accepted retail feed/);
- assert.match(ui,/setRotationStep\(v=>\(v\+1\)%10\)/);
+ assert.match(ui,/setRotationStep\(v=>\(v\+1\)%12\)/);
  assert.match(owner,/url\.searchParams\.set\("offset",String\(step\)\)/);
  assert.match(owner,/Number\.isSafeInteger\(step\)/);
  assert.match(ui,/advertiser .* \/ feed /);
@@ -70,4 +74,26 @@ test("failed private stage discloses only vetted header names and true parsed ro
  assert.match(importer,/parsed_rows:rows\.length/);
  assert.match(importer,/no_database_writes:true,no_publication:true/);
  assert.doesNotMatch(importer,/safeHeaderNames=preflight&&header/);
+});
+
+test("resumable rotation preserves progress and owner can select both Craft Buddy feeds",()=>{
+ assert.ok(worker.includes('result.status===202&&body.status==="private_import_resumable"?"private_rotation_resumable"'));
+ assert.ok(worker.includes("saved_records:safeCount(body.saved_records"));
+ assert.ok(owner.includes('craftbuddy_standard:["45747","109997"]'));
+ assert.ok(ui.includes('["craftbuddy_standard","Craft Buddy · Awin standard"]'));
+ const outcome=readFileSync("lib/awin/private-cron-outcome.ts","utf8");
+ assert.ok(outcome.includes('"private_rotation_resumable"'));
+ assert.ok(outcome.includes('"google_retail_feed_identity_mismatch"'));
+});
+
+test("owner compact measurement stays on exact allowlisted read-only preflight",()=>{
+ assert.match(owner,/const isCompact=!!pair&&action==="compact"/);
+ assert.match(owner,/url\.searchParams\.set\("mode",isCompact\?"preflight":action!\)/);
+ assert.match(owner,/if\(isCompact\)url\.searchParams\.set\("compact_measurement","1"\)/);
+ assert.match(owner,/r\.ok&&src\.no_database_writes===true&&src\.no_publication===true/);
+ assert.match(owner,/m\.exact_reconstruction===true&&m\.no_database_writes===true&&m\.retention_authorized===false/);
+ assert.match(owner,/safe\.compact_physical_storage_verified=false/);
+ assert.match(ui,/\["preflight","compact","stage"\]/);
+ assert.match(ui,/!task\.endsWith\("_compact"\)/);
+ assert.match(ui,/not physical storage savings/);
 });

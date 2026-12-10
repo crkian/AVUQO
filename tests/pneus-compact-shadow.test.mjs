@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {gzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
-import {replayPneusSnapshot,restorePneusRow,comparePneusSnapshots,buildPneusShadowLedger,restorePneusLedgerSnapshot,pneusCanonicalWriterBatches} from "../lib/awin/pneus-compact-shadow.mjs";
+import {replayPneusSnapshot,restorePneusRow,comparePneusSnapshots,buildPneusShadowLedger,restorePneusLedgerSnapshot,pneusCanonicalWriterBatches,buildPneusNormalizationPair,restorePneusNormalizationPair,buildPneusCompactFirstSnapshot,restorePneusCompactFirstSnapshot,pneusCompactFirstSqlBatches} from "../lib/awin/pneus-compact-shadow.mjs";
 import {preparePneusPrivateBatch} from "../lib/awin/pneus-online-private.ts";
 const header=["merchant_id","merchant_product_id","product_name","search_price","in_stock",
  "last_updated","description","delivery_cost","aw_deep_link"];
@@ -111,4 +111,78 @@ test("canonical writer transport preserves fingerprints and all memberships acro
  }
  s.contents.get(s.members.get("sku-0").contentHash).title="corrupted";
  assert.throws(()=>Array.from(pneusCanonicalWriterBatches(s)),/shadow_payload_mismatch/);
+});
+
+test("GBP v2 replay preserves original snapshot digest and legacy normalization",async()=>{
+ const rows=[row("gbp-1"),row("gbp-2","91.25")];
+ const source=input(rows);
+ const legacy=await replayPneusSnapshot(source);
+ const current=await replayPneusSnapshot({...source,normalizationVersion:"gbp_v2"});
+ assert.equal(current.sha256,legacy.sha256);
+ assert.equal(current.excluded,0);
+ assert.equal(legacy.excluded,2);
+ for(const sku of current.members.keys()){
+  const result=restorePneusRow(current,sku);
+  assert.equal(result.currency,"GBP");
+  assert.equal(result.status,"review");
+  assert.equal(result.metadata.currency_source,"pneus_uk_programme_gbp_private_only");
+  assert.equal(result.metadata.source_currency_explicit,false);
+  assert.equal(result.metadata.release_approved,false);
+  assert.equal(result.metadata.source_image_rights_confirmed,false);
+  assert.equal(restorePneusRow(legacy,sku).currency,"");
+ }
+ assert.deepEqual(await replayPneusSnapshot({...source,normalizationVersion:"gbp_v2"}),current);
+ await assert.rejects(replayPneusSnapshot({...source,normalizationVersion:"unknown"}),/invalid_shadow_normalization_version/);
+});
+
+test("same physical archive independently restores legacy and GBP normalization without price deltas",async()=>{
+ const i=input([row("same"),row("other","92.00")]);
+ const legacy=await replayPneusSnapshot(i),current=await replayPneusSnapshot({...i,normalizationVersion:"gbp_v2"});
+ const pair=JSON.parse(JSON.stringify(buildPneusNormalizationPair(legacy,current)));
+ assert.equal(pair.retentionAuthorized,false);
+ assert.equal(pair.snapshots[0].sha256,pair.snapshots[1].sha256);
+ for(const original of [legacy,current]){
+  const restored=restorePneusNormalizationPair(pair,original.normalizationVersion);
+  for(const sku of original.members.keys())assert.deepEqual(restorePneusRow(restored,sku),restorePneusRow(original,sku));
+ }
+ assert.throws(()=>comparePneusSnapshots(legacy,current),/shadow_cross_version_comparison/);
+ assert.throws(()=>buildPneusNormalizationPair(current,legacy),/shadow_normalization_pair_invalid/);
+ const tampered=structuredClone(pair);tampered.snapshots[1].members[0][0]="wrong-sku";
+ assert.throws(()=>restorePneusNormalizationPair(tampered,"gbp_v2"),/shadow_normalization_membership_mismatch/);
+ const corrupted=structuredClone(pair);corrupted.snapshots[1].excluded++;
+ assert.throws(()=>restorePneusNormalizationPair(corrupted,"legacy"),/shadow_exclusion_count_mismatch/);
+});
+
+test("compact-first artifact restores every SKU without legacy SQL rows",async()=>{
+ const rows=Array.from({length:251},(_,i)=>row("sku-"+i));
+ rows[250]=row("sku-250","92.00");
+ for(const normalizationVersion of ["legacy","gbp_v2"]){
+  const original=await replayPneusSnapshot({...input(rows),normalizationVersion});
+  const {artifact,metrics}=buildPneusCompactFirstSnapshot(original);
+  assert.equal(artifact.retentionAuthorized,false);
+  assert.equal(metrics.memberCount,251);
+  assert.equal(metrics.contentCount,1);
+  assert.equal(metrics.observationCount,2);
+  assert.ok(metrics.serializedCompactBytes<metrics.logicalFullRowBytes);
+  const restored=restorePneusCompactFirstSnapshot(JSON.parse(JSON.stringify(artifact)));
+  for(const sku of original.members.keys())assert.deepEqual(restorePneusRow(restored,sku),restorePneusRow(original,sku));
+  const corrupt=structuredClone(artifact);corrupt.contents[0][1].title="tampered";
+  assert.throws(()=>restorePneusCompactFirstSnapshot(corrupt),/shadow_payload_mismatch/);
+  const missing=structuredClone(artifact);missing.members.pop();
+  assert.throws(()=>restorePneusCompactFirstSnapshot(missing),/invalid_shadow_manifest/);
+  const duplicate=structuredClone(artifact);duplicate.members.push(duplicate.members[0]);
+  assert.throws(()=>restorePneusCompactFirstSnapshot(duplicate),/duplicate_shadow_ledger_key/);
+  assert.throws(()=>restorePneusCompactFirstSnapshot({...artifact,retentionAuthorized:true}),/invalid_compact_first_artifact/);
+ }
+});
+
+test("compact SQL transport restores exact rows in bounded batches and fails before emitting corrupt artifacts",async()=>{
+ const original=await replayPneusSnapshot({...input(Array.from({length:251},(_,i)=>row("sql-sku-"+i))),normalizationVersion:"gbp_v2"});
+ const {artifact}=buildPneusCompactFirstSnapshot(original);
+ const batches=Array.from(pneusCompactFirstSqlBatches(artifact));
+ assert.deepEqual(batches.map(b=>b.length),[250,1]);
+ for(const b of batches)assert.ok(Buffer.byteLength(JSON.stringify(b))<=4*1024*1024);
+ assert.deepEqual(batches.flat(),Array.from(original.members.keys(),sku=>restorePneusRow(original,sku)));
+ const tampered=structuredClone(artifact);tampered.members.pop();
+ assert.throws(()=>pneusCompactFirstSqlBatches(tampered).next(),/invalid_shadow_manifest/);
 });

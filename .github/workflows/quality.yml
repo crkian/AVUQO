@@ -15,6 +15,103 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  shopping_checkpoint_native:
+    name: Shopping checkpoint native CTE acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run disposable local checkpoint fixture
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_shopping_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS -u PGPASSWORD PGHOST=/var/run/postgresql PGDATABASE=avuqo_shopping_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/shopping-checkpoint-local-acceptance.sql
+
+  retail_subcategory_native:
+    name: Exact subcategory native PostgreSQL acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Start preinstalled local PostgreSQL
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres pg_isready -h /var/run/postgresql
+      - name: Run disposable local PostgreSQL fixture
+        run: |
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_retail_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE PGHOST=/var/run/postgresql PGDATABASE=avuqo_retail_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/retail-subcategory-local-acceptance.sql
+
+  pneus_legacy_drain:
+    name: Legacy Pneus capture drain bridge acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d798314356f01cc20f64e5a9d45d78ec69fe07bd
+          path: legacy-drain-base
+          persist-credentials: false
+      - name: Verify exact legacy patch and mocked worker control flow
+        run: |
+          git -C legacy-drain-base apply --check "$PWD/docs/release/pneus-legacy-capture-drain.patch"
+          git -C legacy-drain-base apply "$PWD/docs/release/pneus-legacy-capture-drain.patch"
+          node --test tests/pneus-legacy-capture-drain.test.mjs
+
+  retail_conversion_native:
+    name: Exact retail conversion native PostgreSQL acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run disposable exact retail conversion fixture
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_conversion_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS PGHOST=/var/run/postgresql PGDATABASE=avuqo_conversion_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/retail-conversion-local-acceptance.sql
+
+  universal_compact_native:
+    name: Universal compact native PostgreSQL acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run disposable local compact fixture
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_universal_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/universal-compact-local-acceptance.sql
+
+      - name: Verify simultaneous exact retry in two PostgreSQL sessions
+        run: sudo -u postgres bash tests/fixtures/universal-compact-concurrency.sh
+      - name: Rehearse independent compact backup and restore
+        run: sudo -u postgres bash tests/fixtures/universal-compact-backup-restore.sh
+      - name: Verify lean scoped transactional candidate
+        run: sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/lean-compact-local-acceptance.sql
+
+      - name: Verify trusted archive registry and exact chunk admission
+        run: sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/lean-archive-local-acceptance.sql
+
+      - name: Verify independent lean backup and restore
+        run: sudo -u postgres bash tests/fixtures/lean-compact-backup-restore.sh
+
+      - name: Verify concurrent exact lean import retry
+        run: sudo -u postgres bash tests/fixtures/lean-compact-concurrency.sh
+
+      - name: Measure synthetic physical compact storage and verify all recovered records
+        run: sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS PGHOST=/var/run/postgresql PGDATABASE=avuqo_universal_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/universal-compact-physical-benchmark.sql
+
   deployment_filter:
     name: Deployment filter safety tests
     runs-on: ubuntu-latest
@@ -38,7 +135,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - run: node --experimental-strip-types --test tests/pneus-compact-shadow.test.mjs tests/pneus-snapshot-recovery.test.mjs tests/portfolio-feed-order.test.mjs tests/awin-portfolio-private-rotation.test.mjs tests/awin-cadbury-uk-gbp-private.test.mjs tests/public-product-route-http-404.test.mjs
+      - run: node --experimental-strip-types --test tests/compact-payload.test.mjs tests/compact-adapters.test.mjs tests/compact-resume.test.mjs tests/compact-quality-gateway.test.mjs tests/compact-awin-measurement.test.mjs tests/compact-historical-replay.test.mjs tests/compact-nested-ingestion.test.mjs tests/compact-retention-gate.test.mjs tests/compact-archive-evidence.test.mjs tests/compact-archive-stage.test.mjs tests/compact-private-storage.test.mjs tests/compact-lifecycle-cost.test.mjs tests/pneus-compact-shadow.test.mjs tests/pneus-verified-archive.test.mjs tests/pneus-compact-resume.test.mjs tests/pneus-compact-catalogue-reader.test.mjs tests/pneus-compact-conversion-step.test.mjs tests/pneus-compact-conversion-evidence.test.mjs tests/pneus-compact-private-assessment-worker.test.mjs tests/pneus-compact-capture-route.test.mjs tests/pneus-snapshot-recovery.test.mjs tests/portfolio-feed-order.test.mjs tests/awin-portfolio-private-rotation.test.mjs tests/awin-cadbury-uk-gbp-private.test.mjs tests/public-product-route-http-404.test.mjs
 
   lint:
     name: Lint
@@ -54,6 +151,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Shopping checkpoint and chronological retail migration contracts
+        run: node --test tests/shopping-publication-checkpoint-candidate.test.mjs tests/retail-conversion-chronological-replay.test.mjs
       - name: Enforce versioned project register
         run: node scripts/check-project-register.mjs
         env:
@@ -144,7 +243,7 @@ jobs:
       - name: eBay signed deletion runtime crypto and network-mock acceptance
         run: node --test tests/ebay-deletion-signature-runtime.test.mjs
       - name: Public eBay UK EPN partner searches without fabricated offers
-        run: node --experimental-strip-types --test tests/ebay-epn-public-search.test.mjs
+        run: node --experimental-strip-types --test tests/ebay-epn-public-search.test.mjs tests/ebay-current-no-persist-safety.test.mjs
       - name: Saved, Watches and shared-list offer links
         run: node --test tests/deal-links.test.mjs
       - name: Fresh private Awin to held canonical pipeline, and atomic exact-draft release
@@ -157,6 +256,9 @@ jobs:
         run: node --experimental-strip-types --test tests/awin-identity-distinct-skus.test.mjs
       - name: Exact authenticated Awin feed to draft and held canonical offers
         run: node --experimental-strip-types --test tests/awin-live-private-to-canonical.test.mjs
+      - name: Exact retail conversion coverage and category navigation
+        run: node --experimental-strip-types --test tests/awin-exact-conversion-window.test.mjs tests/retail-exact-subcategory.test.mjs
+
       - name: Consolidated supplier and shopping regression tests
         run: node --experimental-strip-types --test tests/awin-recheck-budget.test.mjs tests/consolidated-supplier-shopping.test.mjs tests/partner-quote-journeys.test.mjs tests/supplier-schema-expansion.test.mjs tests/tyre-targeted-discovery.test.mjs tests/full-range-scale.test.mjs tests/shopping-balanced-admission-capacity.test.mjs
       - name: Owner first Awin live SKU price-and-score approval queue
