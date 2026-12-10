@@ -362,6 +362,48 @@ begin
 end $conversion_receipts$;
 rollback;
 \echo PNEUS_COMPACT_CONVERSION_RECEIPTS_PASS
+\ir ../../docs/sql/pneus_compact_private_assessment_transport_candidate.sql
+begin;
+do $assessment_acl$
+begin
+ if has_function_privilege('anon','public.next_pneus_private_assessment()','execute')
+ or has_function_privilege('authenticated','public.commit_pneus_private_assessment(text,text,integer,text,integer,jsonb)','execute')
+ or has_function_privilege('authenticated','avuqo_compact_shadow.service_next_private_assessment()','execute')
+ or has_function_privilege('service_role','avuqo_compact_shadow.commit_private_conversion_page(text,text,integer,text,integer,jsonb)','execute')
+ or has_table_privilege('service_role','avuqo_compact_shadow.conversion_page_receipts','select')
+ or not has_function_privilege('service_role','public.next_pneus_private_assessment()','execute')
+ then raise exception 'assessment transport privilege mismatch'; end if;
+end $assessment_acl$;
+set local role service_role;
+do $assessment_transport$
+declare d text:=repeat('c',64); w jsonb; a jsonb; b jsonb; result jsonb;
+begin
+ w:=public.next_pneus_private_assessment();
+ if w->'manifest'->>'digest' is distinct from d or w->'manifest'->>'expected_rows' is distinct from '2'
+ or w->'checkpoint'->>'revision' is distinct from '0' then raise exception 'assessment discovery mismatch'; end if;
+ a:=jsonb_build_object('digest',d,'version','gbp_v2','sku','a','disposition','held','reasons',jsonb_build_array('fresh_observation_required'),'publication_approved',false);
+ b:=a||'{"sku":"b"}'::jsonb;
+ if not exists(select 1 from public.pneus_compact_private_read(d,'gbp_v2','',1) where sku='a') then raise exception 'assessment source read mismatch'; end if;
+ result:=public.commit_pneus_private_assessment(d,'gbp_v2',0,'',0,jsonb_build_array(a));
+ if result->>'status' is distinct from 'committed' or result->>'held' is distinct from '1' then raise exception 'assessment commit mismatch'; end if;
+ w:=public.next_pneus_private_assessment();
+ if w->'checkpoint'->>'after' is distinct from 'a' or w->'checkpoint'->>'revision' is distinct from '1' then raise exception 'assessment resume mismatch'; end if;
+ result:=public.commit_pneus_private_assessment(d,'gbp_v2',0,'',0,jsonb_build_array(a));
+ if result->>'status' is distinct from 'conflict' then raise exception 'assessment stale revision accepted'; end if;
+ result:=public.commit_pneus_private_assessment(d,'gbp_v2',1,'a',1,jsonb_build_array(b));
+ if result->>'processed' is distinct from '2' then raise exception 'assessment completion mismatch'; end if;
+ if public.next_pneus_private_assessment()->'manifest'->>'digest' = d then raise exception 'completed assessment rediscovered'; end if;
+end $assessment_transport$;
+reset role;
+do $assessment_durable$
+begin
+ if (select sum(row_count) from avuqo_compact_shadow.conversion_page_receipts where digest=repeat('c',64)) is distinct from 2::bigint
+ or exists(select 1 from public.feed_import_records) then raise exception 'assessment durable outcome mismatch'; end if;
+end $assessment_durable$;
+rollback;
+\echo PNEUS_COMPACT_PRIVATE_ASSESSMENT_TRANSPORT_PASS
+drop function public.next_pneus_private_assessment();
+drop function public.commit_pneus_private_assessment(text,text,integer,text,integer,jsonb);
 drop function public.pneus_compact_private_read(text,text,text,integer);
 drop table storage.buckets;
 \echo PNEUS_COMPACT_PRIVATE_READER_PASS
