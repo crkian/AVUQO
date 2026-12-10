@@ -218,6 +218,74 @@ begin
  if exists(select 1 from public.feed_import_records) then raise exception 'unexpected legacy staging rows'; end if;
 end $capture_no_legacy$;
 rollback;
+-- Exercise the service-only catalogue reader against the durable sealed c snapshot.
+create table storage.buckets(id text primary key,public boolean not null);
+insert into storage.buckets values('awin-bulk-private-snapshots',false);
+\ir ../../docs/sql/pneus_compact_private_reader_candidate.sql
+begin;
+do $reader_acl$
+begin
+ if has_function_privilege('anon','public.pneus_compact_private_read(text,text,text,integer)','execute')
+ or has_function_privilege('authenticated','public.pneus_compact_private_read(text,text,text,integer)','execute')
+ or has_function_privilege('anon','avuqo_compact_shadow.service_compact_read(text,text,text,integer)','execute')
+ or has_function_privilege('authenticated','avuqo_compact_shadow.service_compact_read(text,text,text,integer)','execute')
+ or not has_function_privilege('service_role','public.pneus_compact_private_read(text,text,text,integer)','execute')
+ or has_table_privilege('service_role','avuqo_compact_shadow.versioned_row_payloads','select')
+ then raise exception 'reader privilege mismatch'; end if;
+end $reader_acl$;
+insert into storage.objects values('awin-bulk-private-snapshots','pneus-online/15236/26513/'||repeat('e',64)||'.csv.gz');
+select avuqo_compact_shadow.begin_compact_first(repeat('e',64),'gbp_v2',1,0,now());
+set local role service_role;
+do $reader$
+declare d text:=repeat('c',64); a jsonb; b jsonb;
+begin
+ select payload into strict a from public.pneus_compact_private_read(d,'gbp_v2','',1);
+ select payload into strict b from public.pneus_compact_private_read(d,'gbp_v2','a',1);
+ if a->>'merchant_product_id' is distinct from 'a' or b->>'merchant_product_id' is distinct from 'b'
+ or (a-'merchant_product_id') is distinct from (b-'merchant_product_id')
+ or a->>'price' is distinct from '89.99'
+ or exists(select 1 from public.pneus_compact_private_read(d,'gbp_v2','b',1))
+ then raise exception 'reader pagination or exact reconstruction failed'; end if;
+ begin
+  perform public.pneus_compact_private_read(d,'legacy');
+  raise exception 'legacy version accepted';
+ exception when check_violation then null; end;
+ begin
+  perform public.pneus_compact_private_read(d,'gbp_v2','',251);
+  raise exception 'unbounded page accepted';
+ exception when check_violation then null; end;
+ begin
+  perform public.pneus_compact_private_read(repeat('e',64),'gbp_v2');
+  raise exception 'unsealed snapshot accepted';
+ exception when check_violation then null; end;
+end $reader$;
+reset role;
+update storage.buckets set public=true;
+set local role service_role;
+do $public_bucket$
+begin
+ begin
+  perform public.pneus_compact_private_read(repeat('c',64),'gbp_v2');
+  raise exception 'public bucket accepted';
+ exception when check_violation then null; end;
+end $public_bucket$;
+reset role;
+rollback;
+begin;
+delete from storage.objects where name='pneus-online/15236/26513/'||repeat('c',64)||'.csv.gz';
+set local role service_role;
+do $missing_archive$
+begin
+ begin
+  perform public.pneus_compact_private_read(repeat('c',64),'gbp_v2');
+  raise exception 'missing archive accepted';
+ exception when check_violation then null; end;
+end $missing_archive$;
+reset role;
+rollback;
+drop function public.pneus_compact_private_read(text,text,text,integer);
+drop table storage.buckets;
+\echo PNEUS_COMPACT_PRIVATE_READER_PASS
 drop function public.next_pneus_compact_capture();
 drop function public.register_pneus_compact_capture(text,integer,integer);
 drop function public.pneus_compact_private_write(text,text,text,jsonb,integer,integer,integer,timestamptz);
