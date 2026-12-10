@@ -47,3 +47,16 @@ test("No production mutations or customer-row scans exist in topology check",()=
  assert.doesNotMatch(sql,/\b(?:insert\s+into|update\s+public\.|delete\s+from|alter\s+table|truncate\s+|grant\s+|revoke\s+|drop\s+table)/i);
  assert.doesNotMatch(sql,/from\s+public\.(?:ebay_deletion_receipts|ebay_account_item_links)/i);
 });
+
+test("portable production definition gate precedes migration replay",()=>{
+ const sql=read("scripts/ebay-scoped-definition-portable-readonly.sql");
+ const baseline=read("tests/fixtures/ebay-production-portable-fingerprints-2026-12-10.tsv").trim().split("\n");
+ assert.equal(baseline.length,20);
+ assert.equal(new Set(baseline.map(row=>row.split("|")[0])).size,20);
+ for(const row of baseline)assert.match(row,/^[a-z_]+\|[0-9]+\|[a-f0-9]{32}$/);
+ assert.match(sql,/pg_get_userbyid\(role_oid\)/);
+ assert.doesNotMatch(sql,/p\.polroles::text/);
+ assert.match(replay,/search_path=pg_catalog -c default_transaction_read_only=on/);
+ assert.ok(replay.indexOf("EBAY_PORTABLE_DEFINITION_BASELINE_MATCH")<replay.indexOf('mapfile -t nine'));
+ assert.match(replay,/FAIL: restored scoped definitions differ/);
+});
