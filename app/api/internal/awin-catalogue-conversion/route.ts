@@ -78,7 +78,8 @@ export async function GET(request:NextRequest){
   state:http===200?"completed":"rejected",outcome_code:status,http_status:http,
   finished_at:new Date().toISOString(),duration_ms:Math.min(3600000,Date.now()-start),
   advertiser_id:processedFeeds.size===1?cohort?.advertiser??null:null,feed_id:processedFeeds.size===1?cohort?.feed??null:null,
-  live_verified_rows:selected,canonical_accepted:accepted
+  live_verified_rows:selected,canonical_accepted:accepted,
+  ...(process.env.PNEUS_COMPACT_PRIVATE_ASSESSMENT_ENABLED==="true"?{pneus_private_assessment:privateAssessment}:{} )
  }).eq("id",attempt).eq("state","started");
  if(finishError)return reply({status:"conversion_audit_unavailable"},503);
  return reply({status,selected,eligible,canonical_accepted:accepted,canonical_rejected:rejected,feeds_processed:processedFeeds.size,private_assessment:privateAssessment,no_direct_publication:true},http);
