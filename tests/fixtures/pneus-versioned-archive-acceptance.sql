@@ -319,6 +319,49 @@ begin
 end $conversion_checkpoint$;
 rollback;
 \echo PNEUS_COMPACT_CONVERSION_CHECKPOINT_PASS
+\ir ../../docs/sql/pneus_compact_private_conversion_receipts_candidate.sql
+begin;
+do $conversion_receipts$
+declare d text:=repeat('c',64); a jsonb; b jsonb; result jsonb; cp jsonb;
+begin
+ if has_table_privilege('service_role','avuqo_compact_shadow.conversion_page_receipts','insert')
+ or has_function_privilege('service_role','avuqo_compact_shadow.commit_private_conversion_page(text,text,integer,text,integer,jsonb)','execute')
+ or has_function_privilege('anon','avuqo_compact_shadow.commit_private_conversion_page(text,text,integer,text,integer,jsonb)','execute')
+ or has_function_privilege('authenticated','avuqo_compact_shadow.commit_private_conversion_page(text,text,integer,text,integer,jsonb)','execute')
+ then raise exception 'receipt privilege leakage'; end if;
+ a:=jsonb_build_object('digest',d,'version','gbp_v2','sku','a','disposition','private_candidate','reasons','[]'::jsonb,'publication_approved',false);
+ b:=a||'{"sku":"b","disposition":"held","reasons":["fresh_observation_required"]}'::jsonb;
+ cp:=avuqo_compact_shadow.lock_conversion_checkpoint(d,'gbp_v2');
+ begin
+  perform avuqo_compact_shadow.commit_private_conversion_page(d,'gbp_v2',0,'',0,jsonb_build_array(b));
+  raise exception 'skipped receipt accepted';
+ exception when check_violation then null; end;
+ begin
+  perform avuqo_compact_shadow.commit_private_conversion_page(d,'gbp_v2',0,'',0,jsonb_build_array(a||'{"publication_approved":true}'));
+  raise exception 'public approval accepted';
+ exception when check_violation then null; end;
+ begin
+  perform avuqo_compact_shadow.commit_private_conversion_page(d,'gbp_v2',0,'',0,jsonb_build_array(a));
+  raise exception 'synthetic downstream failure' using errcode='23514';
+ exception when check_violation then null; end;
+ if exists(select 1 from avuqo_compact_shadow.conversion_page_receipts) or avuqo_compact_shadow.lock_conversion_checkpoint(d,'gbp_v2') is distinct from cp then raise exception 'receipt rollback mismatch'; end if;
+ result:=avuqo_compact_shadow.commit_private_conversion_page(d,'gbp_v2',0,'',0,jsonb_build_array(a));
+ if result->>'status' is distinct from 'committed' or result->>'private_candidates' is distinct from '1' then raise exception 'first receipt failed'; end if;
+ result:=avuqo_compact_shadow.commit_private_conversion_page(d,'gbp_v2',0,'',0,jsonb_build_array(a));
+ if result->>'status' is distinct from 'conflict' then raise exception 'duplicate receipt accepted'; end if;
+ result:=avuqo_compact_shadow.commit_private_conversion_page(d,'gbp_v2',1,'a',1,jsonb_build_array(b));
+ if result->>'held' is distinct from '1' or result->>'processed' is distinct from '2' then raise exception 'terminal receipt mismatch'; end if;
+ if (select sum(row_count) from avuqo_compact_shadow.conversion_page_receipts where digest=d) is distinct from 2::bigint
+ or (select sum(held_count) from avuqo_compact_shadow.conversion_page_receipts where digest=d) is distinct from 1::bigint
+ or avuqo_compact_shadow.lock_conversion_checkpoint(d,'gbp_v2')->>'complete' is distinct from 'true' then raise exception 'receipt count mismatch'; end if;
+ begin
+  update avuqo_compact_shadow.conversion_page_receipts set held_count=0 where digest=d;
+  raise exception 'mutable receipt accepted';
+ exception when check_violation then null; end;
+ if exists(select 1 from public.feed_import_records) then raise exception 'legacy rows created'; end if;
+end $conversion_receipts$;
+rollback;
+\echo PNEUS_COMPACT_CONVERSION_RECEIPTS_PASS
 drop function public.pneus_compact_private_read(text,text,text,integer);
 drop table storage.buckets;
 \echo PNEUS_COMPACT_PRIVATE_READER_PASS
