@@ -18,7 +18,10 @@ test("department vocabulary is exact, distinct and available without page stock"
  assert.equal(knownRetailSubcategory("tech","Furniture"),"");
  assert.deepEqual(retailSubcategories("unknown"),[]);
  const page=readFileSync("app/shop/retail/page.tsx","utf8");
- assert.ok(page.includes('name="subcategory" defaultValue={data.subcategory}'));
+ const filters=readFileSync("app/shop/retail/DepartmentFilters.tsx","utf8");
+ assert.ok(page.includes("initialSubcategory={data.subcategory}"));
+ assert.ok(filters.includes('name="subcategory" value={selection.subcategory}'));
+ assert.ok(filters.includes('setSelection({department:e.target.value,subcategory:""})'));
  assert.ok(page.includes("subcategory:data.subcategory"));
 });
 
@@ -27,7 +30,10 @@ test("unknown department never silently expands to the all-retailer catalogue",(
  assert.match(app,/const invalidDepartment=typeof rawDepartment==="string"&&rawDepartment.length>0&&!department/);
  assert.ok(app.indexOf("if(invalidDepartment)return")<app.indexOf('db.rpc("shopping_catalogue_subcategory_page_ids"'));
  const page=readFileSync("app/shop/retail/page.tsx","utf8");
- assert.match(page,/Unavailable department filter/);
+ assert.match(page,/initialDepartment=\{data.department\}/);
+ const filters=readFileSync("app/shop/retail/DepartmentFilters.tsx","utf8");
+ assert.match(filters,/Unavailable department filter/);
+ assert.match(filters,/value=\{selection.department\}/);
  const shelf=readFileSync("components/shopping/ShoppingDepartmentShelf.tsx","utf8");
  for(const slug of ["home","toys-games"])assert.ok(shelf.includes('/shop/retail?department='+slug));
 });
