@@ -4,7 +4,7 @@ import {createAdminClient} from "../../../../lib/supabase/admin";
 import {sourceIngestionFailures,evaluateSourceControls} from "../../../../lib/pipeline/source-readiness";
 import {autoReleaseEligibleAwinOffers} from "../../../../lib/awin/auto-first-publication";
 import {POST as runPrivateImport} from "../awin-auto-import/route";
-import {selectPortfolioFeed} from "../../../../lib/awin/portfolio-feed-order";
+import {selectPortfolioFeed,needsRitCapacityPreflight} from "../../../../lib/awin/portfolio-feed-order";
 import {recordPrivateCronAttempt} from "../../../../lib/awin/private-cron-recorder";
 
 export const maxDuration=300;
@@ -103,7 +103,7 @@ async function runRotation(request:NextRequest,attemptId:string){
  // Choose the least recently attempted eligible feed using the durable journal.
  // Offset is limited to owner diagnostics; failing feeds do not starve others.
  const histories=await Promise.all(available.map(pair=>db.from("awin_private_cron_attempts")
-  .select("advertiser_id,feed_id,started_at").eq("job_key","portfolio_rotation")
+  .select("advertiser_id,feed_id,started_at,outcome_code").eq("job_key","portfolio_rotation")
   .eq("advertiser_id",pair.advertiser).eq("feed_id",pair.feed)
   .order("started_at",{ascending:false}).limit(1)));
  const historyError=histories.find(result=>result.error)?.error;
@@ -115,7 +115,7 @@ async function runRotation(request:NextRequest,attemptId:string){
   .update({advertiser_id:selected.advertiser,feed_id:selected.feed}).eq("id",attemptId)
   .eq("state","started").select("id").maybeSingle();
  if(bindingError||!bound)return reply({status:"portfolio_attempt_binding_failed",private_only:true,no_publication:true},503);
- const preflightOnly=selected.advertiser==="130141"&&selected.feed==="F4553"&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true";
+ const preflightOnly=selected.advertiser==="130141"&&selected.feed==="F4553"&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true"||needsRitCapacityPreflight(selected,attempts);
  const url=new URL("/api/internal/awin-auto-import",request.url);
  url.searchParams.set("mode",preflightOnly?"preflight":"stage");
  url.searchParams.set("advertiser_id",selected.advertiser);
