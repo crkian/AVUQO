@@ -414,7 +414,7 @@ async function runPrivatePneus(){
     return response({error:"private_job_registry_unavailable"},503);
    const legacy=await pendingQuery(jobColumns);
    if(legacy.error)return response({error:"private_job_registry_unavailable"},503);
-   pending=(legacy.data??[]).map(row=>({...row,normalization_version:"legacy"})) as unknown as Job[];
+   pending=(legacy.data as unknown as Omit<Job,"normalization_version">[]|null ?? []).map(row=>({...row,normalization_version:"legacy"}));
    legacyDrain=true;
   }
   if(pending?.[0]){
