@@ -398,20 +398,35 @@ async function runPrivatePneus(){
   if(gate!=="ready")return response({status:"blocked",reason:gate,
     private_only:true,no_database_writes:true,no_product_downloads:true});
   stage="job_lookup";
-  const {data:pending,error}=await db.from("awin_bulk_import_jobs")
-   .select("id,state,private_import_id,validated_total,snapshot_sha256,snapshot_object_key,next_sequence,committed_rows,lease_expires_at,normalization_version")
+  const jobColumns="id,state,private_import_id,validated_total,snapshot_sha256,snapshot_object_key,next_sequence,committed_rows,lease_expires_at";
+  const pendingQuery=(columns:string)=>db.from("awin_bulk_import_jobs").select(columns)
    .eq("advertiser_id",PNEUS_ADVERTISER_ID).eq("feed_id",PNEUS_FEED_ID)
    .in("state",["snapshot_ready","running","retryable"])
    .order("created_at",{ascending:true}).limit(1);
-  if(error)return response({error:"private_job_registry_unavailable"},503);
+  const versioned=await pendingQuery(jobColumns+",normalization_version");
+  let pending=versioned.data as unknown as Job[]|null;
+  let legacyDrain=false;
+  if(versioned.error){
+   // Only a missing column on the fixed projection permits drain-only recovery.
+   // Never downgrade on permission, network, timeout or unknown errors.
+   if(versioned.error.code!=="42703"||!versioned.error.message?.includes("normalization_version")||
+    process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED!=="true")
+    return response({error:"private_job_registry_unavailable"},503);
+   const legacy=await pendingQuery(jobColumns);
+   if(legacy.error)return response({error:"private_job_registry_unavailable"},503);
+   pending=(legacy.data as unknown as Omit<Job,"normalization_version">[]|null ?? []).map(row=>({...row,normalization_version:"legacy"}));
+   legacyDrain=true;
+  }
   if(pending?.[0]){
-   const job=pending[0] as Job;
+   const job=pending[0];
    if(job.state==="running"&&job.lease_expires_at&&new Date(job.lease_expires_at)>new Date())
     return response({status:"already_running",private_only:true});
    stage="resume_snapshot";
    const result=await processSnapshot(db,job,started);
    return response(result);
   }
+  // A missing versioned schema may drain existing legacy jobs only.
+  if(legacyDrain)return response({status:"pneus_new_capture_paused",private_only:true,no_publication:true,no_product_downloads:true});
   // Compact capture pilot: the legacy capture circuit breaker must remain on.
   // Never fall back to full-row capture, even when the compact queue is empty.
   if(process.env.PNEUS_COMPACT_CAPTURE_RECOVERY_ENABLED==="true"||process.env.PNEUS_COMPACT_CAPTURE_ENABLED==="true"){

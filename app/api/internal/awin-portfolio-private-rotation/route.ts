@@ -138,6 +138,7 @@ async function runRotation(request:NextRequest,attemptId:string){
    /^[A-Za-z][A-Za-z0-9_ -]{0,63}$/.test(v)).slice(0,60):[];
  const knownErrorCodes:Record<string,string>={
   "Private batch rejected":"private_batch_rejected",
+  "Unsupported or oversized compressed feed":"compressed_feed_invalid_or_oversized",
   "Feed preflight failed; nothing imported":"feed_preflight_failed",
   "Feed format not supported by pilot":"feed_format_unsupported",
   "Awin product download failed":"awin_product_download_failed",

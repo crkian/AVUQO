@@ -19,7 +19,7 @@ const PORTFOLIO_ERRORS=new Set([
  "private_batch_rejected","feed_preflight_failed","feed_format_unsupported",
  "awin_product_download_failed","feed_inventory_binding_missing",
  "exact_live_recheck_failed","awin_feed_credentials_unavailable",
- "accepted_membership_missing","import_validation_or_provider_failure"
+ "accepted_membership_missing","compressed_feed_invalid_or_oversized","import_validation_or_provider_failure"
 ]);
 const FAILURES:Record<string,string>={
  "Awin feed credentials not configured":"credentials",

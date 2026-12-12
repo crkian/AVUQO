@@ -3,22 +3,23 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const source=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
-const body=source.slice(source.indexOf("async function runPrivatePneus(){")).replace("pending[0] as Job","pending[0]");
-async function exercise({capture="true",recovery="false",pause="true",replay="false",pending=[],recovered=null,fail=false,credentials=true,gate="ready"}={}){
+const body=source.slice(source.indexOf("async function runPrivatePneus(){")).replace(" as unknown as Job[]|null","").replace(" as unknown as Job[]","").replace("(columns:string)","(columns)").replace(' as unknown as Omit<Job,"normalization_version">[]|null', "");
+async function exercise({capture="true",recovery="false",pause="true",replay="false",pending=[],recovered=null,fail=false,credentials=true,gate="ready",lookupError=null,legacyError=null}={}){
  const calls=[];
- const q={select(){return this},eq(){return this},in(){return this},order(){return this},async limit(){return {data:pending,error:null}}};
+ const lookups=[];let resumedVersion;let projection;
+ const q={select(columns){projection=columns;lookups.push(columns);return this},eq(){return this},in(){return this},order(){return this},async limit(){return {data:pending,error:projection.includes("normalization_version")?lookupError:legacyError}}};
  const result=await runInNewContext(body+"\nrunPrivatePneus();",{
   process:{env:{AWIN_AUTO_IMPORT_ENABLED:"true",PNEUS_COMPACT_CAPTURE_ENABLED:capture,PNEUS_COMPACT_CAPTURE_RECOVERY_ENABLED:recovery,PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED:pause,PNEUS_COMPACT_REPLAY_ENABLED:replay,AWIN_DATAFEED_API_KEY:credentials?"synthetic-test-key":undefined,AWIN_PUBLISHER_ID:"3135746"}},
   createAdminClient:()=>({from(){return q}}),readySource:async()=>gate,
   PNEUS_ADVERTISER_ID:"15236",PNEUS_FEED_ID:"26513",
-  processSnapshot:async()=>{calls.push("legacy-resume");return {status:"legacy-resumed"}},
+  processSnapshot:async(_db,job)=>{resumedVersion=job.normalization_version;calls.push("legacy-resume");return {status:"legacy-resumed"}},
   resumePendingCompactCapture:async()=>{calls.push("recover");if(fail)throw Error("compact_capture_discovery_failed");return recovered},
   registerFreshCompactCapture:async()=>{calls.push("register");return {status:"registered"}},
   stageSnapshot:async()=>{calls.push("legacy-capture");return {status:"legacy"}},
   replayCompactArchive:async()=>{calls.push("replay");return {status:"replayed"}},
   response:(payload,http=200)=>({payload,http})
  });
- return {result,calls};
+ return {result,calls,lookups,resumedVersion};
 }
 test("legacy drain and compact recovery precede fresh capture",async()=>{
  assert.deepEqual((await exercise({pending:[{state:"retryable"}]})).calls,["legacy-resume"]);
@@ -36,4 +37,22 @@ test("recovery-only and disabled modes retain original capture interlock",async(
  assert.deepEqual((await exercise({capture:"false",recovery:"true"})).calls,["recover"]);
  assert.deepEqual((await exercise({capture:"false"})).calls,[]);
  assert.deepEqual((await exercise({capture:"false",pause:"false"})).calls,["legacy-capture"]);
+});
+
+const missingVersion={code:"42703",message:"column awin_bulk_import_jobs.normalization_version does not exist"};
+test("missing version column with pause drains only existing legacy jobs",async()=>{
+ const pending=await exercise({lookupError:missingVersion,pending:[{state:"retryable"}]});
+ assert.deepEqual(pending.calls,["legacy-resume"]);assert.equal(pending.resumedVersion,"legacy");
+ assert.equal(pending.lookups.length,2);assert.ok(!pending.lookups[1].includes("normalization_version"));
+ const empty=await exercise({lookupError:missingVersion});
+ assert.equal(empty.result.payload.status,"pneus_new_capture_paused");assert.deepEqual(empty.calls,[]);
+ const replay=await exercise({lookupError:missingVersion,replay:"true"});assert.deepEqual(replay.calls,[]);
+ const leased=await exercise({lookupError:missingVersion,pending:[{state:"running",lease_expires_at:new Date(Date.now()+60000).toISOString()}]});
+ assert.equal(leased.result.payload.status,"already_running");assert.deepEqual(leased.calls,[]);
+});
+test("legacy fallback rejects unrelated errors, missing pause and failed fallback lookup",async()=>{
+ for(const options of [{lookupError:missingVersion,pause:"false"},{lookupError:{code:"42501",message:"normalization_version"}},{lookupError:{code:"42703",message:"another_column"}},{lookupError:{code:"57014",message:"normalization_version"}},{lookupError:missingVersion,legacyError:{code:"42501"}}]){
+  const result=await exercise(options);assert.equal(result.result.http,503);assert.deepEqual(result.calls,[]);
+  assert.equal(result.lookups.length,options.legacyError?2:1);
+ }
 });
