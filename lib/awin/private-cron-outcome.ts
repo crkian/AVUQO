@@ -12,7 +12,7 @@ const SUCCESS_CODES=new Set([
  "snapshot_stream_or_schema_unavailable","private_batch_recheck_failed",
  "tyre_live_source_cohort_checked",
  "snapshot_ready","existing_snapshot","already_claimed_or_not_ready",
- "private_rotation_checked","private_rotation_resumable","private_import_resumable","no_current_supported_retail_feeds",
+ "retail_capacity_preflight_passed","private_rotation_checked","private_rotation_resumable","private_import_resumable","no_current_supported_retail_feeds",
  "already_running","pneus_new_capture_paused","pneus_compact_resumable","pneus_compact_sealed","pneus_compact_paused"
 ]);
 const PORTFOLIO_ERRORS=new Set([
@@ -122,6 +122,7 @@ export function safePrivateCronOutcome(httpStatus:number,responseBody:unknown):{
  const data=record(responseBody);
  if(httpStatus<200||httpStatus>=400){
   const reported=typeof data?.status==="string"?data.status:"";
+  if(reported==="retail_capacity_preflight_failed")return {state:"rejected",code:"retail_capacity_preflight_failed"};
   if(reported==="private_rotation_failed"){
    const code=typeof data?.importer_error==="string"?data.importer_error:"";
    const kind=typeof data?.failure_kind==="string"?data.failure_kind:"";
