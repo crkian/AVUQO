@@ -124,3 +124,26 @@ test("compressed feed failure is categorical and arbitrary provider text is reje
  assert.deepEqual(safePrivateCronOutcome(200,{status:"retail_capacity_preflight_passed"}),{state:"completed",code:"retail_capacity_preflight_passed"});
  assert.deepEqual(safePrivateCronOutcome(422,{status:"retail_capacity_preflight_failed"}),{state:"rejected",code:"retail_capacity_preflight_failed"});
  });
+
+ test("Rit retries only exact feed after a validation failure, then stages after a pass",async()=>{
+ const {needsRitCapacityPreflight}=await import("../lib/awin/portfolio-feed-order.ts");
+ const rit={advertiser:"131305",feed:"F5200"};
+ const failed={advertiser_id:"131305",feed_id:"F5200",started_at:"2026-12-12T20:20:06Z",outcome_code:"portfolio_import_validation_or_provider_failure"};
+ assert.equal(needsRitCapacityPreflight(rit,[]),true);
+ assert.equal(needsRitCapacityPreflight(rit,[failed]),true);
+ assert.equal(needsRitCapacityPreflight(rit,[{...failed,outcome_code:"retail_capacity_preflight_failed"}]),true);
+ assert.equal(needsRitCapacityPreflight(rit,[{...failed,outcome_code:"portfolio_no_live_verified_rows"}]),true);
+ for(const outcome_code of ["retail_capacity_preflight_passed","private_rotation_checked","private_rotation_resumable"])
+  assert.equal(needsRitCapacityPreflight(rit,[failed,{...failed,started_at:"2026-12-12T22:20:06Z",outcome_code}]),false);
+ assert.equal(needsRitCapacityPreflight({advertiser:"131305",feed:"other"},[failed]),false);
+ assert.equal(needsRitCapacityPreflight({advertiser:"130141",feed:"F4553"},[failed]),false);
+ assert.match(worker,/needsRitCapacityPreflight\(selected,attempts\)/);
+ });
+ test("Pneus journal requires exact parity and explicit read-only evidence",async()=>{
+ const {safePrivateCronOutcome}=await import("../lib/awin/private-cron-outcome.ts");
+ const pass={status:"pneus_compact_measurement_passed",exactParity:true,no_product_row_writes:true,no_product_downloads:true,physical_storage_verified:false};
+ assert.deepEqual(safePrivateCronOutcome(200,pass),{state:"completed",code:"pneus_compact_measurement_passed"});
+ for(const change of [{exactParity:false},{no_product_row_writes:false},{no_product_downloads:false},{physical_storage_verified:true}])assert.deepEqual(safePrivateCronOutcome(200,{...pass,...change}),{state:"rejected",code:"pneus_compact_measurement_unverified"});
+ assert.deepEqual(safePrivateCronOutcome(503,pass),{state:"rejected",code:"pneus_compact_measurement_unverified"});
+ assert.deepEqual(safePrivateCronOutcome(200,{status:"pneus_compact_measurement_mismatch"}),{state:"rejected",code:"pneus_compact_measurement_mismatch"});
+ });
