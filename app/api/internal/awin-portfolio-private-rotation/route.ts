@@ -1,3 +1,4 @@
+import {retailFeedRowLimit} from "../../../../lib/awin/retail-feed-capacity.mjs";
 import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "../../../../lib/supabase/admin";
 import {sourceIngestionFailures,evaluateSourceControls} from "../../../../lib/pipeline/source-readiness";
@@ -93,7 +94,7 @@ async function runRotation(request:NextRequest,attemptId:string){
   const largeLush=pair.advertiser==="130141"&&pair.feed==="F4553";
   if(largeLush&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return false;
   const observed=(observations??[]).find(o=>o.advertiser_id===pair.advertiser&&o.feed_id===pair.feed);
-  if(!observed||typeof observed.feed_format!=="string"||observed.feed_format.toLowerCase()!==pair.kind.toLowerCase()||!Number.isSafeInteger(Number(observed.listed_products))||Number(observed.listed_products)<1||Number(observed.listed_products)>(largeLush?20_000:5000))return false;
+  if(!observed||typeof observed.feed_format!=="string"||observed.feed_format.toLowerCase()!==pair.kind.toLowerCase()||!Number.isSafeInteger(Number(observed.listed_products))||Number(observed.listed_products)<1||Number(observed.listed_products)>retailFeedRowLimit(pair.advertiser,pair.feed))return false;
   const checked=Date.parse(observed?.observed_at??"");
   return !!observed&&Number.isFinite(checked)&&checked>=freshCutoff&&checked<=now+300000;
  });
@@ -155,19 +156,19 @@ async function runRotation(request:NextRequest,attemptId:string){
   ?await autoReleaseEligibleAwinOffers(db,5)
   :{status:"not_attempted",checked:0,approved:0,skipped:0,failed:0};
  const {error:countsError}=await db.from("awin_private_cron_attempts")
-  .update({live_verified_rows:safeCount(body.live_verified_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),canonical_accepted:safeCount(canonical.canonicalAccepted)})
+  .update({live_verified_rows:safeCount(body.live_verified_rows,retailFeedRowLimit(selected.advertiser,selected.feed)),canonical_accepted:safeCount(canonical.canonicalAccepted)})
   .eq("id",attemptId).eq("state","started");
  if(countsError)return reply({status:"portfolio_attempt_counts_unavailable",private_only:true,no_publication_claim:true},503);
  return reply({status:result.status===202&&body.status==="private_import_resumable"?"private_rotation_resumable":result.ok?"private_rotation_checked":"private_rotation_failed",
-  saved_records:safeCount(body.saved_records,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),
+  saved_records:safeCount(body.saved_records,retailFeedRowLimit(selected.advertiser,selected.feed)),
   advertiser_id:selected.advertiser,feed_id:selected.feed,
   eligible:available.length,upstream_http_status:result.status,
   importer_status:safeStatus(body.status),importer_error:safeError,
   reason:importerReason,failure_kind:failureKind,
   diagnostic_stage:safeStatus(body.diagnostic_stage),
   detected_delimiter:safeStatus(body.detected_delimiter),
-  parsed_rows:safeCount(body.parsed_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),column_names:safeColumnNames,
-  live_verified_rows:safeCount(body.live_verified_rows,selected.advertiser==="130141"&&selected.feed==="F4553"?20_000:5000),
+  parsed_rows:safeCount(body.parsed_rows,retailFeedRowLimit(selected.advertiser,selected.feed)),column_names:safeColumnNames,
+  live_verified_rows:safeCount(body.live_verified_rows,retailFeedRowLimit(selected.advertiser,selected.feed)),
   canonical_status:safeStatus(canonical.status),
   canonical_accepted:safeCount(canonical.canonicalAccepted),
   private_only:true,accepted_programmes:accepted.size,eligible_retail_feeds:available.length,automatic_publication:publication,

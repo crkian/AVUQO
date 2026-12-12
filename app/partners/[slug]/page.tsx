@@ -72,7 +72,7 @@ export default async function PartnerDetail({params}:Props){
  for(const item of ordinary?.offers??[]){
   if(existingOffers.has(item.offerId)||seenProducts.has(item.productId))continue;
   existingOffers.add(item.offerId);seenProducts.add(item.productId);
-  studioProducts.push({id:item.offerId,slug:item.slug,title:item.title,brand:item.brand,description:null,imageUrl:item.gallery[0]??null,price:item.price,observedAt:item.observedAt,merchant:item.merchantName,detailHref:"/products/"+item.slug});
+  studioProducts.push({id:item.offerId,slug:item.slug,title:item.title,brand:item.brand,description:null,imageUrl:item.gallery[0]??null,price:item.price,observedAt:item.observedAt,merchant:item.merchantName,detailHref:"/shop/offer/"+item.offerId});
  }
  const promotions=activePartnerPromotions(new Date(),partner.slug);
  const theme={"--accent":partner.accent,"--deep":partner.deep,"--glow":partner.glow} as CSSProperties;

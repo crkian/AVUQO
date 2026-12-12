@@ -22,7 +22,7 @@ export async function GET(request:NextRequest){
  if(claimError)return reply({status:"conversion_claim_unavailable"},503);
  if(!attempt)return reply({status:"already_running"});
  let cohort:ConversionCohort|undefined;
- let accepted=0,selected=0,eligible=0,rejected=0;
+ let accepted=0,selected=0,eligible=0,rejected=0,failedCohorts=0;
  const processedFeeds=new Set<string>();
  let status="conversion_failed",http=503;
  let privateAssessment:unknown={status:"disabled"};
@@ -51,15 +51,21 @@ export async function GET(request:NextRequest){
    processedFeeds.add(cohort.advertiser+":"+cohort.feed);
    selected+=cohort.merchant_product_ids.length;
    status="conversion_stage_failed";
-   const result=await stageLiveAwinCanonicalCandidates(db,{importId:cohort.import_id,advertiser:cohort.advertiser,feed:cohort.feed,digest:cohort.digest,merchantProductIds:cohort.merchant_product_ids,limit:batch});
+   let result:Awaited<ReturnType<typeof stageLiveAwinCanonicalCandidates>>;
+   try{result=await stageLiveAwinCanonicalCandidates(db,{importId:cohort.import_id,advertiser:cohort.advertiser,feed:cohort.feed,digest:cohort.digest,merchantProductIds:cohort.merchant_product_ids,limit:batch});}
+   catch{failedCohorts++;continue;}
    accepted+=result.canonicalAccepted;
    eligible+=result.eligible;
    rejected+=result.canonicalRejected;
    status=result.status==="canonical_held"?"canonical_held":result.status==="no_fresh_exact_feed_rows"?"no_fresh_exact_feed_rows":"canonical_conversion_rejected";
    http=status==="canonical_conversion_rejected"?503:200;
-   if(http!==200)break;
+   if(http!==200)failedCohorts++;
   }
  }catch{http=503;}
+ if(failedCohorts>0){
+  if(http===200||status==="conversion_stage_failed"||status==="canonical_conversion_rejected")status="conversion_cohort_failure";
+  http=503;
+ }
  // Reuse the existing exclusive conversion lease. Never count private assessment
  // as canonical acceptance or displace the ordinary retailer conversion loop.
  if(process.env.PNEUS_COMPACT_PRIVATE_ASSESSMENT_ENABLED==="true"){
@@ -82,5 +88,5 @@ export async function GET(request:NextRequest){
   ...(process.env.PNEUS_COMPACT_PRIVATE_ASSESSMENT_ENABLED==="true"?{pneus_private_assessment:privateAssessment}:{} )
  }).eq("id",attempt).eq("state","started");
  if(finishError)return reply({status:"conversion_audit_unavailable"},503);
- return reply({status,selected,eligible,canonical_accepted:accepted,canonical_rejected:rejected,feeds_processed:processedFeeds.size,private_assessment:privateAssessment,no_direct_publication:true},http);
+ return reply({status,selected,eligible,canonical_accepted:accepted,canonical_rejected:rejected,failed_cohorts:failedCohorts,feeds_processed:processedFeeds.size,private_assessment:privateAssessment,no_direct_publication:true},http);
 }

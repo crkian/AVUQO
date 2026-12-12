@@ -1,3 +1,4 @@
+import {readDeletionBody} from "../../../../lib/ebay/bounded-deletion-body.mjs";
 import {createHash} from "node:crypto";
 import {NextRequest,NextResponse} from "next/server";
 import {verifyEbaySignature} from "../../../../lib/ebay/deletion-signature";
@@ -42,14 +43,10 @@ export async function POST(request:NextRequest){
   return NextResponse.json({error:"Receiver unavailable"},{status:503,headers});
  if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
   return NextResponse.json({error:"JSON required"},{status:415,headers});
- if(Number(request.headers.get("content-length")??0)>16_384)
-  return NextResponse.json({error:"Payload too large"},{status:413,headers});
- let payload:unknown;
- try{
-  const body=await request.text();
-  if(body.length>16_384)return NextResponse.json({error:"Payload too large"},{status:413,headers});
-  payload=JSON.parse(body);
- }catch{return NextResponse.json({error:"Invalid JSON"},{status:400,headers});}
+ const parsed=await readDeletionBody(request);
+ if(parsed.status===413)return NextResponse.json({error:"Payload too large"},{status:413,headers});
+ if(parsed.status!==200)return NextResponse.json({error:"Invalid JSON"},{status:400,headers});
+ const payload:unknown=parsed.payload;
  if(!await verifyEbaySignature(payload,request.headers.get("x-ebay-signature")))
   return NextResponse.json({error:"Signature invalid"},{status:412,headers});
  const value=payload&&typeof payload==="object"&&!Array.isArray(payload)

@@ -1,3 +1,4 @@
+import {retailFeedRowLimit} from "../../../../lib/awin/retail-feed-capacity.mjs";
 import {createHash} from "node:crypto";
 import {gunzipSync} from "node:zlib";
 import {NextRequest,NextResponse} from "next/server";
@@ -34,7 +35,7 @@ const approvedFeedPairs=new Map([
  ["77952:109652","Petlibro UK hero products (private only)"],
  ["77952:119210","Petlibro UK standard feed (private only)"],
 ]);
-const MAX_LIST_BYTES=2_500_000,MAX_COMPRESSED=3_000_000,MAX_DECOMPRESSED=12_000_000,MAX_ROWS=5000;
+const MAX_LIST_BYTES=2_500_000,MAX_COMPRESSED=3_000_000,MAX_DECOMPRESSED=12_000_000;
 const reply=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 const sourceDigest=(bytes:Uint8Array)=>createHash("sha256").update(bytes).digest("hex");
 
@@ -325,7 +326,7 @@ export async function POST(request:NextRequest){
    if(!header){header=row.map(v=>v.trim());rawColumnCount=header.length;parseStage="rows";}
    else{
     if(row.length!==header.length)throw Error("invalid_fields");
-    rows.push(row);if(rows.length>(largeLush?20_000:MAX_ROWS))throw Error("too_many_rows");
+    rows.push(row);if(rows.length>retailFeedRowLimit(advertiser,feed))throw Error("too_many_rows");
    }
   }
   if(!header||!rows.length)throw Error("empty_feed");

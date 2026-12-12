@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "fix/avuqo-057-consolidated-20261130": false
+    }
+  },
   "crons": [
     {
       "path": "/api/internal/marketing",

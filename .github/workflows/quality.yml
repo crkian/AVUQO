@@ -393,6 +393,8 @@ jobs:
         run: node --experimental-strip-types --test tests/premium-supplier-retail-design.test.mjs
       - name: Marketing-only lint
         run: npx eslint lib/marketing components/layout/MegaNav.tsx components/home app/control-centre/marketing app/api/internal/marketing
+      - name: Retail feed limits and bounded eBay receiver regression
+        run: node --test tests/retail-feed-capacity.test.mjs tests/ebay-bounded-deletion-body.test.mjs
       - run: npm run lint
       - name: Contract pricing unit tests
         run: node --experimental-strip-types --experimental-specifier-resolution=node --test lib/comparison/contract-cost.test.ts
