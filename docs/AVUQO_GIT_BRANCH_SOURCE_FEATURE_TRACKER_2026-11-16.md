@@ -1,3 +1,7 @@
+## 12 December 2026 | Retail registry and diagnostic checkpoint
+
+12 December 2026: production Awin source registry reconciled from 17 to 26 unique accepted IDs (zero missing accepted); no documentary rights or expiry changes. Rit 131305:F5200 first selected 20:20 UTC, HTTP 422, zero verified/accepted rows; exact cause unknown. PR #368 preserves bounded compressed-feed error classification and safe journal redaction, with regression tests (5dd09db). Quality run 49022534868: nine of ten jobs passed including build and rotation; lint halted at missing project registers. Secrets 49022534871 passed. No application production deployment, no new public offers proven, Lush switch unverified, tyre conversion and storage retention remain open.
+
 ## 30 November 2026 | Owner-confirmed 26-programme expansion (v0.5.7 candidate)
 
 ## Pneus GBP v2 implementation and acceptance (30 November 2026)
