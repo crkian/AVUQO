@@ -91,8 +91,7 @@ async function runRotation(request:NextRequest,attemptId:string){
    connectorConfigured:Boolean(process.env.AWIN_PUBLISHER_ID&&process.env.AWIN_DATAFEED_API_KEY)
   }).length)return false;
   if(!accepted.has(pair.advertiser))return false;
-  const largeLush=pair.advertiser==="130141"&&pair.feed==="F4553";
-  if(largeLush&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true")return false;
+  // The disabled large feed may be selected for bounded read-only preflight only.
   const observed=(observations??[]).find(o=>o.advertiser_id===pair.advertiser&&o.feed_id===pair.feed);
   if(!observed||typeof observed.feed_format!=="string"||observed.feed_format.toLowerCase()!==pair.kind.toLowerCase()||!Number.isSafeInteger(Number(observed.listed_products))||Number(observed.listed_products)<1||Number(observed.listed_products)>retailFeedRowLimit(pair.advertiser,pair.feed))return false;
   const checked=Date.parse(observed?.observed_at??"");
@@ -116,8 +115,9 @@ async function runRotation(request:NextRequest,attemptId:string){
   .update({advertiser_id:selected.advertiser,feed_id:selected.feed}).eq("id",attemptId)
   .eq("state","started").select("id").maybeSingle();
  if(bindingError||!bound)return reply({status:"portfolio_attempt_binding_failed",private_only:true,no_publication:true},503);
+ const preflightOnly=selected.advertiser==="130141"&&selected.feed==="F4553"&&process.env.AWIN_LUSH_LARGE_FEED_ENABLED!=="true";
  const url=new URL("/api/internal/awin-auto-import",request.url);
- url.searchParams.set("mode","stage");
+ url.searchParams.set("mode",preflightOnly?"preflight":"stage");
  url.searchParams.set("advertiser_id",selected.advertiser);
  url.searchParams.set("feed_id",selected.feed);
  const result=await runPrivateImport(new NextRequest(url,{
@@ -125,6 +125,14 @@ async function runRotation(request:NextRequest,attemptId:string){
  }));
  let body:Record<string,unknown>={};
  try{const data=await result.json();if(data&&typeof data==="object"&&!Array.isArray(data))body=data;}catch{}
+ if(preflightOnly){
+  const limit=retailFeedRowLimit(selected.advertiser,selected.feed);
+  const count=body.rows;
+  const passed=result.ok&&body.status==="preflight_passed"&&body.advertiser_id===selected.advertiser&&body.feed_id===selected.feed&&body.no_database_writes===true&&body.no_publication===true&&typeof count==="number"&&Number.isSafeInteger(count)&&count>0&&count<=limit;
+  return reply({status:passed?"retail_capacity_preflight_passed":"retail_capacity_preflight_failed",
+   advertiser_id:selected.advertiser,feed_id:selected.feed,validated_rows:passed?count:0,
+   private_only:true,no_publication:true,no_product_writes:true},passed?200:422);
+ }
  const canonical=body.canonical&&typeof body.canonical==="object"&&!Array.isArray(body.canonical)
   ?body.canonical as Record<string,unknown>:{};
  const safeCount=(v:unknown,max=5000)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0&&v<=max?v:0;
