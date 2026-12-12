@@ -66,10 +66,10 @@ export default async function Page({searchParams}:{searchParams:Promise<{probe?:
   <header className={styles.header}>
    <p className={styles.eyebrow}>SOURCE CONTROL · ALL JOINED ADVERTISERS</p>
    <h1>Every accepted Awin programme, in one place.</h1>
-   <p>Nothing is excluded because its feed is large or because it offers a service rather than physical products. This register preserves 16 programmes observed as joined on 4 November 2026. Those are genuine historical membership observations, distinct from internal permission for product-feed use, refreshed prices, images and public affiliate offers.</p>
+   <p>Nothing is excluded because its feed is large or because it offers a service rather than physical products. This register includes the 26 owner-confirmed programmes from 30 November 2026, retaining the original 16 historical membership observations separately from current source-registry evidence and publication permissions.</p>
   </header>
   <div className={styles.metrics}>
-   <div><strong>{joinedCount}</strong><span>Joined observed on 4 Nov (historical)</span></div>
+   <div><strong>{joinedCount}</strong><span>Joined confirmed in source registry</span></div>
    <div><strong>{staged}</strong><span>With completed private imports</span></div>
    <div><strong>{joined.filter(p=>p.listed>0).length}</strong><span>With recorded or historical feed references</span></div>
    <div><strong>{readyCount}</strong><span>Advertisers with all recorded release evidence</span></div>
@@ -77,8 +77,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{probe?:
   {(registry.error||imports.error||observations.error||programmeEvidence.error)&&<p className={styles.warning} role="alert">Some live source information is unavailable. Historical feed references are labelled separately and no merchant activation is assumed.</p>}
   <section className={styles.guidance} aria-labelledby="awin-reconciliation-heading">
    <h2 id="awin-reconciliation-heading">Joined with Awin is not the same as cleared for an AVUQO offer</h2>
-   <p><strong>{joinedCount} joined programmes were observed on 4 November.</strong> Their historic network membership has not been discarded. Joining is not permission to reuse images or publish product prices; the independent internal programme register, feed/price rights and per-offer releases must still be reconciled. No new application is implied by a pending internal status.</p>
-   <p><strong>Awin connectivity:</strong> publisher ID and access token {canProbeToken?"present":"incomplete"}; legacy single-advertiser ingestion selection {specificAdvertiserConfigured?"configured":"not configured"}. The owner can now test each historically joined merchant\u0027s Enhanced Feed independently without changing the production advertiser selection or writing imported rows. These are presence/access checks, never publication permission. No credentials are displayed.</p>
+   <p><strong>{joinedCount} programmes have joined membership recorded in the source registry.</strong> The original 16 historical observations remain part of the record. Joining is not permission to reuse images or publish product prices; the independent internal programme register, feed/price rights and per-offer releases must still be reconciled. No new application is implied by a pending internal status.</p>
+   <p><strong>Awin connectivity:</strong> publisher ID and access token {canProbeToken?"present":"incomplete"}; legacy single-advertiser ingestion selection {specificAdvertiserConfigured?"configured":"not configured"}. The owner can now test each source-registry-confirmed merchant\u0027s Enhanced Feed independently without changing the production advertiser selection or writing imported rows. These are presence/access checks, never publication permission. No credentials are displayed.</p>
    <p>To get real priced products live: check the exact Awin advertiser ID and current membership, record approval/feed/image permissions and expiry, verify the provider feed and fresh prices, then release the first qualifying offer through the existing owner-only approval workflow.</p>
    <div className={styles.actions}>
     <Link href="/control-centre/awin-advertisers">Record existing approvals and release offers</Link>
@@ -95,7 +95,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{probe?:
    <div className={styles.reconciliationList}>
     {reconciled.map(merchant=><article key={merchant.id} className={styles.reconciliationItem}>
      <div><strong>{merchant.name}</strong> <small>Awin {merchant.id}</small></div>
-     <p>Membership: {merchant.joinedObserved?"joined observed 4 Nov":"not independently confirmed"} · Internal programme: {merchant.internalStatus} · Historic staged rows: {merchant.historicalImportRows.toLocaleString("en-GB")} across {merchant.privateImportRuns} runs</p>
+     <p>Membership: {merchant.joinedObserved?"joined observed in source registry":"not independently confirmed"} · Internal programme: {merchant.internalStatus} · Historic staged rows: {merchant.historicalImportRows.toLocaleString("en-GB")} across {merchant.privateImportRuns} runs</p>
      {merchant.needsEvidence.length?
       <p><strong>Still required:</strong> {merchant.needsEvidence.join("; ")}</p>:
       <p><strong>Recorded evidence complete.</strong> Current product, price, tracking and image checks still apply.</p>}
@@ -126,6 +126,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{probe?:
     </div>
    </article>)}
   </section>
-  <p className={styles.disclaimer}>Inventory sizes and feed IDs are indicative snapshots, not evidence that a feed download works today. All Awin and eBay automatic syncing remains paused. No customer-facing listings, prices, product images or affiliate checkout links are activated by this register.</p>
+  <p className={styles.disclaimer}>Inventory sizes and feed IDs are indicative snapshots, not evidence that a feed download works today. Automation is governed by the current source and system controls. No customer-facing listings, prices, product images or affiliate checkout links are activated by this register.</p>
  </main>;
 }

@@ -7,7 +7,8 @@ export type RawRow=Record<string,string>;
 export type Format="awin-csv"|"google-retail";
 const ownPublisher="3135746";
 // Service and contract feeds require a separate rights, term, pricing and category adapter.
-const serviceAdvertisers=new Set(["3496","23296","25022","36276","37738","115559","118401","128157"]);
+const serviceAdvertisers=new Set(["3496","23296","25022","36276","37738","115559","118401","128157","126889","12213","30943","86971","104675","121428"]);
+
 const serviceFeeds=new Set(["97136","97090"]);
 const get=(r:RawRow,...keys:string[])=>keys.map(k=>(r[k]??"").trim()).find(Boolean)??"";
 const safeHttps=(value:string)=>{try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password&&u.href.length<=2048?u.href:null;}catch{return null;}};
@@ -41,6 +42,7 @@ export function prepareGeneralBatch(merchant:string,feedId:string,header:string[
   const r=Object.fromEntries(header.map((h,i)=>[h,values[i]])) as RawRow;
   const rowMerchant=get(r,format==="google-retail"?"advertiser_id":"merchant_id");
   if(rowMerchant!==merchant)throw Error("Cross-advertiser row detected; import refused");
+  if(get(r,"data_feed_id")&&get(r,"data_feed_id")!==feedId)throw Error("Cross-feed row detected; import refused");
   const productId=get(r,format==="google-retail"?"id":"merchant_product_id");
   if(!productId||productId.length>250)throw Error("Missing or invalid product identity within batch");
   if(seen.has(productId))throw Error("Duplicate merchant product ID within batch");
@@ -53,6 +55,7 @@ export function prepareGeneralBatch(merchant:string,feedId:string,header:string[
   const availability=observedAvailability.value;
   const reasons:string[]=[];
   const serviceOrContract=serviceAdvertisers.has(merchant)||serviceFeeds.has(feedId);
+
   if(serviceOrContract)reasons.push("service_contract_adapter_pending");
   if(!title)reasons.push("missing_title");
   if(!price)reasons.push("invalid_or_zero_price");

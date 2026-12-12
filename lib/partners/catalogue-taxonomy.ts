@@ -25,7 +25,12 @@ export const PARTNER_DEPARTMENTS:Readonly<Record<string,readonly string[]>>={
  "chattr-sim-only":["connectivity-utilities","tech"],
  "autoaid-breakdown":["motoring","insurance-finance"],
  "epc-gas-electrical":["home-services"],
- "christmas-letters-from-santa":["gifts"]
+ "christmas-letters-from-santa":["gifts"],
+ "worldsim":["connectivity-utilities","travel","tech"],
+ "lush-lobster":["gifts"],
+ "willow-parking":["travel","motoring"],
+ "rit-concept":["home"],
+ "brickzonehub":["toys-games","gifts"]
 };
 
 /** Manufacturer or store affiliation doesn't make a listing price-eligible. */

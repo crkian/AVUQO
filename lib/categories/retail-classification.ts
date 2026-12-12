@@ -2,6 +2,28 @@
  * title is a fallback, and ambiguous evidence is explicitly reviewable.
  * No service, tyre quote or publication permission is inferred. */
 const RULES: readonly [string,string,RegExp][]=[
+ ["tech","Televisions",/\b(?:smart tvs?|oled tvs?|qled tvs?|televisions?)\b/i],
+ ["tech","Gaming & accessories",/\b(?:games consoles?|gaming headsets?|gaming controllers?|gamepads?)\b/i],
+ ["fashion","Jewellery",/\b(?:necklaces?|bracelets?|earrings?|pendant necklaces?)\b/i],
+ ["garden-outdoors","Garden equipment",/\b(?:greenhouses?|garden hoses?|watering cans?|compost bins?|bird feeders?)\b/i],
+ ["baby-nursery","Baby clothing",/\b(?:baby bodysuits?|baby sleepsuits?|baby rompers?)\b/i],
+ ["home","Furniture",/\b(?:coffee tables?|console tables?|bedside tables?|dining chairs?|ottomans?|recliners?|tv stands?|display cabinets?)\b/i],
+ ["home","Lighting",/\b(?:pendant lights?|floor lamps?|table lamps?|ceiling lights?|wall lights?|chandeliers?)\b/i],
+ ["home","Kitchenware",/\b(?:cookware|saucepans?|frying pans?|dinnerware|cutlery|bakeware)\b/i],
+ ["home","Bedding & textiles",/\b(?:duvets?|pillowcases?|bed sheets?|bed linen|curtains?|cushion covers?)\b/i],
+ ["home","Storage & organisation",/\b(?:storage baskets?|shoe racks?|storage boxes?|clothes rails?)\b/i],
+ ["home","Furniture",/\b(?:sofas?|armchairs?|wardrobes?|bookcases?|sideboards?|dining tables?|chests of drawers|bed frames?|mattresses)\b/i],
+ ["home","Domestic appliances",/\b(?:washing machines?|dishwashers?|tumble dryers?|fridge freezers?|microwaves?|air fryers?|kettles?|toasters?)\b/i],
+ ["tech","Photography & video",/\b(?:digital cameras?|camera lenses|tripods?|camcorders?|action cameras?)\b/i],
+ ["tech","Audio & Hi-Fi",/\b(?:soundbars?|bluetooth speakers?|amplifiers?|turntables?|hi.fi)\b/i],
+ ["crafts","Craft supplies & materials",/\b(?:crochet hooks?|knitting needles?|embroidery hoops?|watercolour paints?|polymer clay|resin moulds?)\b/i],
+ ["pets","Pet accessories",/\b(?:aquarium filters?|cat trees?|scratching posts?|dog leads?|dog harnesses?|pet carriers?)\b/i],
+ ["sports-fitness","Sports equipment",/\b(?:tennis rackets?|cricket bats?|golf clubs?|exercise bikes?|treadmills?|kettlebells?)\b/i],
+ ["office-stationery","Office supplies",/\b(?:desk organisers?|document folders?|label makers?|laminators?|printer paper)\b/i],
+ ["fashion","Bags & accessories",/\b(?:handbags?|rucksacks?|wallets?|purses?|sunglasses)\b/i],
+ ["beauty","Haircare & styling",/\b(?:hair dryers?|hair straighteners?|curling irons?|shampoo|conditioner)\b/i],
+ ["baby-nursery","Baby essentials",/\b(?:pushchairs?|prams?|baby monitors?|changing mats?|nappy bags?)\b/i],
+ ["health-wellbeing","Personal care equipment",/\b(?:electric toothbrushes?|blood pressure monitors?|contact lens cases?)\b/i],
  ["pets","Pet feeding & care",/\b(?:pet|cat|dog|kitten|puppy)\s*(?:care|food|feeder|fountain|litter|collar|bed|filter|feeding|hydration)\b|\bpet supplies\b/i],
  ["crafts","Craft supplies & kits",/\b(?:diamond painting|crystal art|papercraft|craft kits?|craft supplies|scrapbooking|embroidery|cross stitch|sewing kits?)\b/i],
  ["toys-games","Toys & games",/\b(?:toys?|board games?|jigsaw puzzles?|playsets?|play sets?|building blocks|action figures|construction toys)\b/i],
@@ -28,4 +50,14 @@ export function classifyRetailProduct(input:{category?:string|null;path?:string|
   if(departments.length===1)return {department:departments[0],subcategory:matches[0][1],basis,status:"classified"} as const;
  }
  return {department:null,subcategory:null,basis:"unknown",status:"needs_review"} as const;
+}
+
+/** Only known department/subcategory pairs are exposed as navigation labels. */
+export function knownRetailSubcategory(department:string,label:unknown):string{
+ return typeof label==="string"&&RULES.some(([d,s])=>d===department&&s===label)?label:"";
+}
+
+/** Stable product-type options from the classification vocabulary, not stock counts. */
+export function retailSubcategories(department:string):string[]{
+ return [...new Set(RULES.filter(([d])=>d===department).map(([,s])=>s))].sort((a,b)=>a.localeCompare(b));
 }

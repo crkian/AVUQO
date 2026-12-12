@@ -47,12 +47,39 @@ export async function autoReleaseEligibleAwinOffers(db:Db,limit=15){
  if(!flags.ingestion||!flags.publishing)return {...outcome,status:"publishing_paused"};
  if(ownerError||owners?.length!==1)return {...outcome,status:"unique_owner_unavailable"};
 
- const {data:offers,error:offersError}=await db.from("offers")
+ // Scan a bounded set of recent offers, excluding already reviewed and
+ // non-held rows before filling the expensive evidence-check window.
+ const window=Math.min(Math.max(limit*4,20),100);
+ const readWindow=(offset:number)=>db.from("offers")
   .select("id,source_id,product_id,merchant_id,status,title,price,currency,last_seen_at,stock_status,affiliate_url,match_confidence,raw_data")
   .eq("source_id",source.id).eq("status","active").eq("currency","GBP")
-  .order("last_seen_at",{ascending:false}).limit(Math.min(Math.max(limit*4,20),100));
- if(offersError)return {...outcome,status:"offers_unavailable"};
- if(!offers?.length)return {...outcome,status:"no_held_offers"};
+  .in("stock_status",["in_stock","low_stock"]).gt("price",0)
+  .order("last_seen_at",{ascending:false}).order("id",{ascending:true}).range(offset,offset+window-1);
+ const first=await readWindow(0);
+ if(first.error)return {...outcome,status:"offers_unavailable"};
+ const offers:NonNullable<typeof first.data>=[];
+ const seen=new Set<string>();
+ for(let page=0;page<4&&offers.length<window;page++){
+  const batch=page===0?first:await readWindow(page*window);
+  if(batch.error)return {...outcome,status:"offers_unavailable"};
+  const rows=batch.data??[];
+  if(!rows.length)break;
+  const keys=rows.map(o=>o.id);
+  const [previous,held]=await Promise.all([
+   db.from("awin_offer_release_reviews").select("offer_id").in("offer_id",keys),
+   db.from("published_deals").select("offer_id").in("offer_id",keys).eq("status","held")
+  ]);
+  if(previous.error||held.error)return {...outcome,status:"release_evidence_unavailable"};
+  const excluded=new Set((previous.data??[]).map(r=>r.offer_id));
+  const pending=new Set((held.data??[]).map(r=>r.offer_id));
+  for(const row of rows){
+   if(seen.has(row.id)||excluded.has(row.id)||!pending.has(row.id))continue;
+   seen.add(row.id);offers.push(row);
+   if(offers.length>=window)break;
+  }
+  if(rows.length<window)break;
+ }
+ if(!offers.length)return {...outcome,status:"no_held_offers"};
  const ids=offers.map(o=>o.id);
  const merchantIds=[...new Set(offers.map(o=>o.merchant_id))];
  const [{data:deals,error:dealsError},{data:scores,error:scoresError},

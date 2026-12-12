@@ -115,3 +115,48 @@ export function preparePneusPrivateBatch(advertiser:string,feed:string,header:st
   }
  }));
 }
+
+/** GBP-first normalization for a NEW authenticated UK feed snapshot.
+ * Keep the legacy adapter unchanged for historical archive replay and in-flight jobs.
+ * This output is private evidence only; no publication or image rights are granted.
+ */
+export function preparePneusUkGbpBatch(advertiser:string,feed:string,header:string[],rows:string[][]){
+ if(advertiser!==PNEUS_ADVERTISER_ID||feed!==PNEUS_FEED_ID)
+  throw Error("pneus_exact_feed_required");
+ const {sourceCurrencyExplicit}=pneusPrivateHeader(header);
+ if(rows.some(row=>row.length!==header.length))throw Error("pneus_bad_row_shape");
+ const currencyAt=header.indexOf("currency");
+ const projectedHeader=sourceCurrencyExplicit?header:[...header,"currency"];
+ const projectedRows=rows.map(row=>{
+  if(!sourceCurrencyExplicit)return [...row,"GBP"];
+  return row.map((value,index)=>index===currencyAt&&!value.trim()?"GBP":value);
+ });
+ return prepareGeneralBatch(advertiser,feed,projectedHeader,projectedRows).map((row,index)=>{
+  const explicit=sourceCurrencyExplicit&&Boolean(rows[index][currencyAt].trim());
+  return {...row,metadata:{...row.metadata,
+   source_currency_explicit:explicit&&row.currency==="GBP",
+   currency_source:explicit?"feed_column":"pneus_uk_programme_gbp_private_only",
+   price_observation_kind:"private_import",
+   tyre_adapter:"pneus_online_private_gbp_v2",tyre_size_verified:false,
+   tyre_fitment_verified:false,delivery_cost_verified:false,fitted_price_verified:false,
+   source_image_rights_confirmed:false,release_approved:false,canonical_category_approved:false
+  }};
+ });
+}
+
+/** Bind normalization to the immutable import filename and original digest. */
+export function pneusNormalizationVersion(filename:unknown,digest:string):"legacy"|"gbp_v2"{
+ if(!/^[a-f0-9]{64}$/.test(digest))throw Error("pneus_normalization_binding_invalid");
+ const suffix=digest.slice(0,32)+".csv.gz";
+ if(filename==="GENAWIN__26513__PNEUS_AUTO_"+suffix)return "legacy";
+ if(filename==="GENAWIN__26513__PNEUS_GBP_V2_"+suffix)return "gbp_v2";
+ throw Error("pneus_normalization_binding_invalid");
+}
+
+/** Choose a versioned import without replacing historical source evidence. */
+export function pneusSnapshotDisposition(jobs:readonly {id:string;state:string;version:"legacy"|"gbp_v2"}[]){
+ const current=jobs.filter(job=>job.version==="gbp_v2");
+ if(current.length>1)throw Error("pneus_normalization_binding_invalid");
+ if(current[0])return {action:"reuse" as const,jobId:current[0].id,state:current[0].state};
+ return {action:"stage" as const,reprocessing:jobs.some(job=>job.version==="legacy")};
+}

@@ -1,3 +1,43 @@
+## 7 December 2026 | Nested ingestion and recovery checkpoint
+
+7 December 2026: combined quality/secrets passed a10c4cc (47714876775/47714876780), including synthetic independent pg_dump/pg_restore and sealed recovery. Real SQL historical cohorts Craft Buddy 6235, Cadbury 6913, Mozillion 1112: 14260 rows, zero mismatches; 54446676 original logical bytes vs 21949229 modeled bytes (~59.7% reduction). General Awin 5000-row whole-object model grew 27155433 to 27426047 bytes; later 5000-row four-field projection 26870031 to 23006093 bytes, zero mismatches, ~14.4% modeled reduction, different cohort. This latter diagnostic pooled by field across source; new adapter deliberately isolates merchant/feed so savings must be remeasured, not assumed. Nested adapter 567913a, tests 69f2cc9, CI wiring 7d22c6f pending. Production unchanged; no physical savings or deletion authority. Next: durable nested representation, same-cohort scoped measurement, trusted source/archive binding, physical rehearsal and retention approval.
+
+## 6 December 2026 | Universal compact quality and transactional acceptance
+
+6 December 2026 universal compact storage: initial native writer transaction acceptance passed at 2d3047e (quality 47711683692, native job 146278592511); independent two-session replay passed at a7a07e5 (quality 47712141867, secrets 47712141742). Shared bounded resumable orchestration bfb70c2; digest-bound manifest and checkpoint plus restart tests b84930c; offline quality gateway f920ce7 hardened d6ff14a with exact duplicate exclusion, count-only reasons, conflict abort, permission recheck and overlapping call protection; regression 46065f2 wired into CI d1a0cc0. Extended quality CI not yet verified. Existing source permission callbacks must be bound to exact trusted source/archive and checked at durable transactions; no production transport, migration, retention, deletion or savings claim. Next: actual source control binding and genuine supplier replay, pre-write rejection evidence, durable reconciliation and retention policy. Recorded production baseline 6,070,673,408 bytes across feed_import_records and source_ingestion_items.
+
+## 6 December 2026 | Shared compact payload implementation
+
+6 December 2026: universal compact payload primitives f33f3df; 501-observation reconstruction, scope isolation, invalid-input and synthetic size regressions 3188e45; wired into existing recovery CI 0d8f58b. Latest combined quality and secrets passed at 9618c89 (47709784710/47709784798); new tests pending. Read-only dependency audit found cascade edges from feed_import_runs to feed_import_records, sources/source_sync_runs to source_ingestion_items, and source_ingestion_items to ebay_account_item_links; preserve reviewer references and privacy mappings. Repeatable 1% page sample of general ingestion: 2442 rows, 2276 distinct source record IDs, 2442 distinct raw and normalized MD5 fingerprints each, mean stored payload sizes 1408 and 2142 bytes respectively. Sample is not population estimate or deletion authority. Next: explicit general Awin and ingestion adapters, durable writer and complete genuine snapshot parity; no production mutations or retention decisions.
+
+## 6 December 2026 | Universal compact storage audit
+
+Owner-confirmed universal compact storage across all supplier and operational pipelines. Read-only production audit 2026-12-06: feed_import_records 4,771,020,800 bytes (estimated 1,580,952 live rows), source_ingestion_items 1,299,652,608 bytes (263,003 estimated rows), combined 6,070,673,408 bytes; physical footprint not proven reclaimable. Import register Pneus 69 runs/1,348,504 declared excluded rows; Tooled Up 84,284; Craft Buddy 69 runs/69,664; Tyres UK 31,372; Cadbury 20,645; Mozillion 5,883. General ingestion retains raw and normalized JSON. Boolean callback build correction committed 8b855b6; CI pending. No production mutations, deletion or cutover. Next audit dependencies and repeated payloads, develop universal compact contracts, test parity and staged source cutover.
+
+See `docs/AVUQO_UNIVERSAL_STORAGE_LIFECYCLE_2026-12-06.md`.
+
+## 30 November 2026 | Live 26-programme backend reconciliation
+
+## Pneus GBP v2 implementation and acceptance (30 November 2026)
+
+Owner-confirmed GBP-first policy applies across AVUQO. Exact Awin 15236:26513 new private snapshots default omitted/blank currency to GBP; explicit foreign currency remains excluded. Version bound to import filename and digest prefix; historical normalization and archive replay retained. No public offer or image rights granted. Worker, archive replay and recovery implemented; previous CI 46521115223 passed including build, lint and synthetic PostgreSQL. Extended GBP deterministic replay test e3e82a2b3cd11cb51b84c7b5bd1e623791e84885: workflow 46521767926 cancelled overall, archive/rotation job 142212288524, build, native synthetic PostgreSQL and deployment filter passed; lint cancelled. Secrets 46521768240 passed. Live append interface inspected, dedicated transactional GBP fixture not yet executed. Historical 880422 records, 21621 distinct SKUs, latest observed feed count 19490; no fresh authenticated GBP import. Same-digest historical job dedup still needs resolution. No DB mutation or production application release. Next: dedicated transactional fixture, fresh authenticated refresh, exact identity/rights gates, wider GBP coverage. Batch related changes, tests and evidence in existing consolidated PR #366.
+
+
+## 30 November 2026: production tyre digest reader installation
+
+Production Supabase migration `20261130202556` installed from repository `20261130192249_tyre_current_digest_read_plan.sql`; do not replay before history reconciliation. Three readers verified optimised, service-role only, original security modes preserved. Full-row parity 49 name results, 49 price-low second page, 29 brand facets, 592 size facets, zero differences. Candidate warm plan times 113 ms / 1.22 s / 1.25 s; earlier exact search 3.62 s. Post-install counts 49/29/592. Public tyre shop rendered 48 verified listings and showroom rendered; interactive/mobile checks outstanding. Manual rollback: `docs/rollback/20261130_tyre_current_digest_read_plan_rollback.sql` at `695680971ca5f0ec35a24acc29f67725cecbc9ba`. No application deployment. Next: reconcile migration history, Pneus authenticated GBP and exact variant evidence, wider inventory and combined release acceptance.
+
+
+Guarded Supabase transaction inserted five new programmes and resolved four existing null advertiser IDs without duplication. Independent query confirmed 26 programmes, 26 unique IDs, 26 owner publication approvals and 26 accepted memberships. New source discovery and exact item evidence remain pending; no application deployment. Candidate CI passed at b3b007e8602f710db8f34f7dae0da25f6b49ec9a (run 46500688209). Continue PR #366.
+
+## 30 November 2026 | Owner-confirmed 26-programme expansion (v0.5.7 candidate)
+
+Owner confirms all 26 programmes in advertiser-directory (2).csv accepted for integration and authorised supplier assets within programme terms. Five new: WorldSIM 104675 (directory feed no), Lush Lobster 130141 (yes), Willow Parking 121428 (yes), Rit Concept 131305 (yes), brickzonehub 121692 (no). Resolved Simply MOT 126889, Broadband Genie 12213, BroadbandCoop/MobileCoop 30943, Your Co-op Energy 86971. Public registry, editorial studios, taxonomy and owner register expanded; source-level rights, current stock, exact GBP, authentic tracking URLs and promotion eligibility still require evidence. Directory URLs are official referrals only, not invented affiliate links. Native tyre synthetic acceptance passed CI 46496184180 job 142121592993; production SQL latency and migration remain outstanding. No new DB grants, schedules or production build. Continue existing PR #366 only.
+
+## 30 November 2026 | Consolidated development checkpoint — `0.5.7`
+
+0.5.7 consolidated candidate only: measured tyre reader bottleneck and staged scalar digest + single JSON projection migration; exact-size name read 15,261ms to 234ms scalar prototype, manufacturer 6,689ms scalar-only to 1,165ms projection, guarded size facet 4,953ms and price-low product read 6,119ms under varying cache load. Not sustained SLA proof. Native synthetic acceptance staged; no production migration. Added bounded 4-page per-retailer sitemap shards using existing admitted offers and dormant registered-destination audit without affiliate clicks. Remaining: prove migration parity and sustained performance, Pneus explicit GBP and exact variants, full eligible retailer expansion, product-level source URL and exact website price/promotion reconciliation, full mobile/page acceptance and original specification review. Do not merge or deploy until consolidated release gates; 0.5.6 production remains READY 5ed419e. See docs/AVUQO_057_CONSOLIDATED_CHECKPOINT_2026-11-30.md.
+
 ## 30 November 2026 | 0.5.6 production acceptance (partial tyre availability)
 
 Production 0.5.6 squash `5ed419e1f43c2626ce7243c4431887bf8b53dafa`, deployment `dpl_7fbdcNQjyoNm8BWQuP2snLXTtVTC` READY, www.avuqo.com alias; PR #365 CI quality 46491670581 and secret protection 46491670621 passed. Live browser About, Privacy, Terms, Cookies and Affiliate Disclosure rendered; legacy sitemap redirected to corrected XML with 214 visible URL entries (bounded sample, not full inventory); Control Centre consolidated register entry rendered. Exact 205/55 R16 rendered manual controls while prices checked; product and optional manufacturer RPC reads unavailable, no unverified prices displayed. Vercel error/fatal scan empty. P0 sustained tyre SQL latency remains outstanding. Full combined suite 823/836 with same 13 baseline failures; no database mutation. The application release is one build; this record is documentation-only. Machine-register candidate text is the pre-deployment snapshot; reconcile to verified production evidence in next substantive build. Full acceptance also recorded in [PR #365](https://github.com/crkian/AVUQO/pull/365).
@@ -1875,3 +1915,197 @@ Branch consolidation, 28 November 2026: owner directs main-only development. Inv
 ## Historical branch reference recovery (28 November 2026)
 
 28 November branch consolidation: preserve 19 original taxonomy, design, eBay test and affiliate SQL reference blobs under docs/historical/branch-recovery with inert .reference extensions and exact source manifest. Do not treat these as current implementation, approved branding or migration authority. All 39 non-main branches compared; secret scanning and archive-removal branch changes match main exactly; tyre build branch had zero unique commits at inventory. These three are initial retirement candidates, subject to rechecking refs and PR status. Other divergent code remains under semantic review. No branch deletion operation exposed; no deletion or database writes performed. Owner directs main-only development. Prior baseline 9d21d82b6d674a41258f2d415f961e7628d1cedb; production and functional test acceptance outstanding.
+
+
+# Pneus version-aware staging candidate (1 December 2026)
+PR #366, base 128b16d3f8d484bc0589eca4d7954812ba2c9d82.
+Implemented candidate: exact-feed versioned journal identity, atomic staging RPC and worker integration, distinct digest recovery, behavioural decision regression. No production mutation or deployment. Native SQL, concurrent staging, full CI and authenticated supplier replay remain acceptance gates.
+Rollback: stop private importer before any rollback. Retain schema and both historical versions; pre-version application must not be resumed with duplicate digests. Do not restore old unique index until a read-only duplicate check proves compatibility; never delete historical rows to force rollback. Use forward repair when duplicate versions exist.
+Remaining: inspect rotation consumers, native database acceptance, full binding enforcement, catalogue and tyre public acceptance. No public admission or source rights change.
+
+
+## 1 December 2026 | Pneus versioned staging native acceptance candidate
+
+Version-aware staging candidate now aligns 100,000-row limit with worker and validates exact journal/archive/filename/session binding on inserts and updates. Native synthetic migration, idempotency, version isolation, private execute grants, failure rollback and two-session concurrency acceptance are included in the existing CI runner.
+
+Both completed successfully; do not treat as new native fixture acceptance. Previous HEAD 5941a10b685c840f6588f39f9068b30683d7a1ef. No production mutation or deployment; PR 366 remains draft. Verify new native and quality jobs, actual service-role grants and historical binding compatibility before migration installation; archive rotation and supplier replay acceptance remain outstanding.
+
+
+## 1 December 2026 | Pneus native acceptance and release preflight
+
+Tested commit 756335ffff26fc9eb8ef26acbc92d8b8acef97b4: quality run 46751969528 and secrets run 46751969480 passed, including native PostgreSQL and two-session concurrency. Read-only live check: 49 snapshot jobs, zero binding mismatches, max 20,016 rows, one pending job, all required service-role grants present and one owner. Distinct digest recovery additionally validates journal normalization version before archive download, bounded cron diagnostic, read-only preflight query and regression contract.
+
+Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.
+
+Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised.
+
+
+## 2 December 2026 | Pneus dual-normalization archive candidate
+
+Offline compact evidence now carries explicit normalization versions and supports independent legacy/GBP v2 reconstruction from one physical digest. Cross-normalization retailer deltas are rejected. Synthetic round-trip and tampering tests added to existing CI suite. Durable compact DB remains dormant and digest-only; no storage cutover, deletion or publication authorised. Previous candidate 0ec486f passed quality and secrets workflows. Pending private job and wider supplier expansion remain outstanding. Keep consolidated PR 366 and update permanent records alongside implementation; new CI pending.
+
+
+## 2 December 2026 | Compact v1 durable writer safety
+
+Candidate migration preserves the digest-only dormant database pilot as legacy-only using exact journal/import/digest/count binding. GBP v2 is intentionally rejected by v1; the offline dual-version ledger remains available. No historical rewrite, deletion, grants, source cutover or public admission. Added native synthetic tests covering legacy compatibility, GBP v2 rejection, mismatched import rejection and private grants, wired into existing native CI. New CI and production migration acceptance pending. Full version-keyed durable writer, private import reconciliation and catalogue expansion remain outstanding. Batch release PR 366 only.
+
+
+## 2 December 2026 | Durable version-keyed archive candidate
+
+Added separate private version-keyed snapshot and membership tables, DBA-only begin/append/seal functions, exact journal/session/archive binding, normalized row parity, deferred seal and immutable membership guard. Existing v1 untouched. This is a full-row parity evidence candidate, not yet pooled compact storage; native tests, snapshot mutation guards, runtime replay and CI acceptance remain required. No migration applied, retention authorised or public release. Continue PR 366 as consolidated batch.
+
+
+## 2 December 2026 | Versioned archive native acceptance candidate
+
+Added snapshot sealing/immutability and membership insertion parity guards, plus native synthetic two-version round trip, tamper rejection and privilege checks in the existing CI runner. External rights predicate is stubbed in this fixture; real rights and supplier replay remain separate acceptance requirements. No production migration or storage cutover. Full-row storage remains an interim design, compact pooling outstanding. PR 366 consolidated only; latest CI not yet verified.
+
+
+## 2 December 2026 | Versioned archive payload pooling
+
+Candidate uses immutable SHA-256 keyed normalized-row payloads, independent SKU memberships and hash-verified reconstruction. Native fixture covers separate normalization payloads and reuse across SKUs. Whole-row pooling only; storage savings not measured. CI and real supplier replay pending. No production migration, retention or public publication; PR 366 consolidated only.
+
+
+## 2 December 2026 | Terminal private import reconciliation
+
+Candidate claim RPC now atomically reconciles already finished exact Pneus private imports with an expired/no active lease, validated source binding, matching record counts and review/excluded totals. Ordinary claim ceiling and source controls preserved; terminal-only repair can recover exhausted attempts without reopening imports. Worker returns terminal outcome without reappend or download and resumes by committed row count rather than rounded chunk capacity. Native acceptance and live read-only reconciliation preflight still required. No production mutation or deployment. PR 366 consolidated batch.
+
+
+## 2 December 2026 | Native terminal reconciliation acceptance
+
+Added isolated PostgreSQL fixture exercising the actual candidate claim RPC with expired and active leases, exhausted retries, emergency stop, invalid row parity, terminal journal recovery, repeat rejection and role grants. Hardened null handling for request and checkpoint validation. Fixture is wired into native CI, not yet executed or accepted. No live mutation or deployment; batch PR 366 only. Real pending job preflight and wider retailer coverage remain outstanding.
+
+
+## 2 December 2026 | Retailer refresh expansion and native CI correction
+
+Quality run 46952607618 failed native PostgreSQL parsing of versioned archive migration line 64; build, lint, deployment safety and compact recovery passed. Parenthesised CASE expressions in both versioned archive and terminal claim candidates. Expanded existing general private Awin daily rotation from four to all ten exact approved feed pairs, including Cadbury, Craft Buddy and additional Petlibro feeds; existing membership, format, source and rights gates retained. No new supplier permissions, no automatic publication, no claim of new live products. New CI required. No new branch; existing PR 366 candidate retained until release acceptance.
+
+
+## 2 December 2026 | Retailer portfolio freshness and automatic control
+
+Corrected active portfolio scheduler to use newest exact feed observation before format/size eligibility. Stale compatible observations no longer mask newer incompatible/oversized feeds. Automatic rotation now obeys AWIN_AUTO_IMPORT_ENABLED before invoking manual stage. Existing permissions retained; no new public product count claimed. Existing release line only, production unchanged, CI required.
+
+
+## 2 December 2026 | General retailer eligible row discovery throughput
+
+Expanded bounded oldest-first private live recheck discovery from 300 rows to at most 1,200 per feed invocation, reading before timestamp updates and deduplicating record IDs. Existing configurable 20/default, 50/max verification write budget, exact current feed digest, stock, GBP, affiliate link, rights and source-control checks remain unchanged. Intended to avoid starvation from ineligible rows at the front of a feed. No actual catalogue increase asserted until CI and live metrics verify it. Existing PR 366 release line; no production deployment. Next: category and navigation coverage and measured conversion throughput.
+
+
+## 2 December 2026 | Bounded multi-cohort catalogue conversion
+
+Existing minute conversion worker now processes up to three distinct cohorts per claimed run when the existing AWIN_CATALOGUE_SCALE_ENABLED opt-in is enabled (up to 150 selected rows versus 50). Default remains one cohort of 20. Rotates slots, deduplicates exact cohorts, stops on rejection and does not start new work after a 90-second budget. Existing atomic claim and canonical gates retained. Aggregated multi-feed counts are not attributed to a single retailer. No actual live growth or CI acceptance claimed; no production deployment. Existing release line only. Next: ordinary catalogue, category and navigation coverage.
+
+## 2 December 2026 | Consolidated CI repair candidate
+
+Quality run 46965191950: build, deployment safety and secret checks passed; native compact archive SQL failed on two malformed dollar delimiters, retailer rotation and live recheck tests expected superseded source shapes. Corrected both SQL function delimiters and aligned regression assertions with exact newest observation, 1–5,000 row eligibility, global automation gate and four 300-row bounded discovery windows. Existing rights and write limits retained. CI required; no live inventory growth, production migration or deployment claimed. Next: ordinary catalogue admission, category coverage and navigation on PR #366.
+
+## 2 December 2026 | Retail classification and shopping navigation candidate
+
+Expanded conservative retail classification with specific furniture, appliances, audio, photography, craft materials, pet accessories, sports and office product evidence; retained ambiguity review and existing rules. Retailer studios now expose department-filtered shopping links derived from independently admitted ordinary offers on the current page, and department shelves link to canonical product URLs. No source approvals, publication gates, inventory claims or database changes. CI and browser acceptance pending; wider feed conversion and ordinary admission remain open.
+
+## 2 December 2026 | Programme discovery reconciliation candidate
+
+Reconciled the owner-facing Awin discovery register with the 26-programme roster while preserving the original 16 historical observations. Ten additional identities are shown separately from source-registry membership confirmation; no source rights or feed publication permissions inferred. Updated reconciliation, dashboard labels and regression coverage. Prior classification batch fc4580b passed quality run 46967550660 and secrets run 46967550491. New CI pending; no live inventory or deployment claimed.
+
+## 2 December 2026 | Exact fresh conversion candidate window
+
+Quality run 46970626145 failed two stale 16-programme count assertions; security passed. Updated feed matrix and private import regression counts and owner matrix label. Canonical conversion now filters exact feed metadata and sorts fresh verification timestamps first before its bounded read, preventing older or other-feed rows from consuming the 100-row candidate window. Existing identity, rights, currency and publication gates unchanged. CI pending; no live inventory change or deployment claimed.
+
+## 2 December 2026 | Expanded-roster feed boundary
+
+Quality run 46971185807 failed a stale digest-only bridge assertion; security passed. Updated assertion to require exact digest, feed ID and authenticated verification. Hardened shared general feed parser for the expanded 26-programme roster: explicitly route newly recorded service advertisers and dedicated tyre suppliers away from ordinary physical-product classification, and reject mismatched supplied data_feed_id before private record creation. No new feed is approved or public stock claimed. This is a prerequisite for wider authenticated adapters, not completed retailer admission. CI pending.
+
+## 2 December 2026 | Rit Concept bounded feed candidate
+
+Added observed Rit Concept exact Google pair 131305:F5200 (4,995 listed on 2 Dec) to bounded private importer, Google schema projection, scheduled rotation and owner Run Now. Canonical bridge allows this exact pair only with explicit GBP evidence and positive product-specific classification; no default department for this retailer. Existing authenticated digest, stock, publisher and source gates retained. Rotation expanded to 11 positions. Lush Lobster F4553 (15,671 listed) remains large-feed candidate. SQL conversion queue and database-side import admission have not been expanded or verified; runtime preflight and CI pending, no public inventory growth claimed.
+
+## 2 December 2026 | Expanded retail database and large-feed candidate
+
+Added candidate database conversion queue migration for Rit Concept 131305:F5200 and Lush Lobster 130141:F4553, with distinct rotating slots and explicit existing evidence gates. Lush Lobster uses exact-pair bounded 20,000-row, 12MB compressed/64MB decompressed authenticated import, existing 250-row resumable RPC, full-file validation, 210-second write cutoff, and opt-in AWIN_LUSH_LARGE_FEED_ENABLED; other limits unchanged. Owner Run Now and rotation wired. Restored historical private tyre row normalization after CI regressions in general import and Pneus archive parity; ordinary canonical allowlist still excludes tyres. Candidate only, no runtime schema proof, migration application, deployment or live catalogue claim. CI pending.
+
+## 3 December 2026 | Read-only retail acceptance diagnostics
+
+Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circular Lush Lobster acceptance gate: authenticated owner read-only preflight can now inspect the exact large feed while scheduled and manual writes remain opt-in. Added bounded preflight review/exclusion counts, explicit known-stock GBP tracking and image-presence evidence counts (not publication permissions), and resumable saved-row diagnostics. No production migration or deployment initiated; actual authenticated runtime results remain outstanding.
+
+
+2026-12-04: Expanded retailer conversion queue installed in Supabase migration history as 20261204085529 (repository candidate 20261202223000). Both new exact feed pairs present; service-role-only ACL verified. Individual slots 6 and 7 returned PETLIBRO 77952:109051 (16 and 13 selected respectively); Rit Concept and Lush Lobster have zero staged records. Combined eight-slot query timed out. No new public inventory or production website promotion verified.
+
+
+2026-12-04: Corrected preflight availability normalization (whitespace and hyphens, not literal backslash/s), and large Lush rotation diagnostic count bounds for parsed rows (20,000 only for exact Lush pair). No feed write or publication permissions changed. Authenticated acceptance remains outstanding.
+
+
+2026-12-04: Exact candidate 5f09ce763 passed quality run 47430979962 and secrets run 47430980032; preview dpl_CAFDtumTNyjvs2BQTASdGDeamyGi READY. Production register content remains unverified; authenticated retailer ingestion outstanding. Owner register now links consolidated evidence to the candidate branch rather than main.
+
+
+- 2026-12-04: Portfolio rotation now queries the latest observation separately for each exact supported feed, preventing unrelated high-volume registry observations from hiding eligible retailers behind a global 300-row limit. Existing membership, freshness, format and size gates remain unchanged. CI and authenticated ingestion acceptance pending.
+
+
+- 2026-12-04: Batch: exact-feed attempt history prevents busy retailers hiding older rotation history; large Lush verified-row diagnostics preserve counts up to 20,000; retail classification adds furniture, lighting, kitchenware, bedding and storage evidence. Previous discovery fix passed both CI checks. New batch acceptance pending.
+
+
+- 2026-12-04: Candidate shopping discovery batch: added specific classification for televisions, gaming accessories, jewellery, garden equipment and baby clothing; added current-page department shortcuts preserving retailer, search and sort, with a clear-filters link and department breadcrumb. No public inventory increase, supplier permissions, database mutation or production promotion claimed. Previous 6bb8fee quality 47441885868 and secrets 47441885815 passed; new regression suite pending CI.
+
+
+- 2026-12-04: Candidate conversion batch deduplicates eligible exact supplier SKUs in newest-first order before consuming the canonical staging budget; conversion response now separates selected, eligible, accepted and rejected counts. Existing evidence, rights, freshness and publication gates unchanged. No actual imported or public product growth claimed; CI and authenticated runtime acceptance pending.
+
+
+- 2026-12-04: All supported private retailer imports now share the request-start 210-second staging budget, including provider inventory/download and parsing; safely return resumable at chunk or finalisation boundaries, and avoid opening new write sessions after budget exhaustion. Existing size caps, exact digest, source controls and permissions unchanged. Deadline is checked between operations, not a hard cancellation of an in-flight RPC. Regression assertions added; CI and authenticated runtime acceptance pending; no public inventory change or production promotion claimed.
+
+
+- 2026-12-04: Google retail projection now rejects contradictory supplied data_feed_id before dropping optional columns, for Rit Concept, Lush Lobster, Craft Buddy and PlayPress; absent optional feed ID remains governed by authenticated inventory/download binding. Added four-pair regression and safe preflight diagnostic codes. No rights or publication changes, new inventory or production promotion claimed; CI pending.
+
+
+- 2026-12-04: Owner Run Now now offers the second exact Craft Buddy standard feed for private preflight/staging; rotation preserves resumable HTTP 202 status and bounded saved-row counts instead of misreporting no live verified rows. Cron journal recognises resumable outcomes and the four new Google schema/identity reasons. Existing owner checks, feed allowlist, private-only staging and publication gates unchanged. CI and authenticated execution pending; no new public inventory or production promotion claimed.
+
+
+- 2026-12-05: Pneus authenticated snapshot inspection now reports explicit GBP review rows separately from inferred private-only GBP review rows, including reused snapshots; owner gateway and UI surface counts and additional safe checkpoint failure codes. No changes to immutable normalization, tyre eligibility, release or permissions. Prior head 344d31e passed quality 47443929420 and secrets 47443929450. New CI and authenticated runtime acceptance pending; no public inventory or production promotion claimed.
+
+
+- 2026-12-05: Tyre comparison candidate uses the tyre-specific verified index instead of a general catalogue sample and independently resolves up to two valid requested product slugs through existing public admission, deduplicating before technical eligibility checks. Technical finder offers the shopping dimension ranges. Regression assertions added; no private supplier admission, price claims or production promotion. CI and browser acceptance pending.
+
+
+- 2026-12-05: Exact supplier tyre detail candidate adds bounded 1/2/4 unit subtotal (default one), finite-price validation and links back to same-dimension shopping and independent technical finder. No delivery, fitted quote, or technical equivalence inferred. Added regression assertions; CI and browser acceptance pending. No production promotion or public inventory change claimed.
+
+
+- 2026-12-05: Scored-deal first-release candidate discovery scans up to four bounded recent-offer windows, excludes all previously reviewed and non-held offers before filling the evidence-check window, and retains the final atomic release checks. This does not alter ordinary shopping admission or guarantee complete backlog coverage. Source permissions and publication gates unchanged; CI/runtime acceptance pending. No public inventory increase or production promotion claimed.
+
+
+- 2026-12-05: Added separately confirmed owner Run Now ordinary shopping review action using existing bounded auto_review_active_shopping RPC, with truthful public-admission warning and separate checked/first-approved/renewed/failed counts. No direct review writes, new permissions, schedule or SQL changes. Candidate only; CI and authenticated owner execution pending; no inventory growth or production promotion claimed.
+
+
+- 2026-12-05: Ordinary retail filter shares one exact partner roster with the customer selector, refuses invalid/specialist merchant filters instead of silently showing unrelated offers, and adds exact Rit Concept/Lush Lobster verified-merchant studio links. Regression tests added. Previous head 664f15d passed quality 47566640827 and secrets 47566640850. New CI/browser acceptance pending; no new inventory or production promotion claimed.
+
+
+- 2026-12-05: Public admitted shopping records now expose known department/subcategory pairs and current-shelf discovery links in retail, department and partner pages. Links are explicitly labelled searches using existing department and merchant constraints, not exact catalogue-wide subcategory filters or stock totals. Distinct admitted product grouping and invalid/ambiguous pair regression coverage added. Previous 54825b0 CI quality 47567147696 and secrets 47567147708 passed. New CI/browser acceptance pending; no live inventory increase or production promotion claimed.
+
+
+- 2026-12-05: Exact subcategory filter candidate applies classified department/subcategory before SQL ordering and pagination, preserves independent release reader and retailer/search constraints, and connects retail, department and partner links. SQL is a reviewable candidate in docs/sql, not an installed migration; native rehearsal, migration generation, CI and browser acceptance remain outstanding. No production writes or inventory growth claimed.
+
+- 2026-12-05: Exact product-type selection now persists through the main retail search/sort/merchant form and pagination. Department vocabulary options are distinct and do not imply stock; mismatched product types remain fail-closed and visible. Previous candidate CI passed (47580565944, 47580565986). New CI and SQL migration rehearsal remain pending.
+
+- 2026-12-05: Live read-only department function inspection confirms predicate parity. Exact subcategory candidate explicitly uses security invoker and department slug validation. Disposable PostgreSQL 17 CI fixture exercises 44 synthetic offers, exact case, retailer, page boundary, search, held/ambiguous rows, emergency stop and service-only ACL. No production DDL. Native job not yet verified.
+
+- 2026-12-05: CI run 47582263604 exposed malformed department regex, duplicated candidate SQL body and a Docker dependency violating the existing native runner contract. Commits aed2355 and 694e1e1 correct these using a single SQL body and disposable Unix-socket PostgreSQL on ubuntu-24.04. Fresh CI acceptance pending; no production DDL or inventory expansion.
+
+- 2026-12-06: Exact subcategory candidate CI 47582958137 and secrets 47582958209 passed at 6baef87. Additive service-only function installed in Supabase migration 20261206085151_shopping_exact_subcategory_pagination, recorded in a4c72dd. Live checks confirm security invoker, service-role execution only, invalid department returns zero. Home/Furniture probe returned zero; populated-category and browser acceptance remain pending. No public product or offer modifications or website deployment.
+
+- 2026-12-06 evening: Live read-only inventory audit found distinct staged SKUs/canonical offers: Tooled Up 84284/78930, Cadbury 1390/379, Craft Buddy 1445/166, Mozillion 275/256, Petlibro 67/49, PlayPress 41/39, Rit Concept 0/0, Lush Lobster 0/0. Counts are not public eligibility. Feed registry lists Rit F5200 4980 and Lush F4553 16327, both accepted attestation and publication approval recorded but programme status pending and absent from source advertiser rights registry. No bypass or activation. Last 24h 986 generic conversion queue failures; direct read-only RPC returned zero at sample time, root cause not yet established. Added redacted timeout/permission/missing-function outcomes and regression contract (298b431, b9f5845); candidate CI pending. Previous 196fcf5 CI passed. No database writes or website release in this audit.
+
+- 2026-12-06 20:47 UTC storage audit (read-only): PostgreSQL 7,113,004,723 bytes; object storage metadata 1,016,906,606 bytes (88 private snapshots). feed_import_records 4,762,320,896 bytes; source_ingestion_items 1,295,147,008 bytes (together 85.2%). Pneus 1,355,754 staged rows across 69 runs and 22,233 distinct SKUs; Awin accepted ingestion items 262,512 across 79,819 source IDs. Compact shadow tables have estimated zero live rows; verify actual counts and candidate version-aware reconstruction before migration. Preserve source evidence, real price history, current catalogue and active job references; do not delete import runs (FK dependencies), raw snapshots or ingestion records without verified archival, restore and retention policy. Prioritise stopping repeated full-payload growth, then bounded historical compaction and measured space reclamation. No production writes, pruning or vacuum performed.
+
+- 2026-12-06: Compact storage live preflight confirmed original shadow snapshots/memberships both zero, versioned archive and normalization journal absent, 68 completed Pneus jobs (1,348,504 committed rows) and one retryable job (7,250 committed). Read-only comparison of 1,000 matching SKUs across latest two completed imports found 991 identical projected product payloads, 9 price changes; logical payload bytes 7,724,356 before vs 3,897,555 pooled (49.5% reduction excluding memberships, physical overhead and audit fields). Existing versioned archive is parity-only and cannot itself stop full-row ingestion. Candidate independent PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED circuit breaker blocks new capture only after pending job resume, preserving evidence and other retailers; fixed journal category and regression contract committed c5f5c99, 739d38e, a522a4b. Not enabled or deployed. Next: compact-first durable writer, exact restore/read compatibility and retention acceptance; no deletion or migration performed.
+
+- 2026-12-06: Compact-first offline single-snapshot artifact and independent reconstruction added using existing content/observation pools (d8f397c), tests for both normalization versions, 251 SKUs, byte metrics, corrupted/missing/duplicate membership and no retention authority (edaf0eb). Development Register storage-efficiency section now displays measured audit and containment evidence (1395034). This is a private serializable replay rehearsal, not a durable database writer, installed storage cutover or permission to delete legacy records. Previous capture-pause CI still running at inspection; new CI pending. Next: database compact-first writer and native atomic/restart acceptance, production archive parity and consumer compatibility, controlled cutover.
+
+- 2026-12-06: All prior checkpoint 077ded8 CI jobs passed (quality 47701654605; secrets 47701654542). New DBA-only compact-first SQL writer candidate reuses versioned immutable whole-row payload pool, independent digest/version manifest and memberships, bounded batches, atomic sealed transaction, source object existence and rights gates, exact reconstruction, no legacy row writes or retention authority (88bc023, bafe69e). Native synthetic fixture covers pooling, exact restoration, currency refusal, incomplete seal, rollback, sealed replay, and grants (bb3ac63). Candidate has not been run in production or deployed; new CI pending. One snapshot requires a single transaction, and raw bytes must be independently verified by the caller. Separate durable resumable application integration and live replay/retention acceptance still outstanding.
+
+- 2026-12-06: CI 47702023727 at 71a16cd passed build/lint/recovery/subcategory/deployment checks but native tyre fixture failed on single-dollar SQL delimiters introduced during seal guard edit. Fixed both delimiters and verified six balanced function bodies (56ca28f). Added validated compact-artifact to exact normalized SQL batch bridge (18a330f) and 251-row/4 MiB bound and corruption preflight regression test (115c1cd). New CI pending. Single transaction with whole-transaction retry remains required; durable multi-transaction resume, real archive replay and production cutover remain outstanding. No production changes or deletions.
+
+- 2026-12-06: Previous checkpoint d7d89d2 passed quality 47702367794 and secrets 47702367702. Added private compact-first durable resume candidate reusing existing snapshot/membership/payload tables: sequenced immutable batch receipts, exact replay idempotency, row and sequence totals at seal, source-object and rights checks, and bounded sealed-only reader (1317577). Native fixture now tests interrupted committed transaction, missing/conflicting sequence, exact retry, unreceipted seal refusal, and sealed pagination (552c447). Candidate CI pending; not installed. DBA-only, requires trusted independently verified source replay; app worker integration, concurrent resume acceptance, source replay and retention gates outstanding. No production changes or deletion.
+
+- 2026-12-06: Added two-session native compact chunk concurrency test (255e776), integrated into existing isolated tyre PostgreSQL runner (4ff1cb3,44c1d36). Test holds an actual uncommitted first-chunk row lock, requires competing worker lock timeout, verifies exact retry reuse, conflicting retry rejection, one receipt/member and exact sealed reconstruction. Moved synthetic fixture cleanup after concurrency test; guards require postgres local Unix socket and synthetic DB. Previous resume CI 47702750802 pending/no job results at inspection; secrets 47702750654 passed. New native tests not yet verified; production unchanged. Next: verified application writer integration and real archive replay.
+
+- 2026-12-06: Added transport-neutral private compact snapshot orchestration (f06b278), deterministic full archive replay, manifest/checkpoint validation, bounded new-batch writes, verification of committed receipts, stop callback and sealed-only completion. Added synthetic tests for 501 rows across bounded invocations, lost append reply, digest/checkpoint corruption and stop gate (2e9f9b9,dca11e9), wired existing compact recovery CI (359a43d). Prior native resume/concurrency quality runs 47702750802/47702960407 had no job results at inspection. Candidate not wired to live cron or privileged database transport. Remaining: DB transport integration, verified real archives, acceptance, cutover and retention. No production writes/deletions.
+
+- 2026-12-06: Previous e803dcf quality 47703207807 and secrets 47703207853 passed, including resumable native writer, two-session concurrency and orchestration tests. Added service-only compact transport candidate with public security-invoker RPC and narrow private security-definer dispatcher, strict operation/argument allowlist, source rights and object existence gates, no direct archive table grants and idempotent seal (71fd725). Added server RPC adapter (8ce0727), actual SET LOCAL ROLE service_role native fixture with negative privilege/operation tests (3c65337), and adapter argument/redaction tests (e4bcd82). Candidate is not installed or called by live importer. Fresh CI pending; independently verified actual source archive replay, importer cutover and storage reclamation remain outstanding. No production writes or deletions.
+
+- 2026-12-06: Restricted service transport native PostgreSQL acceptance passed in quality run 47704051496; recovery, deployment and subcategory checks passed, build/lint superseded and cancelled; secrets 47704051489 passed. Guarded historical Pneus compact replay connected to existing cron-authenticated importer (57b4d4d), with explicit PNEUS_COMPACT_REPLAY_ENABLED and PNEUS_COMPACT_REPLAY_JOB_ID, mandatory PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED, pending legacy job completion first, exact completed job/run/session/digest/version binding, bounded archive download, existing source rights recheck, 12 new batches per invocation and 240-second replay budget (3f62f4c). Safe outcome codes and regression contract (745b8cf,9de23af). This is a historical archive pilot, not a compact-first new-capture cutover; repeat verification of earlier receipts may consume runtime and must be measured on actual archive. No flags enabled, no migration installed or production deployment, no records deleted. Fresh combined CI, approved real archive replay/row parity, consumer compatibility and new-capture cutover remain pending.

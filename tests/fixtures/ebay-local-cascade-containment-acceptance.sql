@@ -246,6 +246,41 @@ begin
 end $$;
 rollback;
 
+-- Exact real partial-purge path must fail atomically for awin_shopping_release_reviews.
+begin;
+insert into public.awin_shopping_release_reviews(offer_id)
+ values('00000000-0000-4000-8000-000000000004');
+insert into public.ebay_account_item_links(identity_kind,identity_digest,offer_id)
+ values('user_id_digest',repeat('2',64),'00000000-0000-4000-8000-000000000004');
+insert into public.ebay_deletion_receipts(notification_digest,user_id_digest)
+ values(repeat('a',64),repeat('2',64));
+do $$
+declare rejected boolean:=false;rid bigint; n integer;
+begin
+ select id into strict rid from public.ebay_deletion_receipts
+ where notification_digest=repeat('a',64);
+ begin
+  perform public.ebay_run_next_mapped_catalogue_erasure();
+ exception when raise_exception then
+  if position('dependent catalogue/event/release records require review' in sqlerrm)>0 then
+   rejected:=true; else raise; end if;
+ end;
+ if not rejected then raise exception 'Cascading record of awin_shopping_release_reviews erased without review'; end if;
+ if not exists(select 1 from public.offers
+  where id='00000000-0000-4000-8000-000000000004')
+ or not exists(select 1 from public.awin_shopping_release_reviews
+  where offer_id='00000000-0000-4000-8000-000000000004')
+ or exists(select 1 from public.ebay_partial_erasure_audit where receipt_id=rid)
+ or not exists(select 1 from public.ebay_erasure_work_items
+  where receipt_id=rid and surface='mapped_catalogue'
+   and state='pending' and attempts=0 and lease_until is null)
+ then raise exception 'awin_shopping_release_reviews failed atomic rollback'; end if;
+ if not exists(select 1 from public.ebay_deletion_receipts
+  where id=rid and completed_at is null and state='pending_privacy_review')
+ then raise exception 'awin_shopping_release_reviews receipt incorrectly completed'; end if;
+end $$;
+rollback;
+
 -- Missing FK cannot become a silent bypass even when no child row exists.
 begin;
 alter table public.click_events
@@ -370,6 +405,6 @@ begin
  if n<>7 then raise exception 'Seven cascading constraints not restored'; end if;
  select count(*) into n from pg_catalog.pg_constraint
  where contype='f' and confrelid='public.offers'::regclass;
- if n<>13 then raise exception 'Thirteen offer foreign keys not restored'; end if;
+ if n<>14 then raise exception 'Fourteen offer foreign keys not restored'; end if;
 end $$;
 select 'EBAY_SEVEN_CASCADE_DEPENDENCIES_SAFE_PASS';

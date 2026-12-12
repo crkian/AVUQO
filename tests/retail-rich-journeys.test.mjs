@@ -17,7 +17,9 @@ test("canonical ordinary products have indexable individual metadata and supplie
  assert.match(product,/publicPageMetadata\(\{title:ordinary.title.slice/);
  assert.match(product,/ordinary.gallery\[0\]/);
  assert.match(offer,/path:"\/products\/"\+offer.slug,index:false/);
- assert.match(shelf,/href=\{"\/products\/"\+offer.slug\}/);
+ assert.match(shelf,/href=\{"\/shop\/offer\/"\+offer.offerId\}/);
+ assert.match(offer,/readShoppingReleases\(\[offerId\]\)/);
+ assert.match(offer,/if\(!offer\)notFound\(\)/);
  assert.match(sitemap,/ordinaryShoppingPage\(\{merchant:p.slug\}\)/);
  assert.match(sitemap,/new Set/);
  assert.match(sitemap,/page.enabled/);

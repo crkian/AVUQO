@@ -30,6 +30,7 @@ export async function POST(request:NextRequest){
  if(!clientId||!clientSecret)return reply({status:"needs_ebay_developer_credentials",
    campaign_id:AVUQO_EPN_DEFAULT_CAMPAIGN,marketplace:EBAY_GB_MARKETPLACE,
    private_only:true,no_product_import:true,no_publication:true},200);
+ if(process.env.EBAY_BROWSE_PRODUCTION_APPROVED!=="true")return reply({status:"needs_ebay_browse_production_approval",private_only:true,no_product_import:true,no_publication:true},403);
  try{
   const oauth=await fetch("https://api.ebay.com/identity/v1/oauth2/token",{
    method:"POST",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000),

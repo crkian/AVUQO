@@ -7,6 +7,7 @@ as $$
 declare
  v_fk_count integer;
  v_total_fk integer;
+ v_restrict_fk integer;
 begin
  if not exists(select 1 from public.sources s
    where s.id=old.source_id and s.connector_key='ebay') then
@@ -46,15 +47,31 @@ begin
  from pg_catalog.pg_constraint c
  where c.contype='f'
    and c.confrelid='public.offers'::pg_catalog.regclass;
- if v_total_fk<>13 then
+ if v_total_fk<>14 then
   raise exception 'eBay purge denied: unknown offer FK dependency';
  end if;
 
+ -- Preserve the newer Awin publication-review RESTRICT relationship.
+ select count(*) into v_restrict_fk
+ from pg_catalog.pg_constraint c
+ join pg_catalog.pg_attribute child on child.attrelid=c.conrelid and child.attname='offer_id'
+ join pg_catalog.pg_attribute parent on parent.attrelid=c.confrelid and parent.attname='id'
+ where c.contype='f' and c.confdeltype='r' and c.convalidated
+ and not c.condeferrable and not c.condeferred
+ and c.conname='awin_shopping_release_reviews_offer_id_fkey'
+ and c.conrelid='public.awin_shopping_release_reviews'::pg_catalog.regclass
+ and c.confrelid='public.offers'::pg_catalog.regclass
+ and c.conkey=array[child.attnum]::smallint[]
+ and c.confkey=array[parent.attnum]::smallint[];
+ if v_restrict_fk<>1 then
+  raise exception 'eBay purge denied: shopping review FK schema drift';
+ end if;
  -- None of the seven records may be silently cascaded.  Retention and
  -- per-account ownership decisions must happen separately and explicitly.
  if false
   or exists(select 1 from public.availability x where x.offer_id=old.id)
   or exists(select 1 from public.awin_offer_release_reviews x where x.offer_id=old.id)
+  or exists(select 1 from public.awin_shopping_release_reviews x where x.offer_id=old.id)
   or exists(select 1 from public.awin_release_audit x where x.offer_id=old.id)
   or exists(select 1 from public.click_events x where x.offer_id=old.id)
   or exists(select 1 from public.deal_scores x where x.offer_id=old.id)

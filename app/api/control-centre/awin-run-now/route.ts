@@ -4,6 +4,7 @@ import {createAdminClient} from "../../../../lib/supabase/admin";
 import {POST as importFeed} from "../../internal/awin-auto-import/route";
 import {POST as captureMaster} from "../../internal/awin-tooled-up-snapshot/route";
 import {POST as validateMaster} from "../../internal/awin-snapshot-validate/route";
+import {GET as reviewShopping} from "../../internal/awin-shopping-auto-review/route";
 import {GET as bridgeFreshOffers} from "../../internal/awin-fresh-private-canonical-bridge/route";
 import {GET as discoverFeeds} from "../../internal/awin-feed-check/route";
 import {GET as runPortfolioRotation} from "../../internal/awin-portfolio-private-rotation/route";
@@ -20,11 +21,14 @@ const result=(data:unknown,status=200)=>NextResponse.json(data,{
 const FEEDS:Record<string,readonly [string,string]>={
  petlibro:["77952","103580"],mozillion:["31539","74135"],
  cadbury:["736","48599"],craftbuddy:["45747","F1356"],
+ craftbuddy_standard:["45747","109997"],
+ lush_lobster:["130141","F4553"],
+ rit_concept:["131305","F5200"],
  playpress_google:["101445","F5142"],playpress_standard:["101445","96428"],
  petlibro_sale:["77952","109051"],petlibro_hero:["77952","109652"],
  petlibro_standard:["77952","119210"]
 };
-const OUTPUT_KEYS=["status","error","reason","failure_kind","diagnostic_stage","detected_delimiter","columns","parsed_rows","rows","records","seen_total","held_total","no_first_publication",
+const OUTPUT_KEYS=["checked","approved","renewed","failed","explicit_gbp_rows","inferred_gbp_rows","preflight_review","preflight_excluded","preflight_evidence_candidates","saved_records","status","error","reason","failure_kind","diagnostic_stage","detected_delimiter","columns","parsed_rows","rows","records","seen_total","held_total","no_first_publication",
  "advertiser_id","feed_id","currency_source","source_currency_explicit",
  "live_verified_rows","canonical_status","canonical_eligible",
  "metadata_only","joined_feeds","changed_feeds","checked_advertisers","provider_endpoint",
@@ -38,7 +42,7 @@ const OUTPUT_KEYS=["status","error","reason","failure_kind","diagnostic_stage","
  "scanned","candidate_rows","matched","live_rechecked","canonical_held","currency_basis","no_first_publication",
  "committed","total","review","excluded","source_rows","source_candidates","live_verified","window_index"] as const;
 
-async function sanitized(response:Promise<Response>){
+async function sanitized(response:Promise<Response>,shoppingReview=false){
  const r=await response;
  let payload:unknown;
  try{payload=await r.json();}catch{payload=null;}
@@ -75,6 +79,21 @@ async function sanitized(response:Promise<Response>){
   else if(typeof value==="string"&&value.length<=100&&
    /^[a-zA-Z0-9 _-]{1,100}$/.test(value))safe[key]=value;
  }
+ // Expose aggregate logical measurements only; never supplier bytes, digests
+ // or archive paths. Require the internal preflight's no-write evidence.
+ const compact=src.compact_measurement;
+ if(r.ok&&src.no_database_writes===true&&src.no_publication===true&&compact&&typeof compact==="object"&&!Array.isArray(compact)){
+  const m=compact as Record<string,unknown>;
+  if(m.exact_reconstruction===true&&m.no_database_writes===true&&m.retention_authorized===false){
+   const keys=["rows","original_payload_bytes","unique_payload_bytes","membership_bytes","modeled_total_bytes","unique_payloads"] as const;
+   if(keys.every(k=>typeof m[k]==="number"&&Number.isSafeInteger(m[k])&&Number(m[k])>=0)&&Number(m.rows)>0&&Number(m.original_payload_bytes)>0&&Number(m.modeled_total_bytes)===Number(m.unique_payload_bytes)+Number(m.membership_bytes)){
+    for(const k of keys)safe["compact_"+k]=Number(m[k]);
+    safe.compact_exact_reconstruction=true;
+    safe.compact_physical_storage_verified=false;
+   }
+  }
+ }
+ if(shoppingReview){safe.private_only=false;delete safe.no_publication;}
  return result(safe,r.status);
 }
 
@@ -105,24 +124,26 @@ export async function POST(request:NextRequest){
   const action=parts.pop();
   const merchant=parts.join("_");
   const pair=Object.prototype.hasOwnProperty.call(FEEDS,merchant)?FEEDS[merchant]:null;
-  const isPilot=!!pair&&(action==="preflight"||action==="stage");
+  const isCompact=!!pair&&action==="compact";
+  const isPilot=!!pair&&(action==="preflight"||action==="stage"||isCompact);
   const isTooledUp=merchant==="tooled_up"&&(action==="snapshot"||action==="validate"||action==="cohort");
   const isPneus=task==="pneus_import";
   const isTyresUk=task==="tyres_uk_recheck";
   const isBridge=task==="canonical_bridge";
+  const isShoppingReview=task==="shopping_review";
   const isInventory=task==="all_feeds_check";
   const isPortfolio=task==="portfolio_stage_next";
   const isSchemaProbe=task==="portfolio_schema_probe_next";
   const isBatchProbe=task==="portfolio_schema_probe_batch";
   const step=body.step;
   if(isPortfolio){
-   if(!Number.isSafeInteger(step)||typeof step!=="number"||step<0||step>9)
+   if(!Number.isSafeInteger(step)||typeof step!=="number"||step<0||step>11)
     return result({error:"Invalid bounded rotation step"},400);
   }else if(step!==undefined)return result({error:"Unexpected rotation step"},400);
-  if(!isPilot&&!isTooledUp&&!isPneus&&!isTyresUk&&!isBridge&&!isInventory&&!isPortfolio&&!isSchemaProbe&&!isBatchProbe)return result({error:"Task not approved"},403);
-  if(action==="preflight"||isInventory||isSchemaProbe||isBatchProbe){
+  if(!isShoppingReview&&!isPilot&&!isTooledUp&&!isPneus&&!isTyresUk&&!isBridge&&!isInventory&&!isPortfolio&&!isSchemaProbe&&!isBatchProbe)return result({error:"Task not approved"},403);
+  if(action==="preflight"||isCompact||isInventory||isSchemaProbe||isBatchProbe){
    if(body.confirm!==undefined)return result({error:"Unexpected confirmation"},400);
-  }else if(body.confirm!=="private-only-"+task)
+  }else if(body.confirm!==(isShoppingReview?"review-eligible-shopping":"private-only-"+task))
    return result({error:"Explicit private confirmation required"},400);
   const secret=process.env.CRON_SECRET;
   if(!secret||secret.length<16)return result({error:"Importer unavailable"},503);
@@ -171,6 +192,10 @@ export async function POST(request:NextRequest){
    url.searchParams.set("offset",String(step));
    return sanitized(runPortfolioRotation(new NextRequest(url,{method:"GET",headers:auth})));
   }
+  if(isShoppingReview){
+   const url=new URL("/api/internal/awin-shopping-auto-review",request.url);
+   return sanitized(reviewShopping(new NextRequest(url,{method:"GET",headers:auth})),true);
+  }
   if(isBridge){
    const url=new URL("/api/internal/awin-fresh-private-canonical-bridge",request.url);
    return sanitized(bridgeFreshOffers(new NextRequest(url,{method:"GET",headers:auth})));
@@ -178,7 +203,8 @@ export async function POST(request:NextRequest){
   if(pair){
    const [advertiser,feed]=pair;
    const url=new URL("/api/internal/awin-auto-import",request.url);
-   url.searchParams.set("mode",action!);
+   url.searchParams.set("mode",isCompact?"preflight":action!);
+   if(isCompact)url.searchParams.set("compact_measurement","1");
    url.searchParams.set("advertiser_id",advertiser);
    url.searchParams.set("feed_id",feed);
    return sanitized(importFeed(new NextRequest(url,{method:"POST",headers:auth})));

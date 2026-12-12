@@ -6,9 +6,10 @@ import Header from "../../../../components/layout/Header";
 import Footer from "../../../../components/layout/Footer";
 import {createAdminClient} from "../../../../lib/supabase/admin";
 import ProductGallery from "../../../../components/products/ProductGallery";
+import {validTyreQuantity,productUnitSubtotal,parseTyreSize} from "../../../../lib/tyres/verified-comparison";
 import styles from "./page.module.css";
 export const instant=false;
-type Params={params:Promise<{sku:string}>};
+type Params={params:Promise<{sku:string}>;searchParams:Promise<{quantity?:string}>};
 type Tyre={sku:string;title:string;brand:string|null;price:number|string;
  image_url:string;affiliate_url:string;images:unknown;
  width:number|null;profile:number|null;rim:number|null;observed_at:string};
@@ -32,7 +33,7 @@ async function verified(sku:string):Promise<Tyre|null>{
   const {data,error}=await createAdminClient().rpc("get_verified_tyres_uk_product",{p_sku:sku});
   if(error||!Array.isArray(data)||data.length!==1)return null;
   const x=data[0] as Tyre;
-  if(x.sku!==sku||!x.title||Number(x.price)<=0||!photo(x.image_url)||!link(x.affiliate_url))return null;
+  if(x.sku!==sku||!x.title||!Number.isFinite(Number(x.price))||Number(x.price)<=0||!photo(x.image_url)||!link(x.affiliate_url))return null;
   return x;
  }catch{return null;}
 }
@@ -44,7 +45,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   alternates:{canonical:`/tyres/shop/${encodeURIComponent(sku)}`},
   robots:{index:true,follow:true}};
 }
-export default async function Page({params}:Params){
+export default async function Page({params,searchParams}:Params){
  await connection();const {sku}=await params,x=await verified(sku);
  if(!x)notFound();
  const extras: string[]=[],seen=new Set<string>([x.image_url]);
@@ -54,6 +55,10 @@ export default async function Page({params}:Params){
   if(extras.length>=23)break;
  }
  const size=x.width&&x.profile&&x.rim?`${x.width}/${x.profile} R${x.rim}`:"Size requires confirmation";
+ const quantity=validTyreQuantity((await searchParams).quantity??"1");
+ const subtotal=productUnitSubtotal(Number(x.price),quantity);
+ const dimensions=parseTyreSize({width:String(x.width),profile:String(x.profile),rim:String(x.rim)});
+ const sizeQuery=dimensions?new URLSearchParams({width:String(dimensions.width),profile:String(dimensions.profile),rim:String(dimensions.rim)}).toString():"";
  const observed=new Date(x.observed_at);
  const check=Number.isFinite(observed.getTime())?new Intl.DateTimeFormat("en-GB",{
   dateStyle:"medium",timeStyle:"short",timeZone:"Europe/London"}).format(observed):"unavailable";
@@ -68,12 +73,15 @@ export default async function Page({params}:Params){
     <p>Supplier-listed {x.brand??"tyre"} product for size {size}. Verify the exact load, speed, season and reinforced/run-flat markings against your vehicle requirements before purchase.</p>
     <p>{x.brand??"Supplier manufacturer unspecified"} · exact supplier SKU {x.sku}</p>
     <div className={styles.price}><small>Retailer product price per tyre</small><strong>{money(Number(x.price))}</strong></div>
+    <form method="get" action={"/tyres/shop/"+encodeURIComponent(sku)} className={styles.quantity}><label>Planning quantity<select name="quantity" defaultValue={String(quantity)}><option value="1">1 tyre</option><option value="2">2 tyres</option><option value="4">4 tyres</option></select></label><button type="submit">Update subtotal</button></form>
+    <p>{quantity} tyre product subtotal: <strong>{subtotal===null?"Unavailable":money(subtotal)}</strong>. Not a fitted or delivered quote.</p>
     <p>Delivery, fitting, balancing, valves and disposal are <strong>not included or verified</strong> in this unit price.</p>
     <p>Authenticated feed last observed: {check} UK.</p>
     <a href={x.affiliate_url} target="_blank" rel="sponsored nofollow noopener noreferrer"
      className={styles.button}>See this exact tyre at Tyres.net</a>
     <p className={styles.warning}><strong>Safety and fitment:</strong> A supplier-size match is not vehicle approval. Check the vehicle handbook or tyre placard and required load/speed ratings, XL/run-flat/season markings and installed total with the retailer or qualified fitter. Those technical properties are not independently verified by this shopping listing.</p>
     <p className={styles.disclosure}>This is an authenticated supplier listing, not an AVUQO-scored deal. AVUQO may earn commission when you visit the retailer.</p>
+    {sizeQuery&&<div className={styles.related}><Link className={styles.back} href={"/tyres/shop?"+sizeQuery}>Shop more tyres in this size</Link><Link className={styles.back} href={"/tyres/find?"+sizeQuery}>Find independently verified technical variants</Link></div>}
     <Link className={styles.back} href="/tyres/shop">Browse other tyre sizes</Link>
    </div>
   </section></div><Footer/></main>;

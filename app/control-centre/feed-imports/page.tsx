@@ -29,7 +29,7 @@ export default async function FeedImportsPage() {
       <Link href="/control-centre/product-previews" style={{fontWeight:850,color:"#5838b2"}}>Open Product Preview Gallery →</Link>
     </div>
     <section style={{padding:20,background:"#f7f2ec",border:"1px solid #e9dfe5",borderRadius:17,display:"grid",gap:8}}>
-     <strong style={{fontSize:20}}>All 16 accepted Awin programmes</strong>
+     <strong style={{fontSize:20}}>All 26 accepted Awin programmes</strong>
      <p style={{fontSize:13,lineHeight:1.65,margin:0,color:"#6f6675"}}>Review every joined advertiser, including large feeds, products, services and programmes without recorded feed data. None is excluded from the source register because of size. Downloads and public offers still require independent checks.</p>
      <Link href="/control-centre/awin-programmes" style={{display:"inline-flex",alignItems:"center",minHeight:44,fontWeight:850,color:"#6043a3"}}>Open full Awin programme register →</Link>
     </section>

@@ -2,7 +2,7 @@
  * Awin programme IDs independently observed in the owner's joined-programme
  * diagnostic on 2026-11-04. Membership is NOT a feed/image/publication licence.
  */
-export const joinedAwinAdvertisers = [
+export const historicalJoinedAwinAdvertisers = [
  ["736","Cadbury Gifts Direct"],
  ["77952","Petlibro UK Affiliate Program"],
  ["45747","Craft Buddy Shop"],
@@ -19,6 +19,10 @@ export const joinedAwinAdvertisers = [
  ["115559","Chattr Sim Only"],
  ["118401","Compare Parking Prices UK"],
  ["128157","Lyca Mobile UK"]
+] as const;
+export const joinedAwinAdvertisers = [
+ ...historicalJoinedAwinAdvertisers,
+ ["101445","PlayPress Toys UK"],["126889","Simply MOT (UK)"],["12213","Broadband Genie"],["30943","BroadbandCoop & MobileCoop"],["86971","Your Co-op Energy"],["104675","WorldSIM"],["130141","Lush Lobster Affiliate Program (UK)"],["121428","Willow Parking Ltd"],["131305","Rit Concept"],["121692","brickzonehub"]
 ] as const;
 export function joinedName(advertiserId:string){
  return joinedAwinAdvertisers.find(([id])=>id===advertiserId)?.[1]??null;

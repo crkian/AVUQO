@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {createHash,randomBytes} from "node:crypto";
 import {createRequire} from "node:module";
 import {runInNewContext} from "node:vm";
+import {readDeletionBody} from "../lib/ebay/bounded-deletion-body.mjs";
 
 const require=createRequire(import.meta.url);
 const ts=require("typescript");
@@ -48,6 +49,7 @@ function harness({
   require(path){
    if(path==="node:crypto")return require("node:crypto");
    if(path==="next/server")return {NextResponse};
+   if(path==="../../../../lib/ebay/bounded-deletion-body.mjs")return {readDeletionBody};
    if(path==="../../../../lib/ebay/deletion-signature")
     return {verifyEbaySignature:async()=>{calls.signature++;return signatureValid;}};
    if(path==="../../../../lib/ebay/deletion-journal")
@@ -60,14 +62,11 @@ function harness({
  const get=(suffix="?challenge_code=syntheticChallenge123")=>
   exports.GET({url:endpoint+suffix});
  const post=(body,opts={})=>
-  exports.POST({
-   headers:new Map(Object.entries({
+  exports.POST(new Request(endpoint,{method:"POST",headers:{
     "content-type":"application/json",
     "x-ebay-signature":"synthetic-valid-signature",
     ...opts.headers
-   })),
-   text:async()=>typeof body==="string"?body:JSON.stringify(body)
-  });
+   },body:typeof body==="string"?body:JSON.stringify(body)}));
  return {get,post,calls};
 }
 const notice={

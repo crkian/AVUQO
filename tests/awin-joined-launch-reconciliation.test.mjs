@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {reconcileJoinedAwin} from "../lib/awin/joined-launch-reconciliation.ts";
-import {joinedAwinAdvertisers} from "../lib/awin/joined-catalogue.ts";
+import {historicalJoinedAwinAdvertisers} from "../lib/awin/joined-catalogue.ts";
 const source=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
-const joined=joinedAwinAdvertisers.map(([advertiser_id,advertiser_name])=>({
+const joined=historicalJoinedAwinAdvertisers.map(([advertiser_id,advertiser_name])=>({
  advertiser_id,advertiser_name,joined_programme_observed:true,
  feed_permission_confirmed:false,approval_evidence_ref:"",valid_until:""
 }));
@@ -12,10 +12,11 @@ const programmes=joined.map(x=>({external_account_id:x.advertiser_id,
  programme_name:x.advertiser_name,status:"pending",terms_checked_at:null}));
 test("historic 16 joined Awin accounts stay visible but NOT misrepresented as approved for publication",()=>{
  const rows=reconcileJoinedAwin({awin_advertisers:joined},programmes,[],Date.parse("2026-11-17T12:00:00Z"));
- assert.equal(rows.length,16);
+ assert.equal(rows.length,26);
  assert.equal(rows.filter(x=>x.joinedObserved).length,16);
  assert.equal(rows.filter(x=>x.needsEvidence.length===0).length,0);
- assert.ok(rows.every(x=>x.internalStatus==="pending"));
+ assert.ok(rows.filter(x=>x.joinedObserved).every(x=>x.internalStatus==="pending"));
+ assert.equal(rows.filter(x=>!x.joinedObserved).length,10);
  assert.ok(rows.every(x=>x.needsEvidence.includes("Feed/price-data use permission not yet recorded")));
  assert.ok(rows.every(x=>x.needsEvidence.includes("Internal affiliate programme release is not approved")));
 });

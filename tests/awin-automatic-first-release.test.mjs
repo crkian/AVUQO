@@ -56,3 +56,11 @@ test("batch is bounded and approved offers never starve pending first releases",
  assert.match(src,/if\(reviewed\.has\(offer\.id\)\)continue/);
  assert.match(src,/if\(error\)failed\+\+;else released\+\+/);
 });
+
+test("first-release discovery excludes reviewed and non-held rows before filling the bounded window",()=>{
+ assert.match(src,/page<4&&offers.length<window/);
+ assert.ok(src.includes('excluded.has(row.id)||!pending.has(row.id)'));
+ assert.ok(src.includes('order("id",{ascending:true}).range(offset,offset+window-1)'));
+ assert.ok(src.includes('if(previous.error||held.error)return'));
+ assert.ok(src.indexOf('excluded.has(row.id)')<src.indexOf('offers.push(row)'));
+});

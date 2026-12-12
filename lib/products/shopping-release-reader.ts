@@ -1,7 +1,7 @@
 import "server-only";
 import {createAdminClient} from "../supabase/admin";
 import {shoppingReleaseFailures} from "./shopping-release-evidence";
-import {retailText,retailGallery,retailDepartment} from "./shopping-presentation";
+import {retailText,retailGallery,retailDepartment,retailSubcategory} from "./shopping-presentation";
 import type {ExternalSource} from "../pipeline/source-readiness";
 
 type Row=Record<string,unknown>;
@@ -17,7 +17,7 @@ export type ShoppingRelease={
  offerId:string;productId:string;merchantId:string;merchantName:string;
  title:string;price:number;currency:"GBP";stock:string;lastSeenAt:string;
  affiliateUrl:string;slug:string;brand:string|null;model:string|null;productType:string|null;
- sku:string;department:string;gallery:string[];observedAt:string;
+ sku:string;department:string;subcategory?:string;gallery:string[];observedAt:string;
 };
 export async function readShoppingReleases(offerIds:readonly string[]):Promise<ShoppingRelease[]>{
  const requested=[...new Set(offerIds.filter(uuid))].slice(0,60);
@@ -67,7 +67,7 @@ export async function readShoppingReleases(offerIds:readonly string[]):Promise<S
     merchantName,title,price:Number(offer.price),currency:"GBP",stock:str(offer.stock_status),
     lastSeenAt:str(offer.last_seen_at),affiliateUrl:str(offer.affiliate_url),
     slug,brand:retailText(product.brand),model:retailText(product.model),productType:retailText(product.product_type),
-    sku:str(raw.merchant_product_id),department:retailDepartment(raw),gallery:retailGallery(raw,source.metadata),observedAt:str(raw.live_feed_verified_at)});
+    sku:str(raw.merchant_product_id),department:retailDepartment(raw),subcategory:retailSubcategory(raw),gallery:retailGallery(raw,source.metadata),observedAt:str(raw.live_feed_verified_at)});
   }
   return result;
  }catch{return [];}

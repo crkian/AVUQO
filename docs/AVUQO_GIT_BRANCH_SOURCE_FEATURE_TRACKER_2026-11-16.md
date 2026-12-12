@@ -1,3 +1,21 @@
+## 30 November 2026 | Owner-confirmed 26-programme expansion (v0.5.7 candidate)
+
+## Pneus GBP v2 implementation and acceptance (30 November 2026)
+
+Owner-confirmed GBP-first policy applies across AVUQO. Exact Awin 15236:26513 new private snapshots default omitted/blank currency to GBP; explicit foreign currency remains excluded. Version bound to import filename and digest prefix; historical normalization and archive replay retained. No public offer or image rights granted. Worker, archive replay and recovery implemented; previous CI 46521115223 passed including build, lint and synthetic PostgreSQL. Extended GBP deterministic replay test e3e82a2b3cd11cb51b84c7b5bd1e623791e84885: workflow 46521767926 cancelled overall, archive/rotation job 142212288524, build, native synthetic PostgreSQL and deployment filter passed; lint cancelled. Secrets 46521768240 passed. Live append interface inspected, dedicated transactional GBP fixture not yet executed. Historical 880422 records, 21621 distinct SKUs, latest observed feed count 19490; no fresh authenticated GBP import. Same-digest historical job dedup still needs resolution. No DB mutation or production application release. Next: dedicated transactional fixture, fresh authenticated refresh, exact identity/rights gates, wider GBP coverage. Batch related changes, tests and evidence in existing consolidated PR #366.
+
+
+## 30 November 2026: production tyre digest reader installation
+
+Production Supabase migration `20261130202556` installed from repository `20261130192249_tyre_current_digest_read_plan.sql`; do not replay before history reconciliation. Three readers verified optimised, service-role only, original security modes preserved. Full-row parity 49 name results, 49 price-low second page, 29 brand facets, 592 size facets, zero differences. Candidate warm plan times 113 ms / 1.22 s / 1.25 s; earlier exact search 3.62 s. Post-install counts 49/29/592. Public tyre shop rendered 48 verified listings and showroom rendered; interactive/mobile checks outstanding. Manual rollback: `docs/rollback/20261130_tyre_current_digest_read_plan_rollback.sql` at `695680971ca5f0ec35a24acc29f67725cecbc9ba`. No application deployment. Next: reconcile migration history, Pneus authenticated GBP and exact variant evidence, wider inventory and combined release acceptance.
+
+
+Owner confirms all 26 programmes in advertiser-directory (2).csv accepted for integration and authorised supplier assets within programme terms. Five new: WorldSIM 104675 (directory feed no), Lush Lobster 130141 (yes), Willow Parking 121428 (yes), Rit Concept 131305 (yes), brickzonehub 121692 (no). Resolved Simply MOT 126889, Broadband Genie 12213, BroadbandCoop/MobileCoop 30943, Your Co-op Energy 86971. Public registry, editorial studios, taxonomy and owner register expanded; source-level rights, current stock, exact GBP, authentic tracking URLs and promotion eligibility still require evidence. Directory URLs are official referrals only, not invented affiliate links. Native tyre synthetic acceptance passed CI 46496184180 job 142121592993; production SQL latency and migration remain outstanding. No new DB grants, schedules or production build. Continue existing PR #366 only.
+
+## 30 November 2026 | Consolidated development checkpoint — `0.5.7`
+
+0.5.7 consolidated candidate only: measured tyre reader bottleneck and staged scalar digest + single JSON projection migration; exact-size name read 15,261ms to 234ms scalar prototype, manufacturer 6,689ms scalar-only to 1,165ms projection, guarded size facet 4,953ms and price-low product read 6,119ms under varying cache load. Not sustained SLA proof. Native synthetic acceptance staged; no production migration. Added bounded 4-page per-retailer sitemap shards using existing admitted offers and dormant registered-destination audit without affiliate clicks. Remaining: prove migration parity and sustained performance, Pneus explicit GBP and exact variants, full eligible retailer expansion, product-level source URL and exact website price/promotion reconciliation, full mobile/page acceptance and original specification review. Do not merge or deploy until consolidated release gates; 0.5.6 production remains READY 5ed419e. See docs/AVUQO_057_CONSOLIDATED_CHECKPOINT_2026-11-30.md.
+
 ## 30 November 2026 | 0.5.6 production acceptance (partial tyre availability)
 
 Production 0.5.6 squash `5ed419e1f43c2626ce7243c4431887bf8b53dafa`, deployment `dpl_7fbdcNQjyoNm8BWQuP2snLXTtVTC` READY, www.avuqo.com alias; PR #365 CI quality 46491670581 and secret protection 46491670621 passed. Live browser About, Privacy, Terms, Cookies and Affiliate Disclosure rendered; legacy sitemap redirected to corrected XML with 214 visible URL entries (bounded sample, not full inventory); Control Centre consolidated register entry rendered. Exact 205/55 R16 rendered manual controls while prices checked; product and optional manufacturer RPC reads unavailable, no unverified prices displayed. Vercel error/fatal scan empty. P0 sustained tyre SQL latency remains outstanding. Full combined suite 823/836 with same 13 baseline failures; no database mutation. The application release is one build; this record is documentation-only. Machine-register candidate text is the pre-deployment snapshot; reconcile to verified production evidence in next substantive build. Full acceptance also recorded in [PR #365](https://github.com/crkian/AVUQO/pull/365).
@@ -1554,3 +1572,27 @@ Branch consolidation, 28 November 2026: owner directs main-only development. Inv
 ## Historical branch reference recovery (28 November 2026)
 
 28 November branch consolidation: preserve 19 original taxonomy, design, eBay test and affiliate SQL reference blobs under docs/historical/branch-recovery with inert .reference extensions and exact source manifest. Do not treat these as current implementation, approved branding or migration authority. All 39 non-main branches compared; secret scanning and archive-removal branch changes match main exactly; tyre build branch had zero unique commits at inventory. These three are initial retirement candidates, subject to rechecking refs and PR status. Other divergent code remains under semantic review. No branch deletion operation exposed; no deletion or database writes performed. Owner directs main-only development. Prior baseline 9d21d82b6d674a41258f2d415f961e7628d1cedb; production and functional test acceptance outstanding.
+
+
+## 1 December 2026 | Pneus native acceptance and release preflight
+
+Tested commit 756335ffff26fc9eb8ef26acbc92d8b8acef97b4: quality run 46751969528 and secrets run 46751969480 passed, including native PostgreSQL and two-session concurrency. Read-only live check: 49 snapshot jobs, zero binding mismatches, max 20,016 rows, one pending job, all required service-role grants present and one owner. Distinct digest recovery additionally validates journal normalization version before archive download, bounded cron diagnostic, read-only preflight query and regression contract.
+
+Update all relevant permanent records and Development Register alongside implementation; consolidate related improvements on PR 366, release as a tested batch only. No production writes in this increment.
+
+Verify new CI; resolve pending job safely, review compact shadow digest-only retention compatibility and supplier replay before coordinated migration/deploy. No retention deletion or public release authorised.
+
+
+## 2 December 2026 | Terminal private import reconciliation
+
+Candidate claim RPC now atomically reconciles already finished exact Pneus private imports with an expired/no active lease, validated source binding, matching record counts and review/excluded totals. Ordinary claim ceiling and source controls preserved; terminal-only repair can recover exhausted attempts without reopening imports. Worker returns terminal outcome without reappend or download and resumes by committed row count rather than rounded chunk capacity. Native acceptance and live read-only reconciliation preflight still required. No production mutation or deployment. PR 366 consolidated batch.
+
+
+## 2 December 2026 | Native terminal reconciliation acceptance
+
+Added isolated PostgreSQL fixture exercising the actual candidate claim RPC with expired and active leases, exhausted retries, emergency stop, invalid row parity, terminal journal recovery, repeat rejection and role grants. Hardened null handling for request and checkpoint validation. Fixture is wired into native CI, not yet executed or accepted. No live mutation or deployment; batch PR 366 only. Real pending job preflight and wider retailer coverage remain outstanding.
+
+
+## 2 December 2026 | Retailer refresh expansion and native CI correction
+
+Quality run 46952607618 failed native PostgreSQL parsing of versioned archive migration line 64; build, lint, deployment safety and compact recovery passed. Parenthesised CASE expressions in both versioned archive and terminal claim candidates. Expanded existing general private Awin daily rotation from four to all ten exact approved feed pairs, including Cadbury, Craft Buddy and additional Petlibro feeds; existing membership, format, source and rights gates retained. No new supplier permissions, no automatic publication, no claim of new live products. New CI required. No new branch; existing PR 366 candidate retained until release acceptance.
