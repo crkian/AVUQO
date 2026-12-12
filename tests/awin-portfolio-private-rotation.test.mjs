@@ -30,7 +30,7 @@ test("scheduled private cohort only selects observed accepted physical retail fe
 });
 test("rotator delegates to strict existing importer and cannot claim first publication",()=>{
  assert.match(worker,/POST as runPrivateImport/);
- assert.match(worker,/url\.searchParams\.set\("mode","stage"\)/);
+ assert.match(worker,/url\.searchParams\.set\("mode",preflightOnly\?"preflight":"stage"\)/);
  assert.match(worker,/runPrivateImport\(new NextRequest/);
  assert.match(worker,/selectPortfolioFeed\(available,attempts\?\?\[\],offset\)/);
  assert.match(worker,/\.from\("awin_private_cron_attempts"\)/);
@@ -108,3 +108,19 @@ test("compressed feed failure is categorical and arbitrary provider text is reje
  assert.deepEqual(safePrivateCronOutcome(422,{...body,importer_error:"arbitrary supplier text"}),{state:"rejected",code:"portfolio_import_failed"});
  assert.deepEqual(safePrivateCronOutcome(422,{...body,reason:"arbitrary supplier text"}),{state:"rejected",code:"portfolio_compressed_feed_invalid_or_oversized"});
 });
+
+ test("disabled Lush feed takes bounded preflight branch before canonical publication",async()=>{
+ const {safePrivateCronOutcome}=await import("../lib/awin/private-cron-outcome.ts");
+ assert.match(worker,/const preflightOnly=selected\.advertiser==="130141"&&selected\.feed==="F4553"&&process\.env\.AWIN_LUSH_LARGE_FEED_ENABLED!=="true"/);
+ const start=worker.indexOf(" if(preflightOnly){"),end=worker.indexOf(" const canonical=",start);
+ assert.ok(start>0&&end>start);const block=worker.slice(start,end);
+ assert.ok(block.includes('body.status==="preflight_passed"'));
+ assert.ok(block.includes('body.advertiser_id===selected.advertiser&&body.feed_id===selected.feed'));
+ assert.ok(block.includes('body.no_database_writes===true&&body.no_publication===true'));
+ assert.ok(block.includes('Number.isSafeInteger(count)&&count>0&&count<=limit'));
+ assert.ok(block.includes('no_product_writes:true'));
+ assert.ok(block.includes('passed?200:422'));
+ assert.doesNotMatch(block,/autoReleaseEligibleAwinOffers|canonical_accepted|live_verified_rows/);
+ assert.deepEqual(safePrivateCronOutcome(200,{status:"retail_capacity_preflight_passed"}),{state:"completed",code:"retail_capacity_preflight_passed"});
+ assert.deepEqual(safePrivateCronOutcome(422,{status:"retail_capacity_preflight_failed"}),{state:"rejected",code:"retail_capacity_preflight_failed"});
+ });
