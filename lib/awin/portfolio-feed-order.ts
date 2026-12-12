@@ -12,3 +12,12 @@ export function selectPortfolioFeed<T extends Feed>(feeds:readonly T[],attempts:
  const ordered=[...feeds].sort((a,b)=>(last.get(a.advertiser+":"+a.feed)??0)-(last.get(b.advertiser+":"+b.feed)??0));
  return ordered.length?ordered[offset%ordered.length]:undefined;
 }
+
+/** An exact Rit failure earns a read-only retry before staging again. */
+export function needsRitCapacityPreflight(feed:Feed,attempts:readonly (Attempt&{outcome_code?:string|null})[]):boolean{
+ if(feed.advertiser!=="131305"||feed.feed!=="F5200")return false;
+ const last=attempts.filter(a=>a.advertiser_id===feed.advertiser&&a.feed_id===feed.feed&&Number.isFinite(Date.parse(a.started_at))).sort((a,b)=>Date.parse(b.started_at)-Date.parse(a.started_at))[0];
+ if(!last)return true;
+ const code=last.outcome_code??"";
+ return code==="retail_capacity_preflight_failed"||code==="portfolio_import_failed"||code==="portfolio_import_validation_or_provider_failure"||code==="portfolio_compressed_feed_invalid_or_oversized"||code.startsWith("portfolio_feed_preflight_")||code==="portfolio_feed_preflight_failed"||code==="portfolio_no_live_verified_rows";
+}
