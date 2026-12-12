@@ -98,3 +98,13 @@ test("owner compact measurement stays on exact allowlisted read-only preflight",
  assert.match(ui,/!task\.endsWith\("_compact"\)/);
  assert.match(ui,/not physical storage savings/);
 });
+
+
+test("compressed feed failure is categorical and arbitrary provider text is rejected",async()=>{
+ const {safePrivateCronOutcome}=await import("../lib/awin/private-cron-outcome.ts");
+ assert.match(worker, /"Unsupported or oversized compressed feed":"compressed_feed_invalid_or_oversized"/);
+ const body={status:"private_rotation_failed",importer_error:"compressed_feed_invalid_or_oversized"};
+ assert.deepEqual(safePrivateCronOutcome(422,body),{state:"rejected",code:"portfolio_compressed_feed_invalid_or_oversized"});
+ assert.deepEqual(safePrivateCronOutcome(422,{...body,importer_error:"arbitrary supplier text"}),{state:"rejected",code:"portfolio_import_failed"});
+ assert.deepEqual(safePrivateCronOutcome(422,{...body,reason:"arbitrary supplier text"}),{state:"rejected",code:"portfolio_compressed_feed_invalid_or_oversized"});
+});
