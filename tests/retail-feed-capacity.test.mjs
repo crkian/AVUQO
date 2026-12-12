@@ -12,6 +12,9 @@ test('real importer and rotation share limit while preserving Lush gate',()=>{
  assert.match(imp,/rows.length>retailFeedRowLimit\(advertiser,feed\)/);
  assert.match(imp,/MAX_COMPRESSED=3_000_000,MAX_DECOMPRESSED=12_000_000;/);
  assert.match(rot,/retailFeedRowLimit\(pair.advertiser,pair.feed\)/);
- assert.equal(rot.match(/retailFeedRowLimit\(selected.advertiser,selected.feed\)/g).length,4);
+ assert.equal(rot.match(/retailFeedRowLimit\(selected.advertiser,selected.feed\)/g).length,5);
+ assert.match(rot,/if\(preflightOnly\)\{\s*const limit=retailFeedRowLimit\(selected.advertiser,selected.feed\)/);
+ assert.match(rot,/Number\.isSafeInteger\(count\)&&count>0&&count<=limit/);
+ assert.match(imp,/largeLush&&!preflight&&process\.env\.AWIN_LUSH_LARGE_FEED_ENABLED!=="true"/);
  for(const s of [imp,rot])assert.match(s,/AWIN_LUSH_LARGE_FEED_ENABLED/);
 });
