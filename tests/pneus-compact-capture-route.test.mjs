@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const source=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
-const body=source.slice(source.indexOf("async function runPrivatePneus(){")).replace(" as unknown as Job[]|null","").replace(" as unknown as Job[]","").replace("(columns:string)","(columns)");
+const body=source.slice(source.indexOf("async function runPrivatePneus(){")).replace(" as unknown as Job[]|null","").replace(" as unknown as Job[]","").replace("(columns:string)","(columns)").replace(' as unknown as Omit<Job,"normalization_version">[]|null', "");
 async function exercise({capture="true",recovery="false",pause="true",replay="false",pending=[],recovered=null,fail=false,credentials=true,gate="ready",lookupError=null,legacyError=null}={}){
  const calls=[];
  const lookups=[];let resumedVersion;let projection;
