@@ -179,3 +179,9 @@ test("compressed feed failure is categorical and arbitrary provider text is reje
  }
  assert.deepEqual(safePrivateCronOutcome(503,{error:"private_pneus_import_unavailable",diagnostic_stage:"compact_replay",reason:"untrusted supplier details"}),{state:"rejected",code:"pneus_compact_replay_failed"});
  });
+
+ test("Pneus closed window and existing capture pause both journal disabled",async()=>{
+ const {safePrivateCronOutcome}=await import("../lib/awin/private-cron-outcome.ts");
+ for(const status of ["pneus_new_capture_paused","pneus_measurement_window_closed"])
+  assert.deepEqual(safePrivateCronOutcome(200,{status}),{state:"disabled",code:status});
+ });

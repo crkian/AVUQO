@@ -1,3 +1,7 @@
+## 13 December 2026 | Bounded Pneus measurement window
+
+13 December 2026: PR373 diagnostic release main 26d0b67, production dpl_8oxP4zozTQC5fHBeDhMBXqZhXR4K READY. Candidate requires exact canonical UTC start and 15-minute window for measurement-only replay, expired/missing/invalid/future start returns intentionally disabled, never falls through to full-row capture. Hourly scheduled worker has at most one scheduled slot inside the window; not an exactly-once guarantee for manual requests. Existing replay remains disabled; no new compact snapshots. Regression tests committed; CI pending. Lush and Rit first imports not recorded at 22:07 UTC. No migrations, retention, rights or publication changes.
+
 ## 13 December 2026 | Pneus replay diagnostic boundaries
 
 13 December 2026: Rit bounded expansion release PR372 main 09935b0 production dpl_7ducLaZVzyQiKAKfBqgZ6Y16zeHU READY. Lush staging configured and deployed, no first import yet as of 21:55 UTC. Pneus replay remains paused following repeated HTTP503; historical job has 20037 rows and distinct SKUs, zero missing SKU/invalid price precision, service read grants present. Candidate adds fixed archive-read/reconstruction/metrics failure categories and internal shadow error allowlists at route and journal, regression tests committed. No new migrations, retention, activation, rights or publication changes. CI pending; actual failure remains unproven.

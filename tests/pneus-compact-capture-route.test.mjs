@@ -4,12 +4,12 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const source=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
 const body=source.slice(source.indexOf("async function runPrivatePneus(){")).replace(" as unknown as Job[]|null","").replace(" as unknown as Job[]","").replace("(columns:string)","(columns)").replace(' as unknown as Omit<Job,"normalization_version">[]|null', "");
-async function exercise({capture="true",recovery="false",pause="true",replay="false",pending=[],recovered=null,fail=false,credentials=true,gate="ready",lookupError=null,legacyError=null}={}){
+async function exercise({capture="true",recovery="false",pause="true",replay="false",measurement="false",windowStart=undefined,pending=[],recovered=null,fail=false,credentials=true,gate="ready",lookupError=null,legacyError=null}={}){
  const calls=[];
  const lookups=[];let resumedVersion;let projection;
  const q={select(columns){projection=columns;lookups.push(columns);return this},eq(){return this},in(){return this},order(){return this},async limit(){return {data:pending,error:projection.includes("normalization_version")?lookupError:legacyError}}};
  const result=await runInNewContext(body+"\nrunPrivatePneus();",{
-  process:{env:{AWIN_AUTO_IMPORT_ENABLED:"true",PNEUS_COMPACT_CAPTURE_ENABLED:capture,PNEUS_COMPACT_CAPTURE_RECOVERY_ENABLED:recovery,PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED:pause,PNEUS_COMPACT_REPLAY_ENABLED:replay,AWIN_DATAFEED_API_KEY:credentials?"synthetic-test-key":undefined,AWIN_PUBLISHER_ID:"3135746"}},
+  process:{env:{AWIN_AUTO_IMPORT_ENABLED:"true",PNEUS_COMPACT_CAPTURE_ENABLED:capture,PNEUS_COMPACT_CAPTURE_RECOVERY_ENABLED:recovery,PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED:pause,PNEUS_COMPACT_REPLAY_ENABLED:replay,PNEUS_COMPACT_REPLAY_MEASUREMENT_ONLY:measurement,PNEUS_COMPACT_REPLAY_WINDOW_START_UTC:windowStart,AWIN_DATAFEED_API_KEY:credentials?"synthetic-test-key":undefined,AWIN_PUBLISHER_ID:"3135746"}},
   createAdminClient:()=>({from(){return q}}),readySource:async()=>gate,
   PNEUS_ADVERTISER_ID:"15236",PNEUS_FEED_ID:"26513",
   processSnapshot:async(_db,job)=>{resumedVersion=job.normalization_version;calls.push("legacy-resume");return {status:"legacy-resumed"}},
@@ -56,3 +56,16 @@ test("legacy fallback rejects unrelated errors, missing pause and failed fallbac
   assert.equal(result.lookups.length,options.legacyError?2:1);
  }
 });
+
+ test("measurement replay requires a current canonical UTC window and never falls through",async()=>{
+ const base={capture:"false",replay:"true",measurement:"true"};
+ for(const windowStart of [undefined,"invalid",new Date(Date.now()-16*60_000).toISOString(),new Date(Date.now()+60_000).toISOString(),new Date().toISOString().replace(".","_")]){
+  const {result,calls}=await exercise({...base,windowStart});
+  assert.equal(result.payload.status,"pneus_measurement_window_closed");
+  assert.equal(result.payload.no_product_row_writes,true);assert.deepEqual(calls,[]);
+ }
+ const open=await exercise({...base,windowStart:new Date(Date.now()-60_000).toISOString()});
+ assert.deepEqual(open.calls,["replay"]);
+ const paused=await exercise({...base,pause:"false",windowStart:new Date(Date.now()-60_000).toISOString()});
+ assert.equal(paused.result.http,503);assert.deepEqual(paused.calls,[]);
+ });

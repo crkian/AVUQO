@@ -451,6 +451,16 @@ async function runPrivatePneus(){
   if(process.env.PNEUS_COMPACT_REPLAY_ENABLED==="true"){
    stage="compact_replay";
    if(process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED!=="true")throw Error("compact_replay_requires_capture_pause");
+   // A measurement rehearsal must be explicitly time-bounded. The hourly
+   // cron can enter at most one 15-minute window; invalid or expired settings
+   // leave the capture pause intact and never fall through to a writer.
+   if(process.env.PNEUS_COMPACT_REPLAY_MEASUREMENT_ONLY==="true"){
+    const windowStart=process.env.PNEUS_COMPACT_REPLAY_WINDOW_START_UTC??"";
+    const windowMs=Date.parse(windowStart);
+    if(!Number.isFinite(windowMs)||new Date(windowMs).toISOString()!==windowStart||
+       started<windowMs||started>=windowMs+15*60_000)
+     return response({status:"pneus_measurement_window_closed",private_only:true,no_publication:true,no_product_downloads:true,no_product_row_writes:true});
+   }
    return response(await replayCompactArchive(db,process.env.PNEUS_COMPACT_REPLAY_JOB_ID??"",started));
   }
   // Independent storage circuit breaker: preserve existing resumable jobs and evidence.

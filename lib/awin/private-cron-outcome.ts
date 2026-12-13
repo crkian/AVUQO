@@ -159,6 +159,7 @@ export function safePrivateCronOutcome(httpStatus:number,responseBody:unknown):{
   return {state:"completed",code:"portfolio_no_live_verified_rows"};
  if(status==="blocked")return {state:"rejected",code:"source_gate_blocked"};
  if(status==="pneus_new_capture_paused")return {state:"disabled",code:status};
+ if(status==="pneus_measurement_window_closed")return {state:"disabled",code:status};
  if(status==="disabled")return {state:"disabled",code:"disabled"};
  return {state:"completed",code:SUCCESS_CODES.has(status)?status:"ok"};
 }
