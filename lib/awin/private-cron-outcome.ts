@@ -125,10 +125,15 @@ export function safePrivateCronOutcome(httpStatus:number,responseBody:unknown):{
  if(data?.status==="pneus_compact_measurement_passed")return httpStatus===200&&data.exactParity===true&&data.no_product_row_writes===true&&data.no_product_downloads===true&&data.physical_storage_verified===false?{state:"completed",code:"pneus_compact_measurement_passed"}:{state:"rejected",code:"pneus_compact_measurement_unverified"};
  if(httpStatus<200||httpStatus>=400){
   const reported=typeof data?.status==="string"?data.status:"";
-  if(reported==="retail_capacity_preflight_failed")return {state:"rejected",code:"retail_capacity_preflight_failed"};
+  if(reported==="retail_capacity_preflight_failed"){
+   const kind=typeof data?.failure_kind==="string"?data.failure_kind:"";
+   return {state:"rejected",code:["expanded_size_limit","invalid_compression","invalid_utf8"].includes(kind)?"retail_capacity_preflight_"+kind:"retail_capacity_preflight_failed"};
+  }
   if(reported==="private_rotation_failed"){
    const code=typeof data?.importer_error==="string"?data.importer_error:"";
    const kind=typeof data?.failure_kind==="string"?data.failure_kind:"";
+   if(code==="compressed_feed_invalid_or_oversized"&&["expanded_size_limit","invalid_compression","invalid_utf8"].includes(kind))
+    return {state:"rejected",code:"portfolio_compressed_feed_"+kind};
    if(code==="awin_product_download_failed"&&/^upstream_http_[45][0-9]{2}$/.test(kind))
     return {state:"rejected",code:"portfolio_"+kind};
    const reason=typeof data?.reason==="string"?data.reason:"";
