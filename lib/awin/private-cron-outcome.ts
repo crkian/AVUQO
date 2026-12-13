@@ -68,7 +68,7 @@ const SAFE_COHORT_FAILURES=new Set([
  "tyre_csv_field_limit","tyre_csv_column_limit",
  "tyre_csv_unterminated_quote","tyre_csv_quoted_field_format"
 ]);
-const PNEUS_DIAGNOSTIC_STAGES=new Set(["source_gate","job_lookup","resume_snapshot","credentials","capture_snapshot","compact_replay"]);
+const PNEUS_DIAGNOSTIC_STAGES=new Set(["source_gate","job_lookup","resume_snapshot","credentials","capture_snapshot","compact_replay","compact_capture_recovery","compact_capture_registration"]);
 const PNEUS_REASONS=new Set([
  "active_feed_not_verified","format_not_supported","feed_row_limit","no_eligible_private_rows",
  "snapshot_unavailable","snapshot_digest_mismatch","append_private_batch_failed",
@@ -80,7 +80,7 @@ const PNEUS_REASONS=new Set([
  "cross_advertiser_product","invalid_or_duplicate_product_id","source_registry_error",
  "pneus_invalid_column_layout","pneus_required_fields_missing",
  "pneus_unsupported_format","pneus_stock_evidence_missing",
- "pneus_currency_quarantine_failed","pneus_normalization_binding_invalid","pneus_bad_row_shape","private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns","compact_replay_binding_invalid","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
+ "pneus_currency_quarantine_failed","pneus_normalization_binding_invalid","pneus_bad_row_shape","private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns","compact_replay_binding_invalid","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed","compact_replay_budget_exhausted","compact_replay_count_mismatch","compact_capture_registration_failed","compact_capture_discovery_failed","compact_capture_recovery_configuration_invalid"
 ]);
 const FEED_REASONS=new Set([
  "unsupported_columns","unterminated_csv_quote","invalid_csv_quote",
@@ -120,6 +120,9 @@ export function safePrivateCronOutcome(httpStatus:number,responseBody:unknown):{
  code:string;
 }{
  const data=record(responseBody);
+ // Measurement outcomes are evidence, not merely a successful HTTP request.
+ if(data?.status==="pneus_compact_measurement_mismatch")return {state:"rejected",code:"pneus_compact_measurement_mismatch"};
+ if(data?.status==="pneus_compact_measurement_passed")return httpStatus===200&&data.exactParity===true&&data.no_product_row_writes===true&&data.no_product_downloads===true&&data.physical_storage_verified===false?{state:"completed",code:"pneus_compact_measurement_passed"}:{state:"rejected",code:"pneus_compact_measurement_unverified"};
  if(httpStatus<200||httpStatus>=400){
   const reported=typeof data?.status==="string"?data.status:"";
   if(reported==="retail_capacity_preflight_failed")return {state:"rejected",code:"retail_capacity_preflight_failed"};
