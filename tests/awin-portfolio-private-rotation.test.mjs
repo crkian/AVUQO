@@ -169,3 +169,13 @@ test("compressed feed failure is categorical and arbitrary provider text is reje
  }
  assert.deepEqual(safePrivateCronOutcome(422,{status:"retail_capacity_preflight_failed",failure_kind:"arbitrary supplier text"}),{state:"rejected",code:"retail_capacity_preflight_failed"});
  });
+
+ test("Pneus replay diagnostics preserve fixed failure categories without arbitrary error text",async()=>{
+ const {safePrivateCronOutcome}=await import("../lib/awin/private-cron-outcome.ts");
+ const route=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
+ for(const reason of ["snapshot_bucket_not_private","compact_replay_identity_mismatch","invalid_shadow_input","invalid_shadow_normalization_version","shadow_digest_mismatch","shadow_duplicate_normalized_sku","shadow_count_mismatch","shadow_private_gate_failed","unsupported_shadow_value","shadow_hash_collision","invalid_shadow_manifest","shadow_sku_missing","shadow_payload_mismatch","shadow_exclusion_count_mismatch","shadow_compact_manifest_mismatch","compact_replay_archive_read_failed","compact_replay_reconstruct_failed","compact_replay_metrics_failed"]){
+  assert.ok(route.includes(JSON.stringify(reason)));
+  assert.deepEqual(safePrivateCronOutcome(503,{error:"private_pneus_import_unavailable",diagnostic_stage:"compact_replay",reason}),{state:"rejected",code:"pneus_"+reason});
+ }
+ assert.deepEqual(safePrivateCronOutcome(503,{error:"private_pneus_import_unavailable",diagnostic_stage:"compact_replay",reason:"untrusted supplier details"}),{state:"rejected",code:"pneus_compact_replay_failed"});
+ });

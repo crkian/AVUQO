@@ -1,3 +1,7 @@
+## 13 December 2026 | Pneus replay diagnostic boundaries
+
+13 December 2026: Rit bounded expansion release PR372 main 09935b0 production dpl_7ducLaZVzyQiKAKfBqgZ6Y16zeHU READY. Lush staging configured and deployed, no first import yet as of 21:55 UTC. Pneus replay remains paused following repeated HTTP503; historical job has 20037 rows and distinct SKUs, zero missing SKU/invalid price precision, service read grants present. Candidate adds fixed archive-read/reconstruction/metrics failure categories and internal shadow error allowlists at route and journal, regression tests committed. No new migrations, retention, activation, rights or publication changes. CI pending; actual failure remains unproven.
+
 ## 13 December 2026 | Rit bounded expansion and Lush deployment
 
 13 December 2026: Lush production deployment dpl_93n71WzG2XuX4shAxP5bWJQLRwmQ READY at 653abd8, configuration enabled; private import acceptance pending at last check 21:47 UTC. Pneus 21:46 HTTP200 capture paused. Rit repeated capacity failures; candidate raises exact 131305:F5200 expanded ceiling from 12 MB to 32 MB only, retains 3 MB compressed and 7500-row bounds, strict UTF8 and all source/rights gates. Allowlisted decode errors retained in preflight and stage journals; retry remains read-only. Regression tests committed; CI pending. No new migrations or retention/publication changes.
