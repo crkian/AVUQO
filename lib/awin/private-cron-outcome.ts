@@ -158,7 +158,7 @@ export function safePrivateCronOutcome(httpStatus:number,responseBody:unknown):{
  if(status==="private_rotation_checked"&&data?.live_verified_rows===0)
   return {state:"completed",code:"portfolio_no_live_verified_rows"};
  if(status==="blocked")return {state:"rejected",code:"source_gate_blocked"};
- if(status==="pneus_new_capture_paused")return {state:"disabled",code:status};
+ if(status==="pneus_new_capture_paused"||status==="pneus_measurement_window_closed")return {state:"disabled",code:status};
  if(status==="disabled")return {state:"disabled",code:"disabled"};
  return {state:"completed",code:SUCCESS_CODES.has(status)?status:"ok"};
 }
