@@ -290,7 +290,10 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
  if(await readySource(db)!=="ready")throw Error("permission_revoked");
  const {readVerifiedPneusArchive,assessPneusArchiveParity}=await import("../../../../lib/awin/pneus-verified-archive.mjs");
  const authorize=async()=>await readySource(db)==="ready";
- const verified=await readVerifiedPneusArchive(db.storage,j,authorize);
+ const verified=await readVerifiedPneusArchive(db.storage,j,authorize).catch((error:unknown)=>{
+  if(error instanceof Error&&["compact_replay_binding_invalid","permission_revoked","snapshot_bucket_not_private","snapshot_unavailable","snapshot_size_limit","snapshot_digest_mismatch"].includes(error.message))throw error;
+  throw Error("compact_replay_archive_read_failed");
+ });
  const compressed=verified.compressed;
  // Explicit measurement-only mode: no compact database writer, no new archive,
  // no publication. Existing cron attempt journaling is unchanged.
@@ -478,8 +481,9 @@ async function runPrivatePneus(){
    "pneus_unsupported_format","pneus_stock_evidence_missing",
    "pneus_normalization_binding_invalid","pneus_bad_row_shape",
    "private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns",
-   "compact_capture_registration_failed","compact_capture_discovery_failed","compact_capture_recovery_configuration_invalid","compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed"
-  ]);
+   "compact_capture_registration_failed","compact_capture_discovery_failed","compact_capture_recovery_configuration_invalid","compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed",
+  "invalid_shadow_input","invalid_shadow_normalization_version","shadow_digest_mismatch","shadow_duplicate_normalized_sku","shadow_count_mismatch","shadow_private_gate_failed","unsupported_shadow_value","shadow_hash_collision","invalid_shadow_manifest","shadow_sku_missing","shadow_payload_mismatch","shadow_exclusion_count_mismatch","shadow_compact_manifest_mismatch","compact_replay_archive_read_failed","compact_replay_reconstruct_failed","compact_replay_metrics_failed"
+ ]);
   return response({error:"private_pneus_import_unavailable",
    reason:allowed.has(code)?code:"private_import_failed",
    diagnostic_stage:stage,no_publication:true,private_only:true},503);
