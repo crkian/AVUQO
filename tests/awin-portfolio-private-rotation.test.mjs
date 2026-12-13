@@ -147,3 +147,25 @@ test("compressed feed failure is categorical and arbitrary provider text is reje
  assert.deepEqual(safePrivateCronOutcome(503,pass),{state:"rejected",code:"pneus_compact_measurement_unverified"});
  assert.deepEqual(safePrivateCronOutcome(200,{status:"pneus_compact_measurement_mismatch"}),{state:"rejected",code:"pneus_compact_measurement_mismatch"});
  });
+
+ test("Rit expanded limit is exact and decode failures remain bounded categorical retries",async()=>{
+ const {ritExpandedFeedLimit,retailFeedRowLimit}=await import("../lib/awin/retail-feed-capacity.mjs");
+ const {safePrivateCronOutcome}=await import("../lib/awin/private-cron-outcome.ts");
+ const {needsRitCapacityPreflight}=await import("../lib/awin/portfolio-feed-order.ts");
+ assert.equal(ritExpandedFeedLimit("131305","F5200"),32_000_000);
+ assert.equal(retailFeedRowLimit("131305","F5200"),7500);
+ for(const pair of [["130141","F4553"],["131305","other"],["other","F5200"]])assert.equal(ritExpandedFeedLimit(...pair),null);
+ const importer=readFileSync("app/api/internal/awin-auto-import/route.ts","utf8");
+ assert.match(importer,/boundedResponse\(fetched,largeLush\?12_000_000:MAX_COMPRESSED\)/);
+ assert.match(importer,/maxOutputLength:expandedLimit/);
+ assert.match(importer,/plain\.length>expandedLimit/);
+ assert.match(importer,/TextDecoder\("utf-8",\{fatal:true\}\)/);
+ for(const kind of ["expanded_size_limit","invalid_compression","invalid_utf8"]){
+  const pre=safePrivateCronOutcome(422,{status:"retail_capacity_preflight_failed",failure_kind:kind});
+  assert.deepEqual(pre,{state:"rejected",code:"retail_capacity_preflight_"+kind});
+  const staged=safePrivateCronOutcome(422,{status:"private_rotation_failed",importer_error:"compressed_feed_invalid_or_oversized",failure_kind:kind});
+  assert.deepEqual(staged,{state:"rejected",code:"portfolio_compressed_feed_"+kind});
+  for(const outcome_code of [pre.code,staged.code])assert.equal(needsRitCapacityPreflight({advertiser:"131305",feed:"F5200"},[{advertiser_id:"131305",feed_id:"F5200",started_at:"2026-12-13T20:00:06Z",outcome_code}]),true);
+ }
+ assert.deepEqual(safePrivateCronOutcome(422,{status:"retail_capacity_preflight_failed",failure_kind:"arbitrary supplier text"}),{state:"rejected",code:"retail_capacity_preflight_failed"});
+ });

@@ -131,6 +131,7 @@ async function runRotation(request:NextRequest,attemptId:string){
   const passed=result.ok&&body.status==="preflight_passed"&&body.advertiser_id===selected.advertiser&&body.feed_id===selected.feed&&body.no_database_writes===true&&body.no_publication===true&&typeof count==="number"&&Number.isSafeInteger(count)&&count>0&&count<=limit;
   return reply({status:passed?"retail_capacity_preflight_passed":"retail_capacity_preflight_failed",
    advertiser_id:selected.advertiser,feed_id:selected.feed,validated_rows:passed?count:0,
+   failure_kind:!passed&&body.error==="Unsupported or oversized compressed feed"&&typeof body.failure_kind==="string"&&["expanded_size_limit","invalid_compression","invalid_utf8"].includes(body.failure_kind)?body.failure_kind:"unavailable",
    private_only:true,no_publication:true,no_product_writes:true},passed?200:422);
  }
  const canonical=body.canonical&&typeof body.canonical==="object"&&!Array.isArray(body.canonical)

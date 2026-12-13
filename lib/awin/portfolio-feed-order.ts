@@ -19,5 +19,5 @@ export function needsRitCapacityPreflight(feed:Feed,attempts:readonly (Attempt&{
  const last=attempts.filter(a=>a.advertiser_id===feed.advertiser&&a.feed_id===feed.feed&&Number.isFinite(Date.parse(a.started_at))).sort((a,b)=>Date.parse(b.started_at)-Date.parse(a.started_at))[0];
  if(!last)return true;
  const code=last.outcome_code??"";
- return code==="retail_capacity_preflight_failed"||code==="portfolio_import_failed"||code==="portfolio_import_validation_or_provider_failure"||code==="portfolio_compressed_feed_invalid_or_oversized"||code.startsWith("portfolio_feed_preflight_")||code==="portfolio_feed_preflight_failed"||code==="portfolio_no_live_verified_rows";
+ return ["retail_capacity_preflight_expanded_size_limit","retail_capacity_preflight_invalid_compression","retail_capacity_preflight_invalid_utf8","portfolio_compressed_feed_expanded_size_limit","portfolio_compressed_feed_invalid_compression","portfolio_compressed_feed_invalid_utf8"].includes(code)||code==="retail_capacity_preflight_failed"||code==="portfolio_import_failed"||code==="portfolio_import_validation_or_provider_failure"||code==="portfolio_compressed_feed_invalid_or_oversized"||code.startsWith("portfolio_feed_preflight_")||code==="portfolio_feed_preflight_failed"||code==="portfolio_no_live_verified_rows";
 }

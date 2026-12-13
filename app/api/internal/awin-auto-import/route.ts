@@ -1,4 +1,4 @@
-import {retailFeedRowLimit} from "../../../../lib/awin/retail-feed-capacity.mjs";
+import {retailFeedRowLimit,ritExpandedFeedLimit} from "../../../../lib/awin/retail-feed-capacity.mjs";
 import {createHash} from "node:crypto";
 import {gunzipSync} from "node:zlib";
 import {NextRequest,NextResponse} from "next/server";
@@ -296,16 +296,23 @@ export async function POST(request:NextRequest){
    message==="source_size_limit"?"source_size_limit":"fetch_or_validation";
   return reply({error:"Awin product download failed",failure_kind:failureKind},502);
  }
+ const expandedLimit=ritExpandedFeedLimit(advertiser,feed)??(largeLush?64_000_000:MAX_DECOMPRESSED);
+ let decodeStage:"expand"|"utf8"="expand";
  let digest:string;
  let csv:string;
  try{
   const isGzip=downloaded[0]===0x1f&&downloaded[1]===0x8b;
-  const plain=isGzip?gunzipSync(downloaded,{maxOutputLength:largeLush?64_000_000:MAX_DECOMPRESSED}):downloaded;
-  if(plain.length>(largeLush?64_000_000:MAX_DECOMPRESSED))throw Error("too_large");
+  const plain=isGzip?gunzipSync(downloaded,{maxOutputLength:expandedLimit}):downloaded;
+  if(plain.length>expandedLimit)throw Error("too_large");
+  decodeStage="utf8";
   csv=new TextDecoder("utf-8",{fatal:true}).decode(plain);
   digest=sourceDigest(plain);
   filename="AUTO__"+digest.slice(0,32)+".csv.gz";
- }catch{return reply({error:"Unsupported or oversized compressed feed"},422);}
+ }catch(error){
+  const code=error&&typeof error==="object"&&"code" in error?error.code:null;
+  const failure_kind=decodeStage==="utf8"?"invalid_utf8":code==="ERR_BUFFER_TOO_LARGE"||(error instanceof Error&&error.message==="too_large")?"expanded_size_limit":"invalid_compression";
+  return reply({error:"Unsupported or oversized compressed feed",failure_kind},422);
+ }
  let header:string[]|null=null;let rows:string[][]=[];
  let rawColumnCount=0;
  let preflightReview=0,preflightExcluded=0,preflightEligibleEvidence=0;

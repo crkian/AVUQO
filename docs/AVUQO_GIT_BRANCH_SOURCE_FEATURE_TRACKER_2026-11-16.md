@@ -1,3 +1,7 @@
+## 13 December 2026 | Rit bounded expansion and Lush deployment
+
+13 December 2026: Lush production deployment dpl_93n71WzG2XuX4shAxP5bWJQLRwmQ READY at 653abd8, configuration enabled; private import acceptance pending at last check 21:47 UTC. Pneus 21:46 HTTP200 capture paused. Rit repeated capacity failures; candidate raises exact 131305:F5200 expanded ceiling from 12 MB to 32 MB only, retains 3 MB compressed and 7500-row bounds, strict UTF8 and all source/rights gates. Allowlisted decode errors retained in preflight and stage journals; retry remains read-only. Regression tests committed; CI pending. No new migrations or retention/publication changes.
+
 ## 12 December 2026 | Retail recovery and Pneus parity journal candidate
 
 12 December 2026: candidate Rit exact 131305:F5200 recovery uses latest portfolio outcome to request bounded read-only preflight after validation/empty cohort failure and returns to stage after pass. Lush disabled gate preserved. Pneus measurement journal requires HTTP200, exactParity true, explicit no product writes/downloads and physical_storage_verified false; mismatch and incomplete evidence rejected. Regression tests committed; full CI pending. Production d67c819 READY; historical measurement-only replay configuration on exact 20037-row job; scheduled result not yet verified. No new production migration, switch, retention or publication in this candidate.
