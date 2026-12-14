@@ -7,7 +7,7 @@ import Footer from "../../../components/layout/Footer";
 import {createAdminClient} from "../../../lib/supabase/admin";
 import styles from "./page.module.css";
 import SizeSelectors from "./SizeSelectors";
-import {tyreShopReadPlan} from "../../../lib/tyres/catalogue";
+import {tyreShopReadPlan,tyreSizeQuery} from "../../../lib/tyres/catalogue";
 
 export const instant=false;
 export const metadata:Metadata={
@@ -49,9 +49,9 @@ const validAffiliate=(s:unknown):s is string=>{
  }catch{return false;}
 };
 function queryParams(q:Filters){
- const w=bounds.width.includes(Number(q.width))?Number(q.width):null;
- const p=bounds.profile.includes(Number(q.profile))?Number(q.profile):null;
- const r=bounds.rim.includes(Number(q.rim))?Number(q.rim):null;
+ const w=Number(tyreSizeQuery(q.width,125,385))||null;
+ const p=Number(tyreSizeQuery(q.profile,20,95))||null;
+ const r=Number(tyreSizeQuery(q.rim,10,26))||null;
  const sizeSpecified=Boolean(q.width||q.profile||q.rim);
  const valid=!sizeSpecified||Boolean(w&&p&&r);
  const rawPage=Number(q.page??"1");
@@ -67,11 +67,11 @@ async function products(w:number|null,p:number|null,r:number|null,page:number,br
   }).abortSignal(AbortSignal.timeout(8000));
   if(error||!Array.isArray(data))return {entries:[],available:false,hasNext:false};
   return {entries:data.slice(0,48).filter((x:Tyre)=>typeof x.sku==="string"&&x.sku.length>0&&
-   Number(x.price)>0&&validImage(x.image_url)&&validAffiliate(x.affiliate_url)),available:true,hasNext:data.length>48};
+   Number.isFinite(Number(x.price))&&Number(x.price)>0&&validImage(x.image_url)&&validAffiliate(x.affiliate_url)),available:true,hasNext:data.length>48};
  }catch{return {entries:[],available:false,hasNext:false};}
 }
 type Params=ReturnType<typeof queryParams>;
-function tyreHref(params:Params,n:number,inventory=false){
+function tyreHref(params:Params,n:number,inventory=params.inventory){
   const sp=new URLSearchParams();
   if(params.w&&params.p&&params.r){
    sp.set("width",String(params.w));sp.set("profile",String(params.p));sp.set("rim",String(params.r));
@@ -90,6 +90,7 @@ function TyreFilters({params,pending,facets=[],brands=[]}:{params:Params;pending
  return <>
    <p className={styles.count}>Enter or change the exact dimensions to find matching tyre prices.</p>
    <form method="get" action="/tyres/shop" className={styles.filters}>
+    {params.inventory&&<input type="hidden" name="inventory" value="1"/>}
     <SizeSelectors key={JSON.stringify([params.w,params.p,params.r])} facets={facets.map(({width,profile,rim})=>({width,profile,rim}))} initial={{width:params.w,profile:params.p,rim:params.r}}/>
     <label>Manufacturer<input name="brand" type="search" list="verified-tyre-brands" defaultValue={params.brand} placeholder="Type any manufacturer" maxLength={80}/><Suspense fallback={null}><ManufacturerSuggestions pending={pending} brands={brands}/></Suspense></label>
     <label>Sort by<select name="sort" defaultValue={params.sort}><option value="name">Product name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
@@ -146,7 +147,7 @@ export default async function TyreShop({searchParams}:{searchParams:Promise<Filt
    <p className={styles.eyebrow}>SOURCE-VERIFIED SHOPPING · NOT A FITMENT SERVICE</p>
    <h1>Find the exact tyre size.</h1>
    <p className={styles.lead}>Browse supplier tyre SKUs with current authenticated GBP unit prices, genuine source photographs and tracked retailer links. Check the full specification and suitability for your vehicle before buying.</p>
-   <p><Link href="/tyres/find">Technical variant finder</Link> · <Link href="/tyres/compare">Compare exact models</Link> · <Link href="/shop/retail">Other retailer shopping</Link></p>
+   <p><Link href={params.valid&&params.w&&params.p&&params.r?`/tyres/find?width=${params.w}&profile=${params.p}&rim=${params.r}`:"/tyres/find"}>Technical variant finder</Link> · <Link href="/tyres/compare">Compare exact models</Link> · <Link href="/shop/retail">Other retailer shopping</Link></p>
    {params.inventory&&params.valid?<Suspense fallback={<><TyreFilters params={params} pending={pending}/><p role="status">Checking available supplier dimensions and manufacturers…</p></>}><InventoryFilters params={params} pending={pending}/></Suspense>:<TyreFilters params={params} pending={pending}/>}
    <Suspense fallback={<p className={styles.notice} role="status">Checking current verified retailer prices… You can set your tyre size above.</p>}><TyreResults params={params} pending={pending}/></Suspense>
   </div><Footer/></main>;
