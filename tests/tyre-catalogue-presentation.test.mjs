@@ -58,3 +58,18 @@ test("only classified tyre products select tyre-specific public customer templat
  assert.ok(presentation.practicalPoints.some(x=>/load\/speed/.test(x)));
  assert.equal(chooseProductTemplate({product_type:"automotive",canonical_title:"Vehicle service"},[{published:{category:"Car care"}}]).template,"motoring");
 });
+
+import {readFileSync} from "node:fs";
+test("retailer tyre navigation retains inventory discovery and rejects malformed dimensions",()=>{
+ const shop=readFileSync("app/tyres/shop/page.tsx","utf8");
+ assert.ok(shop.includes("inventory=params.inventory"));
+ assert.ok(shop.includes('name="inventory" value="1"'));
+ assert.ok(shop.includes("Number.isFinite(Number(x.price))"));
+ assert.equal(tyreSizeQuery("2e2",125,385),"");
+ assert.equal(tyreSizeQuery("205.0",125,385),"");
+ assert.equal(tyreSizeQuery(["205"],125,385),"");
+ const guide=readFileSync("app/tyres/sizes/page.tsx","utf8");
+ assert.ok(guide.includes(':"/tyres/shop"} className={styles.cta}'));
+ const detail=readFileSync("app/tyres/shop/[sku]/page.tsx","utf8");
+ assert.ok(detail.includes('href="/tyres/compare"'));
+});
