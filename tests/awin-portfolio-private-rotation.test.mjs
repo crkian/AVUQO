@@ -192,7 +192,7 @@ test("expanding retailer cross-snapshot history prioritises unseen exact SKUs wi
  const start=importer.indexOf(" // For the two expanding retailers");
  const end=importer.indexOf(" const now=new Date().toISOString();",start);
  assert.ok(start>=0&&end>start);
- const block=importer.slice(start,end).replace("new Set<string>()","new Set()").replace("pending.shift()!","pending.shift()");
+ const block=importer.slice(start,end).replace("new Set<string>()","new Set()").replace("pending.shift()!","pending.shift()").replace("pending:string[][]","pending").replace("batch:string[]","batch");
  async function exercise(advertiser,feed,history,error=null,allowed=true){
   const calls=[];
   const eligibleRows=[{merchant_product_id:"a"},{merchant_product_id:"b"},{merchant_product_id:"c"}];
