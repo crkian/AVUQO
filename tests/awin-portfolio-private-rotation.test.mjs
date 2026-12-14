@@ -197,7 +197,7 @@ test("expanding retailer cross-snapshot history prioritises unseen exact SKUs wi
   const calls=[];
   const eligibleRows=[{merchant_product_id:"a"},{merchant_product_id:"b"},{merchant_product_id:"c"}];
   const query={select(){return this},eq(k,v){calls.push([k,v]);return this},is(){return this},in(k,v){calls.push([k,[...v]]);return this},async limit(){return {data:typeof history==="function"?history(calls.filter(([k])=>k==="merchant_product_id").at(-1)[1]):history,error}}};
-  const result=await runInNewContext("(async()=>{"+block+";return eligibleRows.map(r=>r.merchant_product_id)})()",{advertiser,feed,eligibleRows,db:{from(){return query}},privateStagingAllowed:async()=>allowed});
+  const result=await runInNewContext("(async()=>{"+block+";return eligibleRows.map(r=>r.merchant_product_id)})()",{advertiser,feed,eligibleRows,db:{from(){return query}},privateStagingAllowed:async()=>allowed,verificationTimeAvailable:()=>true});
   return {result:[...result],calls};
  }
  for(const pair of [["131305","F5200"],["130141","F4553"]]){
@@ -246,4 +246,18 @@ test("Pneus historical count and page transport errors remain distinct and categ
  assert.doesNotMatch(gate,/if\(process\.env\.PNEUS_COMPACT_REPLAY_MEASUREMENT_ONLY/);
  assert.ok(gate.indexOf("pneus_measurement_window_closed")<gate.indexOf("return response(await replayCompactArchive"));
  assert.match(route,/Date\.now\(\)<writeWindowEnd&&Date\.now\(\)-started<240_000&&await authorize\(\)&&Date\.now\(\)<writeWindowEnd/);
+ });
+
+ test("verification deadline reserves time for canonical staging",async()=>{
+ const {awinVerificationTimeAvailable}=await import("../lib/awin/recheck-budget.ts");
+ assert.equal(awinVerificationTimeAvailable(210000,149999),true);
+ assert.equal(awinVerificationTimeAvailable(210000,150000),false);
+ assert.equal(awinVerificationTimeAvailable(210000,210000),false);
+ assert.equal(awinVerificationTimeAvailable(NaN,0),false);
+ assert.equal(awinVerificationTimeAvailable(210000,NaN),false);
+ const route=readFileSync("app/api/internal/awin-auto-import/route.ts","utf8");
+ assert.match(route,/for\(let page=0;page<maxPages;page\+\+\)\{\s*if\(!verificationTimeAvailable\(\)\)return \[\]/);
+ assert.match(route,/for\(const old of eligibleRows\)\{\s*if\(!verificationTimeAvailable\(\)\)break/);
+ assert.match(route,/if\(!verificationTimeAvailable\(\)\)break;\s*const \{data:changed,error:updateError\}/);
+ assert.equal((route.match(/currencySource,importDeadline\)/g)||[]).length,3);
  });
