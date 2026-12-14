@@ -10,6 +10,8 @@ import {BROWSE_DEPARTMENTS,departmentBySlug,departmentHref as editorialHref}
  from "../../../../lib/categories/browse-tree";
 import {retailSubcategoryLinks} from "../../../../lib/products/shopping-presentation";
 import {retailSubcategories} from "../../../../lib/categories/retail-classification";
+import {cache} from "react";
+import {departmentIndexable} from "../../../../lib/products/department-indexing";
 import {ordinaryShoppingPage} from "../../../../lib/products/shopping-catalogue";
 import {verifiedProductIndex} from "../../../../lib/products/public-catalog";
 import {partnersForDepartment} from "../../../../lib/partners/catalogue-taxonomy";
@@ -20,16 +22,22 @@ import {researchGuidesByDepartment} from "../../../../lib/products/research-guid
 import {departmentBlueprint,departmentComparisonState,eligibleDepartmentProduct} from "../../../../lib/products/department-showrooms";
 import styles from "./page.module.css";
 
+const departmentShelf=cache((department:string)=>ordinaryShoppingPage({department}));
 type Props={params:Promise<{department:string}>};
 export function generateStaticParams(){
  return BROWSE_DEPARTMENTS.map(d=>({department:d.slug}));
 }
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const d=departmentBlueprint((await params).department);
+ // Only index a department when its existing public admission reader returns real products.
+ // An unavailable catalogue or empty shelf must not create an indexable shopping page.
+ await connection();
+ const shelf=d?await departmentShelf(d.slug):null;
+ const index=departmentIndexable(d?.slug??"",shelf);
  return d?{title:d.name+" | Products and buying guides | AVUQO",
   description:"Research "+d.name+" models and see live retailer offers only after eligibility and permission checks.",
   alternates:{canonical:"/categories/"+d.slug+"/products"},
-  robots:{index:false,follow:true}}:
+  robots:{index,follow:true}}:
   {title:"Department unavailable",robots:{index:false,follow:false}};
 }
 async function DepartmentGoods({department}:{department:string}){
@@ -37,7 +45,7 @@ async function DepartmentGoods({department}:{department:string}){
  const d=departmentBlueprint(department);
  if(!d)notFound();
  const editorial=departmentBySlug(department);
- const [verified,retailPage]=await Promise.all([verifiedProductIndex(120),ordinaryShoppingPage({department})]);
+ const [verified,retailPage]=await Promise.all([verifiedProductIndex(120),departmentShelf(department)]);
  const ordinary=retailPage.offers.filter(o=>o.department===department);
  const distinctOrdinary=[...new Map(ordinary.map(o=>[o.productId,o])).values()].slice(0,18);
  const subcategories=retailSubcategoryLinks(ordinary);

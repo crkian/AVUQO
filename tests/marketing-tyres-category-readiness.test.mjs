@@ -38,7 +38,9 @@ test("Every curated department has a distinct product blueprint and prepared sho
  }
  assert.equal(departmentBlueprint("fake"),undefined);
  assert.match(file("app/categories/[department]/products/page.tsx"),/verifiedProductIndex\(120\)/);
- assert.match(file("app/categories/[department]/products/page.tsx"),/robots:\{index:false,follow:true\}/);
+ assert.match(file("app/categories/[department]/products/page.tsx"),/const index=departmentIndexable\(/);
+ assert.match(file("app/categories/[department]/products/page.tsx"),/robots:\{index,follow:true\}/);
+ assert.match(file("app/categories/[department]/products/page.tsx"),/robots:\{index:false,follow:false\}/);
  for(const [slug,expected] of [["motoring","/tyres/shop"],["diy-building","/tools"],["garden-outdoors","/tools"],["tech","/categories/tech/products"]]){
   const department=BROWSE_DEPARTMENTS.find(d=>d.slug===slug);
   assert.ok(department);
