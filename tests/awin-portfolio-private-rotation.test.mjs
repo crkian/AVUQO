@@ -192,11 +192,11 @@ test("expanding retailer cross-snapshot history prioritises unseen exact SKUs wi
  const start=importer.indexOf(" // For the two expanding retailers");
  const end=importer.indexOf(" const now=new Date().toISOString();",start);
  assert.ok(start>=0&&end>start);
- const block=importer.slice(start,end).replace("new Set<string>()","new Set()");
+ const block=importer.slice(start,end).replace("new Set<string>()","new Set()").replace("pending.shift()!","pending.shift()");
  async function exercise(advertiser,feed,history,error=null,allowed=true){
   const calls=[];
   const eligibleRows=[{merchant_product_id:"a"},{merchant_product_id:"b"},{merchant_product_id:"c"}];
-  const query={select(){return this},eq(k,v){calls.push([k,v]);return this},is(){return this},in(k,v){calls.push([k,[...v]]);return this},async limit(){return {data:history,error}}};
+  const query={select(){return this},eq(k,v){calls.push([k,v]);return this},is(){return this},in(k,v){calls.push([k,[...v]]);return this},async limit(){return {data:typeof history==="function"?history(calls.filter(([k])=>k==="merchant_product_id").at(-1)[1]):history,error}}};
   const result=await runInNewContext("(async()=>{"+block+";return eligibleRows.map(r=>r.merchant_product_id)})()",{advertiser,feed,eligibleRows,db:{from(){return query}},privateStagingAllowed:async()=>allowed});
   return {result:[...result],calls};
  }
@@ -206,6 +206,8 @@ test("expanding retailer cross-snapshot history prioritises unseen exact SKUs wi
   assert.ok(r.calls.some(([k,v])=>k==="metadata->>feed_id"&&v===pair[1]));
   await assert.rejects(exercise(...pair,null,{code:"57014"}),/coverage_history_unavailable/);
   await assert.rejects(exercise(...pair,Array(1000).fill({merchant_product_id:"a"})),/coverage_history_unavailable/);
+  const split=await exercise(...pair,batch=>batch.includes("a")?Array(1000).fill({merchant_product_id:"a"}):[]);
+  assert.deepEqual(split.result,["b","c","a"]);
   assert.deepEqual((await exercise(...pair,[],null,false)).result,[]);
  }
  const other=await exercise("131305","other",[]);
@@ -226,3 +228,10 @@ test("Pneus historical count and page transport errors remain distinct and categ
  assert.match(block,/await authorize\(\)/);
  assert.doesNotMatch(block,/\.range\(/);
 });
+
+ test("verification budget counts successful distinct SKUs",()=>{
+ const route=readFileSync("app/api/internal/awin-auto-import/route.ts","utf8");
+ assert.match(route,/successfulSkus\.has\(old\.merchant_product_id\)/);
+ assert.match(route,/if\(changed\?\.id\)\{successfulSkus\.add\(old\.merchant_product_id\);verifiedSkus\.push\(old\.merchant_product_id\);\}/);
+ assert.match(route,/historyQueries>48/);
+ });
