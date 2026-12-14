@@ -6,3 +6,9 @@ export function awinRecheckLimit(value:unknown):number {
 export function awinCanonicalLimit(value:number|undefined):number {
  return typeof value==="number"&&Number.isInteger(value)&&value>=1?Math.min(value,50):20;
 }
+
+/** Leave at least 60 seconds of the 210-second import budget for canonical
+ * processing. Admission check only: an in-flight DB request may finish later. */
+export function awinVerificationTimeAvailable(importDeadline:number,now=Date.now()):boolean {
+ return Number.isFinite(importDeadline)&&Number.isFinite(now)&&now<importDeadline-60_000;
+}
