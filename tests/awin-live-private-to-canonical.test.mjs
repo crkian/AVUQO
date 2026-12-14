@@ -84,7 +84,7 @@ test("bridge uses the one existing scoring pipeline and cannot auto-publish firs
 test("retail classification is product specific and ambiguous evidence is reviewable",async()=>{
  const {classifyRetailProduct}=await import("../lib/categories/retail-classification.ts");
  const {normalizeOffer}=await import("../lib/pipeline/normalize.ts");
- for(const [title,department] of [["Automatic cat feeder","pets"],["Crystal Art kit","crafts"],["Construction toys","toys-games"],["Chocolate hamper","gifts"],["SIM-free smartphone","tech"],["Cordless drill","diy-building"],["Garden mower","garden-outdoors"],["Safety footwear","fashion"]]){
+ for(const [title,department] of [["Automatic cat feeder","pets"],["Crystal Art kit","crafts"],["Construction toys","toys-games"],["Chocolate hamper","gifts"],["SIM-free smartphone","tech"],["Cordless drill","diy-building"],["Garden mower","garden-outdoors"],["Safety footwear","diy-building"],["Cotton T-shirt","fashion"]]){
   assert.equal(classifyRetailProduct({title}).department,department);
   const raw=toFreshVerifiedAwinRaw({...base,title,category:null},"77952","103580",digest);
   assert.ok(raw);
@@ -94,4 +94,11 @@ test("retail classification is product specific and ambiguous evidence is review
  assert.equal(classifyRetailProduct({title:"Unknown SKU"}).status,"needs_review");
  assert.equal(classifyRetailProduct({category:"Pet care",title:"Smartphone"}).department,"pets");
  assert.equal(toFreshVerifiedAwinRaw(base,"12715","103580",digest),null);
+});
+
+test("Tooled Up PPE title overrides broad supplier clothing category without granting release",()=>{
+ const row={...base,title:"Milwaukee Cut Level 1 Fully Dipped Gloves",category:"Men's Clothing",metadata:{...base.metadata,feed_id:"89987",verified_awin_deep_link:link.replace("m=77952","m=496")}};
+ const raw=toFreshVerifiedAwinRaw(row,"496","89987",digest);
+ assert.ok(raw);assert.equal(raw.category,"diy-building");assert.equal(raw.raw.catalogue_classification.subcategory,"Protective equipment");
+ assert.equal(toFreshVerifiedAwinRaw({...row,currency:"USD"},"496","89987",digest),null);
 });
