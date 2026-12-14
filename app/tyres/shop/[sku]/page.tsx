@@ -82,6 +82,7 @@ export default async function Page({params,searchParams}:Params){
     <p className={styles.warning}><strong>Safety and fitment:</strong> A supplier-size match is not vehicle approval. Check the vehicle handbook or tyre placard and required load/speed ratings, XL/run-flat/season markings and installed total with the retailer or qualified fitter. Those technical properties are not independently verified by this shopping listing.</p>
     <p className={styles.disclosure}>This is an authenticated supplier listing, not an AVUQO-scored deal. AVUQO may earn commission when you visit the retailer.</p>
     {sizeQuery&&<div className={styles.related}><Link className={styles.back} href={"/tyres/shop?"+sizeQuery}>Shop more tyres in this size</Link><Link className={styles.back} href={"/tyres/find?"+sizeQuery}>Find independently verified technical variants</Link></div>}
+    <Link className={styles.back} href="/tyres/compare">Compare independently verified technical variants</Link>
     <Link className={styles.back} href="/tyres/shop">Browse other tyre sizes</Link>
    </div>
   </section></div><Footer/></main>;
