@@ -1,6 +1,7 @@
 /** Conservative product-level classification. Structured source category wins;
  * title is a fallback, and ambiguous evidence is explicitly reviewable.
  * No service, tyre quote or publication permission is inferred. */
+import {isIndustrialPpe} from "../awin/tooled-up-taxonomy.mjs";
 const RULES: readonly [string,string,RegExp][]=[
  ["tech","Televisions",/\b(?:smart tvs?|oled tvs?|qled tvs?|televisions?)\b/i],
  ["tech","Gaming & accessories",/\b(?:games consoles?|gaming headsets?|gaming controllers?|gamepads?)\b/i],
@@ -33,6 +34,7 @@ const RULES: readonly [string,string,RegExp][]=[
  ["garden-outdoors","Garden equipment",/\b(?:garden|lawn|mowers?|hedge trimmers?|watering|outdoor furniture)\b/i],
  ["motoring","Vehicle accessories",/\b(?:automotive|motoring|car accessories|car care|vehicle parts|garage equipment)\b/i],
  ["fashion","Clothing & footwear",/\b(?:clothing|footwear|workwear|jackets?|trousers?|boots?|shoes?|apparel|jeans|skirts?|t[ -]shirts?|hoodies?|sweatshirts?|cardigans?|blouses?|dresses|evening dress|summer dress|maxi dress|midi dress)\b/i],
+ ["diy-building","Protective equipment",/\b(?:ppe|personal protective equipment|safety (?:footwear|trainers?|boots?|shoes?|gloves?|helmets?|goggles?|jackets?|clothing)|(?:industrial|protective|cut[ -]resistant|cut[ -]level[ -]?\d+|fully dipped) gloves?|cut[ -]level[ -]?\d+\b.{0,35}\bgloves?|hi[ -]?vis(?:ibility)?|high[ -]visibility)\b/i],
  ["diy-building","Tools & equipment",/\b(?:power tools?|hand tools?|drills?|saws?|hardware|fixings|workshop|diy|welding)\b/i],
  ["home","Home & living",/\b(?:furniture|kitchen|bedding|home decor|lighting|vacuum|laundry|household)\b/i],
  ["office-stationery","Stationery",/\b(?:stationery|notebooks?|envelopes|filing supplies|highlighters)\b/i],
@@ -45,6 +47,7 @@ const RULES: readonly [string,string,RegExp][]=[
 export function classifyRetailProduct(input:{category?:string|null;path?:string|null;title?:string|null}){
  for(const [basis,value] of [["source_category",[input.category,input.path].filter(Boolean).join(" ")],["title",input.title??""]] as const){
   const matches=RULES.filter(([, , pattern])=>pattern.test(value));
+  if(isIndustrialPpe(value)&&matches.every(([d])=>d==="fashion"||d==="diy-building"))return {department:"diy-building",subcategory:"Protective equipment",basis,status:"classified"} as const;
   const departments=[...new Set(matches.map(([department])=>department))];
   if(departments.length>1)return {department:null,subcategory:null,basis:"ambiguous",status:"needs_review"} as const;
   if(departments.length===1)return {department:departments[0],subcategory:matches[0][1],basis,status:"classified"} as const;
