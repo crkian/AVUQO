@@ -107,11 +107,11 @@ async function attestUnchangedLiveRows(
  if((advertiser==="131305"&&feed==="F5200")||(advertiser==="130141"&&feed==="F4553")){
   const candidateSkus=[...new Set(eligibleRows.map(row=>row.merchant_product_id))];
   const previouslyVerified=new Set<string>();
-  const pending=[];
+  const pending:string[][]=[];
   for(let i=0;i<candidateSkus.length;i+=100)pending.push(candidateSkus.slice(i,i+100));
   let historyQueries=0;
   while(pending.length){
-   const batch=pending.shift()!;
+   const batch:string[]=pending.shift()!;
    if(++historyQueries>48)throw Error("live_recheck_coverage_history_unavailable");
    if(!(await privateStagingAllowed(db)))return [];
    const {data:history,error:historyError}=await db.from("feed_import_records")
@@ -140,7 +140,8 @@ async function attestUnchangedLiveRows(
  const seenIds=new Set<string>();
  const successfulSkus=new Set<string>();
  for(const old of eligibleRows){
-  if(seenIds.has(old.id)||successfulSkus.has(old.merchant_product_id))continue;
+  if(seenIds.has(old.id))continue;
+  if(successfulSkus.has(old.merchant_product_id))continue;
   seenIds.add(old.id);
   if(verifiedSkus.length>0&&verifiedSkus.length%10===0&&!(await privateStagingAllowed(db)))break;
   const cells=originals.get(old.merchant_product_id);
