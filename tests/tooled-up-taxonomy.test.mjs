@@ -14,3 +14,7 @@ test('Tooled Up supplier categories remain meaningful',()=>{
 test('unknown categories remain tools pending taxonomy review',()=>{
  assert.equal(classifyTooledUpCategory('Unmapped Supplier Class'),'tools');
 });
+
+test('explicit industrial protection stays outside ordinary fashion',()=>{
+ for(const title of ['Safety trainers','Safety boots','Cut Level 1 Fully Dipped Gloves','High visibility jackets','Personal protective equipment'])assert.equal(classifyTooledUpCategory(title),'tools',title);
+});
