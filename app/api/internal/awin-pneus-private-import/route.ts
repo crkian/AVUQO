@@ -300,18 +300,28 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
  if(process.env.PNEUS_COMPACT_REPLAY_MEASUREMENT_ONLY==="true"){
   const checkCount=async()=>{
    const {count,error}=await db.from("feed_import_records").select("id",{count:"exact",head:true}).eq("import_id",j.private_import_id);
-   if(error||count!==j.validated_total)throw Error("compact_replay_count_mismatch");
+   if(error||count===null)throw Error("compact_replay_count_read_failed");
+   if(count!==j.validated_total)throw Error("compact_replay_count_mismatch");
   };
   await checkCount();
   const historical=async function*(){
+   // Use the existing (import_id, merchant_product_id) index. Exact
+   // historical SKU uniqueness is also enforced by the parity assessor;
+   // any duplicate skipped at a page boundary fails the expected count.
+   let lastSku:string|null=null;
    for(let offset=0;offset<j.validated_total;offset+=250){
     if(Date.now()-started>=230_000)throw Error("compact_replay_budget_exhausted");
     if(!(await authorize()))throw Error("permission_revoked");
-    const {data,error}=await db.from("feed_import_records")
+    let page=db.from("feed_import_records")
      .select("merchant_id,merchant_product_id,awin_product_id,title,price,currency,brand,category,status,reasons,image_url,metadata")
-     .eq("import_id",j.private_import_id).order("id",{ascending:true})
-     .range(offset,offset+249);
-    if(error||!data||data.length!==Math.min(250,j.validated_total-offset))throw Error("compact_replay_count_mismatch");
+     .eq("import_id",j.private_import_id).order("merchant_product_id",{ascending:true}).limit(250);
+    if(lastSku!==null)page=page.gt("merchant_product_id",lastSku);
+    const {data,error}=await page;
+    if(error||!data)throw Error("compact_replay_page_read_failed");
+    if(data.length!==Math.min(250,j.validated_total-offset))throw Error("compact_replay_page_count_mismatch");
+    const nextSku=data[data.length-1]?.merchant_product_id;
+    if(typeof nextSku!=="string"||!nextSku||nextSku===lastSku)throw Error("compact_replay_identity_mismatch");
+    lastSku=nextSku;
     yield* data;
    }
   };
@@ -491,7 +501,7 @@ async function runPrivatePneus(){
    "pneus_unsupported_format","pneus_stock_evidence_missing",
    "pneus_normalization_binding_invalid","pneus_bad_row_shape",
    "private_bulk_claim_rejected","snapshot_checkpoint_not_complete","private_import_finish_rejected","checkpoint_reconcile_failed","job_lookup_failed","private_snapshot_collision_unavailable","private_snapshot_collision_mismatch","owner_attribution_unavailable","snapshot_size_limit","snapshot_invalid_columns",
-   "compact_capture_registration_failed","compact_capture_discovery_failed","compact_capture_recovery_configuration_invalid","compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed",
+   "compact_capture_registration_failed","compact_capture_discovery_failed","compact_capture_recovery_configuration_invalid","compact_replay_binding_invalid","snapshot_bucket_not_private","compact_replay_count_mismatch","compact_replay_count_read_failed","compact_replay_page_read_failed","compact_replay_page_count_mismatch","compact_replay_identity_mismatch","compact_replay_budget_exhausted","compact_replay_requires_capture_pause","compact_db_begin_failed","compact_db_checkpoint_failed","compact_db_append_failed","compact_db_seal_failed",
   "invalid_shadow_input","invalid_shadow_normalization_version","shadow_digest_mismatch","shadow_duplicate_normalized_sku","shadow_count_mismatch","shadow_private_gate_failed","unsupported_shadow_value","shadow_hash_collision","invalid_shadow_manifest","shadow_sku_missing","shadow_payload_mismatch","shadow_exclusion_count_mismatch","shadow_compact_manifest_mismatch","compact_replay_archive_read_failed","compact_replay_reconstruct_failed","compact_replay_metrics_failed"
  ]);
   return response({error:"private_pneus_import_unavailable",

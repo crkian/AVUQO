@@ -101,6 +101,28 @@ async function attestUnchangedLiveRows(
   eligibleRows.push(...(stored??[]));
   if(!stored||stored.length<windowSize)break;
  }
+ // For the two expanding retailers, a new digest must not reset coverage.
+ // Consult only bounded exact candidate SKUs using the existing merchant/SKU
+ // review index. No historical row is renewed or changed by this read.
+ if((advertiser==="131305"&&feed==="F5200")||(advertiser==="130141"&&feed==="F4553")){
+  const candidateSkus=[...new Set(eligibleRows.map(row=>row.merchant_product_id))];
+  const previouslyVerified=new Set<string>();
+  for(let i=0;i<candidateSkus.length;i+=100){
+   if(!(await privateStagingAllowed(db)))return [];
+   const {data:history,error:historyError}=await db.from("feed_import_records")
+    .select("merchant_product_id")
+    .eq("merchant_id",advertiser).eq("status","review").is("reviewed_at",null)
+    .eq("metadata->>feed_id",feed)
+    .eq("metadata->>live_feed_verification","exact_authenticated_feed_digest_rechecked")
+    .in("merchant_product_id",candidateSkus.slice(i,i+100)).limit(1000);
+   // A truncated history cannot establish an unseen SKU. Fail closed instead
+   // of claiming coverage from an incomplete read.
+   if(historyError||!history||history.length>=1000)throw Error("live_recheck_coverage_history_unavailable");
+   for(const row of history)previouslyVerified.add(row.merchant_product_id);
+  }
+  // Stable sort retains the existing oldest-first order inside both groups.
+  eligibleRows.sort((a,b)=>Number(previouslyVerified.has(a.merchant_product_id))-Number(previouslyVerified.has(b.merchant_product_id)));
+ }
  const now=new Date().toISOString();
  const verifiedSkus:string[]=[];
  if(!(await privateStagingAllowed(db)))return verifiedSkus;

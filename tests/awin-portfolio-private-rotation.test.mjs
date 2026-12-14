@@ -185,3 +185,44 @@ test("compressed feed failure is categorical and arbitrary provider text is reje
  for(const status of ["pneus_new_capture_paused","pneus_measurement_window_closed"])
   assert.deepEqual(safePrivateCronOutcome(200,{status}),{state:"disabled",code:status});
  });
+
+test("expanding retailer cross-snapshot history prioritises unseen exact SKUs without changing other feeds",async()=>{
+ const {runInNewContext}=await import("node:vm");
+ const importer=readFileSync("app/api/internal/awin-auto-import/route.ts","utf8");
+ const start=importer.indexOf(" // For the two expanding retailers");
+ const end=importer.indexOf(" const now=new Date().toISOString();",start);
+ assert.ok(start>=0&&end>start);
+ const block=importer.slice(start,end).replace("new Set<string>()","new Set()");
+ async function exercise(advertiser,feed,history,error=null,allowed=true){
+  const calls=[];
+  const eligibleRows=[{merchant_product_id:"a"},{merchant_product_id:"b"},{merchant_product_id:"c"}];
+  const query={select(){return this},eq(k,v){calls.push([k,v]);return this},is(){return this},in(k,v){calls.push([k,[...v]]);return this},async limit(){return {data:history,error}}};
+  const result=await runInNewContext("(async()=>{"+block+";return eligibleRows.map(r=>r.merchant_product_id)})()",{advertiser,feed,eligibleRows,db:{from(){return query}},privateStagingAllowed:async()=>allowed});
+  return {result:[...result],calls};
+ }
+ for(const pair of [["131305","F5200"],["130141","F4553"]]){
+  const r=await exercise(...pair,[{merchant_product_id:"a"},{merchant_product_id:"c"}]);
+  assert.deepEqual(r.result,["b","a","c"]);
+  assert.ok(r.calls.some(([k,v])=>k==="metadata->>feed_id"&&v===pair[1]));
+  await assert.rejects(exercise(...pair,null,{code:"57014"}),/coverage_history_unavailable/);
+  await assert.rejects(exercise(...pair,Array(1000).fill({merchant_product_id:"a"})),/coverage_history_unavailable/);
+  assert.deepEqual((await exercise(...pair,[],null,false)).result,[]);
+ }
+ const other=await exercise("131305","other",[]);
+ assert.deepEqual(other.result,["a","b","c"]);assert.deepEqual(other.calls,[]);
+});
+
+test("Pneus historical count and page transport errors remain distinct and categorical",async()=>{
+ const {safePrivateCronOutcome}=await import("../lib/awin/private-cron-outcome.ts");
+ const route=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
+ for(const reason of ["compact_replay_count_read_failed","compact_replay_page_read_failed","compact_replay_page_count_mismatch"]){
+  assert.ok(route.includes('throw Error("'+reason+'")'));
+  assert.deepEqual(safePrivateCronOutcome(503,{error:"private_pneus_import_unavailable",diagnostic_stage:"compact_replay",reason}),{state:"rejected",code:"pneus_"+reason});
+ }
+ const block=route.slice(route.indexOf("const historical=async function*"),route.indexOf("const measured=await assessPneusArchiveParity"));
+ assert.match(block,/\.order\("merchant_product_id",\{ascending:true\}\)\.limit\(250\)/);
+ assert.match(block,/\.gt\("merchant_product_id",lastSku\)/);
+ assert.match(block,/data.length!==Math.min\(250,j.validated_total-offset\)/);
+ assert.match(block,/await authorize\(\)/);
+ assert.doesNotMatch(block,/\.range\(/);
+});
