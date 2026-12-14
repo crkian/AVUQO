@@ -39,3 +39,9 @@ test("specific fashion garments retain existing vocabulary and ambiguity review"
  assert.equal(classifyRetailProduct({title:"Dog food and T-shirt"}).status,"needs_review");
  assert.equal(classifyRetailProduct({category:"Pet care",title:"Cotton T-shirt"}).department,"pets");
 });
+
+test("explicit PPE maps to protective equipment without overriding unrelated evidence",()=>{
+ for(const title of ["Safety boots","Safety trainers","Cut Level 1 Fully Dipped Gloves","High visibility jackets"]){const r=classifyRetailProduct({title});assert.equal(r.department,"diy-building",title);assert.equal(r.subcategory,"Protective equipment");}
+ assert.equal(classifyRetailProduct({title:"Safety boots and dog food"}).status,"needs_review");
+ assert.equal(classifyRetailProduct({title:"Cotton T-shirt"}).department,"fashion");
+});
