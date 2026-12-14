@@ -107,17 +107,28 @@ async function attestUnchangedLiveRows(
  if((advertiser==="131305"&&feed==="F5200")||(advertiser==="130141"&&feed==="F4553")){
   const candidateSkus=[...new Set(eligibleRows.map(row=>row.merchant_product_id))];
   const previouslyVerified=new Set<string>();
-  for(let i=0;i<candidateSkus.length;i+=100){
+  const pending:string[][]=[];
+  for(let i=0;i<candidateSkus.length;i+=100)pending.push(candidateSkus.slice(i,i+100));
+  let historyQueries=0;
+  while(pending.length){
+   const batch:string[]=pending.shift()!;
+   if(++historyQueries>48)throw Error("live_recheck_coverage_history_unavailable");
    if(!(await privateStagingAllowed(db)))return [];
    const {data:history,error:historyError}=await db.from("feed_import_records")
     .select("merchant_product_id")
     .eq("merchant_id",advertiser).eq("status","review").is("reviewed_at",null)
     .eq("metadata->>feed_id",feed)
     .eq("metadata->>live_feed_verification","exact_authenticated_feed_digest_rechecked")
-    .in("merchant_product_id",candidateSkus.slice(i,i+100)).limit(1000);
+    .in("merchant_product_id",batch).limit(1000);
    // A truncated history cannot establish an unseen SKU. Fail closed instead
    // of claiming coverage from an incomplete read.
-   if(historyError||!history||history.length>=1000)throw Error("live_recheck_coverage_history_unavailable");
+   if(historyError||!history||history.some(row=>!batch.includes(row.merchant_product_id)))throw Error("live_recheck_coverage_history_unavailable");
+   if(history.length>=1000&&batch.length>1){
+    const middle=Math.ceil(batch.length/2);
+    pending.unshift(batch.slice(0,middle),batch.slice(middle));
+    continue;
+   }
+   // A singleton needs only positive existence, not a complete observation count.
    for(const row of history)previouslyVerified.add(row.merchant_product_id);
   }
   // Stable sort retains the existing oldest-first order inside both groups.
@@ -127,8 +138,10 @@ async function attestUnchangedLiveRows(
  const verifiedSkus:string[]=[];
  if(!(await privateStagingAllowed(db)))return verifiedSkus;
  const seenIds=new Set<string>();
+ const successfulSkus=new Set<string>();
  for(const old of eligibleRows){
   if(seenIds.has(old.id))continue;
+  if(successfulSkus.has(old.merchant_product_id))continue;
   seenIds.add(old.id);
   if(verifiedSkus.length>0&&verifiedSkus.length%10===0&&!(await privateStagingAllowed(db)))break;
   const cells=originals.get(old.merchant_product_id);
@@ -167,7 +180,7 @@ async function attestUnchangedLiveRows(
    .eq("price",next.price).eq("currency","GBP")
    .is("reviewed_at",null).select("id").maybeSingle();
   if(updateError)throw Error("live_recheck_private_update_failed");
-  if(changed?.id)verifiedSkus.push(old.merchant_product_id);
+  if(changed?.id){successfulSkus.add(old.merchant_product_id);verifiedSkus.push(old.merchant_product_id);}
   if(verifiedSkus.length>=budget)break;
  }
  return verifiedSkus;
