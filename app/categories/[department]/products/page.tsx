@@ -26,10 +26,15 @@ export function generateStaticParams(){
 }
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const d=departmentBlueprint((await params).department);
+ // Only index a department when its existing public admission reader returns real products.
+ // An unavailable catalogue or empty shelf must not create an indexable shopping page.
+ await connection();
+ const shelf=d?await ordinaryShoppingPage({department:d.slug}):null;
+ const index=Boolean(shelf?.enabled&&shelf.offers.some(o=>o.department===d?.slug));
  return d?{title:d.name+" | Products and buying guides | AVUQO",
   description:"Research "+d.name+" models and see live retailer offers only after eligibility and permission checks.",
   alternates:{canonical:"/categories/"+d.slug+"/products"},
-  robots:{index:false,follow:true}}:
+  robots:{index,follow:true}}:
   {title:"Department unavailable",robots:{index:false,follow:false}};
 }
 async function DepartmentGoods({department}:{department:string}){
