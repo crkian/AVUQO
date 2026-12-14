@@ -235,3 +235,15 @@ test("Pneus historical count and page transport errors remain distinct and categ
  assert.match(route,/if\(changed\?\.id\)\{successfulSkus\.add\(old\.merchant_product_id\);verifiedSkus\.push\(old\.merchant_product_id\);\}/);
  assert.match(route,/historyQueries>48/);
  });
+
+ test("historical durable replay uses the same bounded admission window as measurement",()=>{
+ const route=readFileSync("app/api/internal/awin-pneus-private-import/route.ts","utf8");
+ const start=route.indexOf('if(process.env.PNEUS_COMPACT_REPLAY_ENABLED==="true"){');
+ const end=route.indexOf("  // Independent storage circuit breaker",start);
+ const gate=route.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(gate,/started<windowMs\|\|started>=windowMs\+15\*60_000/);
+ assert.doesNotMatch(gate,/if\(process\.env\.PNEUS_COMPACT_REPLAY_MEASUREMENT_ONLY/);
+ assert.ok(gate.indexOf("pneus_measurement_window_closed")<gate.indexOf("return response(await replayCompactArchive"));
+ assert.match(route,/Date\.now\(\)<writeWindowEnd&&Date\.now\(\)-started<240_000&&await authorize\(\)&&Date\.now\(\)<writeWindowEnd/);
+ });

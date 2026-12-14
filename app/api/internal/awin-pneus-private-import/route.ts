@@ -330,13 +330,14 @@ async function replayCompactArchive(db:Admin,jobId:string,started:number){
   if(!(await authorize()))throw Error("permission_revoked");
   return {status:measured.exactParity?"pneus_compact_measurement_passed":"pneus_compact_measurement_mismatch",...measured,archive_stored_bytes:verified.storedBytes,archive_expanded_bytes:verified.expandedBytes,no_product_row_writes:true,no_product_downloads:true,physical_storage_verified:false};
  }
+ const writeWindowEnd=Date.parse(process.env.PNEUS_COMPACT_REPLAY_WINDOW_START_UTC??"")+15*60_000;
  const {resumePneusCompactSnapshot}=await import("../../../../lib/awin/pneus-compact-resume.mjs");
  const {createPneusCompactDbTransport}=await import("../../../../lib/awin/pneus-compact-db-transport.mjs");
  if(await readySource(db)!=="ready")throw Error("permission_revoked");
  const result=await resumePneusCompactSnapshot({
   compressed,sha256:j.snapshot_sha256,expectedRows:j.validated_total,observedAt:j.created_at,
   normalizationVersion:j.normalization_version
- },createPneusCompactDbTransport(db),{maxBatches:12,shouldContinue:async()=>Date.now()-started<240_000&&await authorize()&&Date.now()-started<240_000});
+ },createPneusCompactDbTransport(db),{maxBatches:12,shouldContinue:async()=>Date.now()<writeWindowEnd&&Date.now()-started<240_000&&await authorize()&&Date.now()<writeWindowEnd&&Date.now()-started<240_000});
  return {status:"pneus_compact_"+result.state,committed:result.committedRows,total:result.total,
   private_only:true,no_publication:true,retention_authorized:false,no_product_downloads:true};
 }
@@ -461,10 +462,10 @@ async function runPrivatePneus(){
   if(process.env.PNEUS_COMPACT_REPLAY_ENABLED==="true"){
    stage="compact_replay";
    if(process.env.PNEUS_NEW_SNAPSHOT_CAPTURE_PAUSED!=="true")throw Error("compact_replay_requires_capture_pause");
-   // A measurement rehearsal must be explicitly time-bounded. The hourly
+   // Every historical replay must be explicitly time-bounded. The hourly
    // cron can enter at most one 15-minute window; invalid or expired settings
    // leave the capture pause intact and never fall through to a writer.
-   if(process.env.PNEUS_COMPACT_REPLAY_MEASUREMENT_ONLY==="true"){
+   {
     const windowStart=process.env.PNEUS_COMPACT_REPLAY_WINDOW_START_UTC??"";
     const windowMs=Date.parse(windowStart);
     if(!Number.isFinite(windowMs)||new Date(windowMs).toISOString()!==windowStart||
