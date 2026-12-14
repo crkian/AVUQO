@@ -32,7 +32,7 @@ const RULES: readonly [string,string,RegExp][]=[
  ["tech","Computers & accessories",/\b(?:laptops?|tablets?|keyboards?|monitors?|computers?|headphones?|earbuds?)\b/i],
  ["garden-outdoors","Garden equipment",/\b(?:garden|lawn|mowers?|hedge trimmers?|watering|outdoor furniture)\b/i],
  ["motoring","Vehicle accessories",/\b(?:automotive|motoring|car accessories|car care|vehicle parts|garage equipment)\b/i],
- ["fashion","Clothing & footwear",/\b(?:clothing|footwear|workwear|jackets?|trousers?|boots?|shoes?|apparel)\b/i],
+ ["fashion","Clothing & footwear",/\b(?:clothing|footwear|workwear|jackets?|trousers?|boots?|shoes?|apparel|jeans|skirts?|t[ -]shirts?|hoodies?|sweatshirts?|cardigans?|blouses?|dresses|evening dress|summer dress|maxi dress|midi dress)\b/i],
  ["diy-building","Tools & equipment",/\b(?:power tools?|hand tools?|drills?|saws?|hardware|fixings|workshop|diy|welding)\b/i],
  ["home","Home & living",/\b(?:furniture|kitchen|bedding|home decor|lighting|vacuum|laundry|household)\b/i],
  ["office-stationery","Stationery",/\b(?:stationery|notebooks?|envelopes|filing supplies|highlighters)\b/i],

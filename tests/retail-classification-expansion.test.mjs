@@ -31,3 +31,11 @@ test("retail shelf shortcuts use admitted page departments and retain filters",(
  assert.ok(shelf.includes('merchant:data.merchant,department:slug,sort:data.sort,page:"1"'));
  assert.ok(shelf.includes('href="/shop/retail">Clear filters'));
 });
+
+test("specific fashion garments retain existing vocabulary and ambiguity review",()=>{
+ for(const title of ["Blue jeans","Midi dress","Pleated skirts","Cotton T-shirt","Zip hoodie","Wool cardigan","Silk blouse"]){
+  const result=classifyRetailProduct({title});assert.equal(result.department,"fashion",title);assert.equal(result.subcategory,"Clothing & footwear",title);
+ }
+ assert.equal(classifyRetailProduct({title:"Dog food and T-shirt"}).status,"needs_review");
+ assert.equal(classifyRetailProduct({category:"Pet care",title:"Cotton T-shirt"}).department,"pets");
+});
