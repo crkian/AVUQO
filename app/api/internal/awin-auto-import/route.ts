@@ -13,7 +13,7 @@ import {normalizePilotAwinFeed} from "../../../../lib/awin/pilot-feed-normalizer
 import {profileAwinHeader} from "../../../../lib/awin/feed-schema-profile.mjs";
 import {mozillionPhysicalFeedAllowed} from "../../../../lib/awin/mozillion-feed-types";
 import {activeOwnerAwinAttestation,evaluateSourceControls,sourceIngestionFailures} from "../../../../lib/pipeline/source-readiness";
-import {awinRecheckLimit} from "../../../../lib/awin/recheck-budget";
+import {awinRecheckLimit,awinVerificationTimeAvailable} from "../../../../lib/awin/recheck-budget";
 import {stageLiveAwinCanonicalCandidates} from "../../../../lib/awin/private-live-canonical-stage";
 
 
@@ -73,7 +73,8 @@ async function compactPreflightSourceAllowed(db:ReturnType<typeof createAdminCli
 async function attestUnchangedLiveRows(
  db:ReturnType<typeof createAdminClient>,runId:string,advertiser:string,
  feed:string,header:string[],rows:string[][],digest:string,
- ownerApprovedImages:boolean,ownerApprovedDescriptions:boolean,currencySource:PilotCurrencySource
+ ownerApprovedImages:boolean,ownerApprovedDescriptions:boolean,currencySource:PilotCurrencySource,
+ importDeadline:number
 ){
  // This feed provides neither explicit currency nor stock. Never create live evidence from it.
  if(currencySource==="playpress_uk_programme_gbp_private_only"||(advertiser==="45747"&&feed==="109997"))return [];
@@ -81,6 +82,7 @@ async function attestUnchangedLiveRows(
  if(idPos<0||!/^[a-f0-9]{64}$/.test(digest))throw Error("unbound_live_recheck");
  const originals=new Map(rows.map(r=>[r[idPos]?.trim(),r]));
  const budget=awinRecheckLimit(process.env.AWIN_PRIVATE_RECHECK_LIMIT);
+ const verificationTimeAvailable=()=>awinVerificationTimeAvailable(importDeadline);
  const windowSize=300;
  const maxPages=4;
  const eligibleRows=[];
@@ -88,6 +90,7 @@ async function attestUnchangedLiveRows(
  // Offset pagination is safe against this worker's own updates because all reads
  // finish before writes; other workers can only reduce coverage, not bypass parity.
  for(let page=0;page<maxPages;page++){
+  if(!verificationTimeAvailable())return [];
   const {data:stored,error}=await db.from("feed_import_records")
    .select("id,import_id,merchant_product_id,title,price,currency,status,metadata,reviewed_at")
    .eq("import_id",runId).eq("merchant_id",advertiser).eq("status","review")
@@ -113,7 +116,7 @@ async function attestUnchangedLiveRows(
   while(pending.length){
    const batch:string[]=pending.shift()!;
    if(++historyQueries>48)throw Error("live_recheck_coverage_history_unavailable");
-   if(!(await privateStagingAllowed(db)))return [];
+   if(!verificationTimeAvailable()||!(await privateStagingAllowed(db))||!verificationTimeAvailable())return [];
    const {data:history,error:historyError}=await db.from("feed_import_records")
     .select("merchant_product_id")
     .eq("merchant_id",advertiser).eq("status","review").is("reviewed_at",null)
@@ -140,6 +143,7 @@ async function attestUnchangedLiveRows(
  const seenIds=new Set<string>();
  const successfulSkus=new Set<string>();
  for(const old of eligibleRows){
+  if(!verificationTimeAvailable())break;
   if(seenIds.has(old.id))continue;
   if(successfulSkus.has(old.merchant_product_id))continue;
   seenIds.add(old.id);
@@ -155,6 +159,7 @@ async function attestUnchangedLiveRows(
   const existing=old.metadata&&typeof old.metadata==="object"&&!Array.isArray(old.metadata)
    ?old.metadata as Record<string,unknown>:{};
   if(existing.feed_id!==feed)continue;
+  if(!verificationTimeAvailable())break;
   const {data:changed,error:updateError}=await db.from("feed_import_records")
    .update({metadata:{...existing,
      verified_awin_deep_link:next.metadata.verified_awin_deep_link,
@@ -498,7 +503,7 @@ export async function POST(request:NextRequest){
  if(session.source_digest!==digest)return reply({error:"Resume fingerprint mismatch"},409);
  if(session.completed_at&&session.committed_count===rows.length){
   try{
-   const verifiedSkus=await attestUnchangedLiveRows(db,runId,advertiser,feed,header!,rows,digest,ownerApprovedImages,ownerApprovedDescriptions,currencySource);
+   const verifiedSkus=await attestUnchangedLiveRows(db,runId,advertiser,feed,header!,rows,digest,ownerApprovedImages,ownerApprovedDescriptions,currencySource,importDeadline);
    const canonical=verifiedSkus.length>0?await stageLiveAwinCanonicalCandidates(db,{
     importId:runId,advertiser,feed,digest,limit:verifiedSkus.length,merchantProductIds:verifiedSkus
    }):{status:"no_fresh_exact_feed_rows",eligible:0,canonicalAccepted:0,canonicalRejected:0};
@@ -528,7 +533,7 @@ export async function POST(request:NextRequest){
    const {data:latest}=await loadSession();
    if(latest?.completed_at&&latest.source_digest===digest&&latest.committed_count===rows.length){
     try{
-     const verifiedSkus=await attestUnchangedLiveRows(db,runId,advertiser,feed,header!,rows,digest,ownerApprovedImages,ownerApprovedDescriptions,currencySource);
+     const verifiedSkus=await attestUnchangedLiveRows(db,runId,advertiser,feed,header!,rows,digest,ownerApprovedImages,ownerApprovedDescriptions,currencySource,importDeadline);
      const canonical=verifiedSkus.length>0?await stageLiveAwinCanonicalCandidates(db,{
       importId:runId,advertiser,feed,digest,limit:verifiedSkus.length,merchantProductIds:verifiedSkus
      }):{status:"no_fresh_exact_feed_rows",eligible:0,canonicalAccepted:0,canonicalRejected:0};
@@ -552,7 +557,7 @@ export async function POST(request:NextRequest){
   status:"no_fresh_exact_feed_rows",eligible:0,canonicalAccepted:0,canonicalRejected:0
  };
  try{
-  verifiedSkus=await attestUnchangedLiveRows(db,runId,advertiser,feed,header!,rows,digest,ownerApprovedImages,ownerApprovedDescriptions,currencySource);
+  verifiedSkus=await attestUnchangedLiveRows(db,runId,advertiser,feed,header!,rows,digest,ownerApprovedImages,ownerApprovedDescriptions,currencySource,importDeadline);
   if(verifiedSkus.length>0)canonical=await stageLiveAwinCanonicalCandidates(db,{
    importId:runId,advertiser,feed,digest,limit:verifiedSkus.length,merchantProductIds:verifiedSkus
   });
