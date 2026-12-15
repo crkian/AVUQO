@@ -26,3 +26,25 @@ export function compareExactTyreIdentity(a:ExactTyreEvidence,b:ExactTyreEvidence
  const left=exactTyreIdentity(a),right=exactTyreIdentity(b);
  return !left||!right?"needs_review":left===right?"exact_candidate":"different_variant";
 }
+
+/** Only checksum-valid GTINs are comparable; retain leading zeros. */
+export function canonicalTyreGtin(value:unknown):string|null{
+ if(typeof value!=="string")return null;
+ const digits=value.trim();
+ if(!/^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$/.test(digits)||/^0+$/.test(digits))return null;
+ const body=digits.slice(0,-1);
+ let sum=0;
+ for(let i=body.length-1;i>=0;i--)sum+=Number(body[i])*((body.length-1-i)%2===0?3:1);
+ if((10-sum%10)%10!==Number(digits.at(-1)))return null;
+ return digits.padStart(14,"0");
+}
+/** Identifier agreement never overrides incomplete or conflicting reviewed technical evidence. */
+export function reconcileTyreIdentity(a:ExactTyreEvidence,b:ExactTyreEvidence,leftGtin:unknown,rightGtin:unknown):"exact_candidate"|"different_variant"|"needs_review"{
+ const technical=compareExactTyreIdentity(a,b);
+ const left=canonicalTyreGtin(leftGtin),right=canonicalTyreGtin(rightGtin);
+ const missing=(v:unknown)=>v===null||v===undefined||v==="";
+ if((!left&&!missing(leftGtin))||(!right&&!missing(rightGtin)))return "needs_review";
+ if(left&&right&&left===right&&technical!=="exact_candidate")return "needs_review";
+ if(left&&right&&left!==right&&technical==="exact_candidate")return "needs_review";
+ return technical;
+}
