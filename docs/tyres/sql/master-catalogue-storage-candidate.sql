@@ -55,7 +55,7 @@ begin
   return null;
  end if;
  if p_gtin is not null then
-  if p_gtin !~ '^[0-9]{14} p_gtin='00000000000000' then return null; end if;
+  if p_gtin !~ '^[0-9]{14}$' or p_gtin='00000000000000' then return null; end if;
   for i in 1..13 loop
    v_sum := v_sum + substring(p_gtin from i for 1)::integer * case when i%2=1 then 3 else 1 end;
   end loop;
