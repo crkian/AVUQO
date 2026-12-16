@@ -15,6 +15,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tyre_master_native:
+    name: Private master tyre native PostgreSQL acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run isolated master tyre fixture
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_tyre_master_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS -u PGPASSWORD PGHOST=/var/run/postgresql PGDATABASE=avuqo_tyre_master_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/tyre-master-local-acceptance.sql
+
   shopping_checkpoint_native:
     name: Shopping checkpoint native CTE acceptance
     runs-on: ubuntu-24.04
