@@ -59,3 +59,50 @@ begin
 end;
 $ledger$;
 rollback;
+
+-- Synthetic supplier boundaries: exercise actual admission SQL, not actual supplier authentication.
+create schema avuqo_compact_shadow;
+create table avuqo_compact_shadow.compact_first_snapshots(digest text,normalization_version text,sealed_at timestamptz,expected_rows integer,object_key text);
+create table avuqo_compact_shadow.compact_first_memberships(digest text,normalization_version text,sku text,row_hash text);
+create table public.awin_bulk_import_jobs(private_import_id uuid,snapshot_sha256 text,advertiser_id text,feed_id text,state text,completed_at timestamptz,validated_total integer,committed_rows integer);
+create table public.awin_private_snapshot_validations(advertiser_id text,feed_id text,snapshot_sha256 text,object_key text,actual_rows integer,rights_verified boolean,ready_to_stage boolean,critical_issues integer,validated_at timestamptz);
+create table avuqo_compact_shadow.fixture_payloads(hash text,sku text,payload jsonb,legacy jsonb);
+create table avuqo_compact_shadow.fixture_rights(allowed boolean);
+insert into avuqo_compact_shadow.fixture_rights values(true);
+create function avuqo_compact_shadow.require_pneus_rights() returns void language plpgsql as $$ begin if not exists(select 1 from avuqo_compact_shadow.fixture_rights where allowed) then raise exception 'Synthetic rights revoked' using errcode='42501'; end if; end $$;
+create function avuqo_compact_shadow.restore_versioned_row(h text,s text) returns jsonb language sql as $$ select payload from avuqo_compact_shadow.fixture_payloads where hash=h and sku=s $$;
+create function avuqo_compact_shadow.legacy_row(i uuid,s text) returns jsonb language sql as $$ select legacy from avuqo_compact_shadow.fixture_payloads where sku=s $$;
+\ir ../../docs/tyres/sql/master-pneus-receipt-admission-candidate.sql
+begin;
+do $receipt$
+declare i uuid:='00000000-0000-4000-8000-000000000001'; d text:=repeat('d',64); h text:=repeat('a',64); f text; t timestamptz:=now();
+begin
+ f:=encode(sha256(convert_to(jsonb_build_array('avuqo-tyre-pneus-receipt-v1','15236','26513',i::text,d,'legacy','sku',h)::text,'UTF8')),'hex');
+ insert into avuqo_compact_shadow.compact_first_snapshots values(d,'legacy',null,1,'synthetic-object');
+ insert into avuqo_compact_shadow.compact_first_memberships values(d,'legacy','sku',h);
+ insert into public.awin_bulk_import_jobs values(i,d,'15236','26513','completed',t,1,1);
+ insert into avuqo_compact_shadow.fixture_payloads values(h,'sku','{"merchant_id":"15236","merchant_product_id":"sku","price":"12.50","currency":"","status":"excluded"}','{"merchant_id":"15236","merchant_product_id":"sku","price":12.50,"currency":"","status":"excluded"}');
+ if avuqo_tyre_master_private.admit_pneus_receipt(i,d,'sku',f) is not null then raise exception 'Unsealed snapshot admitted'; end if;
+ update avuqo_compact_shadow.compact_first_snapshots set sealed_at=t;
+ if avuqo_tyre_master_private.admit_pneus_receipt(i,d,'sku',f) is not null then raise exception 'Missing validation admitted'; end if;
+ insert into public.awin_private_snapshot_validations values('15236','26513',d,'synthetic-object',1,true,true,0,t);
+ if avuqo_tyre_master_private.admit_pneus_receipt(gen_random_uuid(),d,'sku',f) is not null then raise exception 'Wrong import admitted'; end if;
+ if avuqo_tyre_master_private.admit_pneus_receipt(i,d,'sku',repeat('b',64)) is not null then raise exception 'Wrong fingerprint admitted'; end if;
+ if avuqo_tyre_master_private.admit_pneus_receipt(i,d,'missing',f) is not null then raise exception 'Unknown SKU admitted'; end if;
+ update avuqo_compact_shadow.fixture_payloads set legacy=jsonb_set(legacy,'{currency}','"GBP"');
+ if avuqo_tyre_master_private.admit_pneus_receipt(i,d,'sku',f) is not null then raise exception 'Payload disagreement admitted'; end if;
+ update avuqo_compact_shadow.fixture_payloads set legacy=jsonb_set(legacy,'{currency}','""');
+ update avuqo_compact_shadow.fixture_rights set allowed=false;
+ begin
+ perform avuqo_tyre_master_private.admit_pneus_receipt(i,d,'sku',f);
+ raise exception 'Revoked rights admitted';
+ exception when insufficient_privilege then null; end;
+ update avuqo_compact_shadow.fixture_rights set allowed=true;
+ if avuqo_tyre_master_private.admit_pneus_receipt(i,d,'sku',f) is distinct from f then raise exception 'Valid receipt rejected'; end if;
+ if avuqo_tyre_master_private.admit_pneus_receipt(i,d,'sku',f) is distinct from f then raise exception 'Receipt retry failed'; end if;
+ if (select count(*) from avuqo_tyre_master_private.source_receipts)<>1 then raise exception 'Receipt duplicated'; end if;
+ if exists(select 1 from avuqo_tyre_master_private.masters) or exists(select 1 from avuqo_tyre_master_private.technical_reviews) then raise exception 'Receipt bypassed technical approval'; end if;
+ if exists(select 1 from unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r,'avuqo_tyre_master_private.admit_pneus_receipt(uuid,text,text,text)','EXECUTE')) then raise exception 'Unexpected receipt execution grant'; end if;
+end;
+$receipt$;
+rollback;
