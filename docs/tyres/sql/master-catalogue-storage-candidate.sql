@@ -51,41 +51,11 @@ begin
  or p_advertiser is null or p_feed is null
  or not ((p_advertiser='12715' and p_feed='93988') or (p_advertiser='15236' and p_feed='26513'))
  or p_sku is null or length(p_sku) not between 1 and 256 or btrim(p_sku)=''
- or p_digest is null or p_digest !~ '^[a-f0-9]{64} then
+ or p_digest is null or p_digest !~ '^[a-f0-9]{64}$' then
   return null;
  end if;
  if p_gtin is not null then
   if p_gtin !~ '^[0-9]{14}$' or p_gtin='00000000000000' then return null; end if;
-  for i in 1..13 loop
-   v_sum := v_sum + substring(p_gtin from i for 1)::integer * case when i%2=1 then 3 else 1 end;
-  end loop;
-  if (10-v_sum%10)%10 <> substring(p_gtin from 14 for 1)::integer then return null; end if;
- end if;
- lock table avuqo_tyre_master_private.masters, avuqo_tyre_master_private.supplier_products, avuqo_tyre_master_private.observations in share row exclusive mode;
- select count(*), bool_or(m.identity_key<>p_identity or (m.gtin is not null and p_gtin is not null and m.gtin<>p_gtin))
- into v_count,v_conflict
- from avuqo_tyre_master_private.masters m
- where m.identity_key=p_identity or m.gtin=p_gtin or exists (
- select 1 from avuqo_tyre_master_private.supplier_products s
- where s.master_id=m.id and s.advertiser_id=p_advertiser and s.feed_id=p_feed and s.sku=p_sku);
- if v_count>1 or coalesce(v_conflict,false) then return null; end if;
- if v_count=0 then
-  insert into avuqo_tyre_master_private.masters(identity_key,gtin)
-  values(p_identity,p_gtin) returning id into v_id;
- else
-  select id into strict v_id from avuqo_tyre_master_private.masters where identity_key=p_identity;
-  update avuqo_tyre_master_private.masters set gtin=p_gtin where id=v_id and gtin is null and p_gtin is not null;
- end if;
- insert into avuqo_tyre_master_private.supplier_products(advertiser_id,feed_id,sku,master_id)
- values(p_advertiser,p_feed,p_sku,v_id) on conflict (advertiser_id,feed_id,sku) do nothing;
- insert into avuqo_tyre_master_private.observations(advertiser_id,feed_id,sku,master_id,digest)
- values(p_advertiser,p_feed,p_sku,v_id,p_digest) on conflict (advertiser_id,feed_id,sku,digest) do nothing;
- return v_id;
-end;
-$writer$;
-revoke all on function avuqo_tyre_master_private.link_reviewed_candidate(text,text,text,text,text,text) from public,anon,authenticated,service_role;
-commit;
- or p_gtin='00000000000000' then return null; end if;
   for i in 1..13 loop
    v_sum := v_sum + substring(p_gtin from i for 1)::integer * case when i%2=1 then 3 else 1 end;
   end loop;
