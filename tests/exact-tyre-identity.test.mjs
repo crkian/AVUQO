@@ -107,3 +107,35 @@ test("split identity and barcode records cannot be silently consolidated",async(
  assert.deepEqual(await persistReviewedMasterTyre(supplier,m.tx),{status:"needs_review"});
  assert.deepEqual(m.calls,[]);
 });
+
+import {bindMasterEvidence} from "../lib/tyres/master-evidence-binding.ts";
+function evidenceReader(receiptChange={},reviewChange={}){
+ const c=prepareMasterTyre(supplier);
+ const source={importId:"import-1",...c.source};
+ return {
+  async readReceipt(...args){assert.deepEqual(args,[source.importId,source.advertiserId,source.feedId,source.sku,source.digest]);return {...source,completed:true,authenticated:true,...receiptChange};},
+  async readReview(){return {...source,identityKey:c.identityKey,gtin:c.gtin,approved:true,reviewId:"review-1",...reviewChange};}
+ };
+}
+test("master evidence binds exact receipt and reviewed technical variant",async()=>{
+ const result=await bindMasterEvidence("import-1",supplier,evidenceReader());
+ assert.equal(result.reviewId,"review-1");
+ assert.equal(result.importId,"import-1");
+ assert.deepEqual(result.candidate,prepareMasterTyre(supplier));
+});
+test("master evidence rejects stale or unauthenticated receipts and mismatched reviews",async()=>{
+ for(const change of [{authenticated:false},{completed:false},{digest:"b".repeat(64)},{sku:"wrong"},{importId:"other"},{feedId:"26513"},{advertiserId:"15236"}]){
+  assert.equal(await bindMasterEvidence("import-1",supplier,evidenceReader(change)),null);
+ }
+ for(const change of [{approved:false},{identityKey:"wrong"},{gtin:null},{reviewId:""},{digest:"b".repeat(64)},{sku:"wrong"},{importId:"other"},{feedId:"26513"},{advertiserId:"15236"}]){
+  assert.equal(await bindMasterEvidence("import-1",supplier,evidenceReader({},change)),null);
+ }
+});
+test("master evidence refuses missing receipt or review and never reads invalid input",async()=>{
+ const reader=evidenceReader();
+ assert.equal(await bindMasterEvidence("import-1",supplier,{...reader,readReceipt:async()=>null}),null);
+ assert.equal(await bindMasterEvidence("import-1",supplier,{...reader,readReview:async()=>null}),null);
+ const never={readReceipt:async()=>{throw Error("unexpected read")},readReview:async()=>{throw Error("unexpected read")}};
+ assert.equal(await bindMasterEvidence("import-1",{...supplier,gtin:"bad"},never),null);
+ assert.equal(await bindMasterEvidence("",supplier,never),null);
+});
