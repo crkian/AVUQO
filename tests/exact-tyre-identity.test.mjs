@@ -33,7 +33,7 @@ test("GTIN agreement cannot override variant conflict or unknown fields",()=>{
  assert.equal(reconcileTyreIdentity(base,{...base,width:215},null,null),"different_variant");
 });
 
-import {prepareMasterTyre,masterCandidateCompatible} from "../lib/tyres/master-catalogue.ts";
+import {prepareMasterTyre,masterCandidateCompatible,persistReviewedMasterTyre} from "../lib/tyres/master-catalogue.ts";
 const supplier={advertiserId:"12715",feedId:"93988",sku:"sample-1",digest:"a".repeat(64),evidence:base,gtin:"4006381333931"};
 test("master candidate retains independent digest-bound source identity",()=>{
  const a=prepareMasterTyre(supplier);
@@ -51,4 +51,59 @@ test("master compatibility rejects technical and identifier conflicts",()=>{
  const a=prepareMasterTyre(supplier);
  assert.equal(masterCandidateCompatible(a,prepareMasterTyre({...supplier,evidence:{...base,xl:true}})),false);
  assert.equal(masterCandidateCompatible(a,prepareMasterTyre({...supplier,gtin:"036000291452"})),false);
+});
+
+function mockMasterTransaction(initial=[]){
+ const records=new Map(initial.map(r=>[r.id,{...r}]));
+ const sources=new Map();
+ const calls=[];
+ const sourceKey=s=>JSON.stringify([s.advertiserId,s.feedId,s.sku]);
+ const tx={
+  async findByIdentity(key){return [...records.values()].find(r=>r.identityKey===key)??null;},
+  async findByGtin(gtin){return [...records.values()].find(r=>r.gtin===gtin)??null;},
+  async findBySource(source){return records.get(sources.get(sourceKey(source)))??null;},
+  async insertMaster(candidate){calls.push("insert");const r={id:"master-"+(records.size+1),identityKey:candidate.identityKey,gtin:candidate.gtin};records.set(r.id,r);return r;},
+  async attachGtin(id,gtin){calls.push("gtin");records.get(id).gtin=gtin;},
+  async attachSource(id,source){calls.push("source");sources.set(sourceKey(source),id);}
+ };
+ return {tx,records,sources,calls};
+}
+test("master persistence reuses one identity across retailers and repeated observations",async()=>{
+ const m=mockMasterTransaction();
+ const first=await persistReviewedMasterTyre(supplier,m.tx);
+ const second=await persistReviewedMasterTyre({...supplier,advertiserId:"15236",feedId:"26513",sku:"sample-2"},m.tx);
+ const repeat=await persistReviewedMasterTyre({...supplier,digest:"c".repeat(64)},m.tx);
+ assert.equal(first.status,"linked");
+ assert.deepEqual(first,second);
+ assert.deepEqual(first,repeat);
+ assert.equal(m.records.size,1);
+ assert.equal(m.sources.size,2);
+ assert.equal(m.calls.filter(c=>c==="insert").length,1);
+});
+test("conflicting technical, GTIN and reused supplier SKU evidence performs no writes",async()=>{
+ const m=mockMasterTransaction();
+ await persistReviewedMasterTyre(supplier,m.tx);
+ m.calls.length=0;
+ for(const row of [
+  {...supplier,sku:"different",evidence:{...base,xl:true}},
+  {...supplier,sku:"different",gtin:"036000291452"},
+  {...supplier,digest:"c".repeat(64),gtin:null,evidence:{...base,xl:true}},
+  {...supplier,evidence:{...base,verified:false}}
+ ])assert.deepEqual(await persistReviewedMasterTyre(row,m.tx),{status:"needs_review"});
+ assert.deepEqual(m.calls,[]);
+});
+test("missing GTIN can be enriched without creating a second master",async()=>{
+ const m=mockMasterTransaction();
+ const first=await persistReviewedMasterTyre({...supplier,gtin:null},m.tx);
+ const second=await persistReviewedMasterTyre(supplier,m.tx);
+ assert.deepEqual(first,second);
+ assert.equal(m.records.size,1);
+ assert.equal(m.records.get(first.masterId).gtin,"04006381333931");
+ assert.equal(m.calls.filter(c=>c==="gtin").length,1);
+});
+test("split identity and barcode records cannot be silently consolidated",async()=>{
+ const key=prepareMasterTyre(supplier).identityKey;
+ const m=mockMasterTransaction([{id:"a",identityKey:key,gtin:null},{id:"b",identityKey:key,gtin:"04006381333931"}]);
+ assert.deepEqual(await persistReviewedMasterTyre(supplier,m.tx),{status:"needs_review"});
+ assert.deepEqual(m.calls,[]);
 });
