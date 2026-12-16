@@ -36,3 +36,26 @@ begin
  if exists(select 1 from avuqo_tyre_master_private.masters) or exists(select 1 from avuqo_tyre_master_private.supplier_products) or exists(select 1 from avuqo_tyre_master_private.observations) then raise exception 'Rollback failed'; end if;
 end;
 $rollback$;
+
+\ir ../../docs/tyres/sql/master-evidence-ledger-candidate.sql
+begin;
+do $ledger$
+declare rid uuid; mid uuid;
+begin
+ if avuqo_tyre_master_private.link_approved_review(gen_random_uuid()) is not null then raise exception 'Unknown review admitted'; end if;
+ begin
+  insert into avuqo_tyre_master_private.technical_reviews(import_id,advertiser_id,feed_id,sku,digest,identity_key,evidence,reviewer_ref) values('missing','12715','93988','sku',repeat('a',64),'test','{}','synthetic');
+  raise exception 'Missing source receipt admitted';
+ exception when foreign_key_violation then null; end;
+ insert into avuqo_tyre_master_private.source_receipts(import_id,advertiser_id,feed_id,sku,digest,source_record_ref,authenticated_at,completed_at) values('test-import','12715','93988','sku',repeat('a',64),'synthetic-record',now(),now());
+ insert into avuqo_tyre_master_private.technical_reviews(import_id,advertiser_id,feed_id,sku,digest,identity_key,gtin,evidence,reviewer_ref) values('test-import','12715','93988','sku',repeat('a',64),'synthetic-reviewed','04006381333931','{}','synthetic-reviewer') returning review_id into rid;
+ if avuqo_tyre_master_private.link_approved_review(rid) is not null then raise exception 'Unapproved review admitted'; end if;
+ if exists(select 1 from avuqo_tyre_master_private.masters) then raise exception 'Unapproved review wrote master'; end if;
+ update avuqo_tyre_master_private.technical_reviews set approved=true where review_id=rid;
+ mid:=avuqo_tyre_master_private.link_approved_review(rid);
+ if mid is null or mid is distinct from avuqo_tyre_master_private.link_approved_review(rid) then raise exception 'Approved review admission or retry failed'; end if;
+ if (select count(*) from avuqo_tyre_master_private.observations where master_id=mid)<>1 then raise exception 'Review observation count mismatch'; end if;
+ if exists(select 1 from unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r,'avuqo_tyre_master_private.link_approved_review(uuid)','EXECUTE') or has_table_privilege(r,'avuqo_tyre_master_private.technical_reviews','INSERT') or has_table_privilege(r,'avuqo_tyre_master_private.source_receipts','INSERT') or has_table_privilege(r,'avuqo_tyre_master_private.technical_reviews','UPDATE')) then raise exception 'Unexpected review admission privilege'; end if;
+end;
+$ledger$;
+rollback;
