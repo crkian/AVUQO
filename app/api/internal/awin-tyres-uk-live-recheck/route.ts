@@ -108,7 +108,7 @@ async function recheck(){
   // already admits up to 20,000 characters. This changes parsing capacity,
   // not product eligibility, GBP/stock proof, publisher links or tyre fitment.
   const rows=lines(text,20000),seen=new Set<string>();let header:string[]|null=null;
-  let count=0,eligible=0;const sourceRows:Array<ReturnType<typeof verifiedTyresUkRow>>=[];
+  let count=0,eligible=0;const sourceRows:Array<NonNullable<ReturnType<typeof verifiedTyresUkRow>> & {source_row_sha256:string}>=[];
   // Rotate complete master-feed windows, never select a user-supplied SKU.
   // Awin last-observed inventory for this fixed feed has ~31,227 entries.
   // The count will be adjusted using the last authenticated full-feed receipt.
@@ -133,7 +133,12 @@ async function recheck(){
    seen.add(sku);
    if(count>=start&&count<end&&sourceRows.length<COHORT){
     const product=verifiedTyresUkRow(header,values);
-    if(product){sourceRows.push(product);eligible++;}
+    if(product){
+     // Bind the exact parsed source row and header to the authenticated download.
+     // Persist only the digest, not the raw supplier fields.
+     const source_row_sha256=createHash("sha256").update(JSON.stringify(["avuqo-tyres-uk-csv-row-v1",sha,header,values]),"utf8").digest("hex");
+     sourceRows.push({...product,source_row_sha256});eligible++;
+    }
    }
    count++;
    if(count>MAX_ROWS)throw Error("bad_feed_row_count");
