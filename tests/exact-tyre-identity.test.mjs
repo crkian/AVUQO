@@ -32,3 +32,23 @@ test("GTIN agreement cannot override variant conflict or unknown fields",()=>{
  assert.equal(reconcileTyreIdentity(base,base,null,null),"exact_candidate");
  assert.equal(reconcileTyreIdentity(base,{...base,width:215},null,null),"different_variant");
 });
+
+import {prepareMasterTyre,masterCandidateCompatible} from "../lib/tyres/master-catalogue.ts";
+const supplier={advertiserId:"12715",feedId:"93988",sku:"sample-1",digest:"a".repeat(64),evidence:base,gtin:"4006381333931"};
+test("master candidate retains independent digest-bound source identity",()=>{
+ const a=prepareMasterTyre(supplier);
+ const b=prepareMasterTyre({...supplier,advertiserId:"15236",feedId:"26513",sku:"sample-2",digest:"b".repeat(64)});
+ assert.ok(a&&b);
+ assert.equal(a.identityKey,b.identityKey);
+ assert.equal(masterCandidateCompatible(a,b),true);
+ assert.notDeepEqual(a.source,b.source);
+ assert.equal(a.gtin,"04006381333931");
+});
+test("master preparation rejects invalid source bindings and technical evidence",()=>{
+ for(const change of [{advertiserId:"15236"},{feedId:"26513"},{sku:" "},{digest:"bad"},{gtin:"invalid"},{evidence:{...base,verified:false}},{evidence:{...base,runFlat:null}}])assert.equal(prepareMasterTyre({...supplier,...change}),null);
+});
+test("master compatibility rejects technical and identifier conflicts",()=>{
+ const a=prepareMasterTyre(supplier);
+ assert.equal(masterCandidateCompatible(a,prepareMasterTyre({...supplier,evidence:{...base,xl:true}})),false);
+ assert.equal(masterCandidateCompatible(a,prepareMasterTyre({...supplier,gtin:"036000291452"})),false);
+});
