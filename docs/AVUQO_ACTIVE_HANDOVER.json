@@ -9351,5 +9351,9 @@
     "commit": "3b13109",
     "body_hash": "0a36c86082d4e1396727015b8a5540a7",
     "scope": "Owner explicitly approved independent conversion only. Service-only stable invoker, invalid bounds zero, Craft Buddy 109997 added; live slot 4 returned zero eligible batches. No Pneus changes or historical data deletion. Production throughput and catalogue growth not yet demonstrated."
+  },
+  "tyre_gtin_reconciliation_20261215": {
+    "status": "candidate_ci_pending",
+    "summary": "15 December 2026: Pneus compact legacy snapshot sealed at 09:47:47 UTC; 20,037 memberships and receipt rows, 81 receipts sequences 0–80 verified at 12:35 UTC. All expected rows excluded in legacy evidence; no publication or storage savings inferred. GTIN checksum and technical conflict reconciliation candidate abf0730, regression tests dcc1a64; CI pending. No database writes, retention or new public offers. Master persistence, authenticated pricing and retailer association remain outstanding."
   }
 }
