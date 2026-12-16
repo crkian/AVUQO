@@ -17,7 +17,7 @@ create function avuqo_tyre_master_private.capture_tyres_uk_recheck(
 ) returns text language plpgsql security invoker set search_path=pg_catalog as $cap$
 declare h text; existing record;
 begin
- if d is null or r is null or i is null or s is null or t is null or p is null or jsonb_typeof(p) is distinct from 'object' or coalesce(p->>'source_row_sha256','') !~ '^[a-f0-9]{64} end if;
+ if d is null or r is null or i is null or s is null or t is null or p is null or jsonb_typeof(p) is distinct from 'object' or coalesce(p->>'source_row_sha256','') !~ '^[a-f0-9]{64}$' then raise exception 'Incomplete tyre capture'; end if;
  h:=encode(sha256(convert_to(jsonb_build_array('avuqo-tyres-uk-recheck-v1','12715','93988',d,r,i,s,p)::text,'UTF8')),'hex');
  insert into avuqo_tyre_master_private.tyres_uk_recheck_evidence values(d,r,i,s,t,p,h)
  on conflict(snapshot_digest,record_id) do nothing;
