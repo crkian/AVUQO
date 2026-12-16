@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {gzipSync} from "node:zlib";
+import {replayPrivateTyresUkArchive} from "../lib/awin/tyres-uk-private-archive-replay.mjs";
 import {verifyTyresUkArchive} from "../lib/awin/tyres-uk-archive-verification.mjs";
 import {verifiedTyresUkRow} from "../lib/awin/tyres-uk-current-row.mjs";
 const sha=b=>createHash("sha256").update(b).digest("hex");
@@ -47,5 +48,50 @@ test("correct raw hash does not authenticate altered captured product",async()=>
  const {bytes,expected,target}=fixture();
  for(const patch of [{price:99},{stock:"low_stock"},{technical_candidate:{verified:true}},{link:"https://example.invalid/"}]){
  await assert.rejects(verifyTyresUkArchive(bytes,expected,[{...target,capturedPayload:{...target.capturedPayload,...patch}}]),/archive_capture_mismatch/);
+ }
+});
+
+function privateReplayFixture(options={}){
+ const {bytes,expected,target}=fixture();
+ const manifest={...expected,format:"csv"};
+ const origin="https://synthetic.supabase.co";
+ const key="awin/12715/93988/"+manifest.digest+".csv";
+ const signedUrl=origin+"/storage/v1/object/sign/awin-bulk-private-snapshots/"+key+"?token=synthetic";
+ let reads=0,checks=0;
+ const storage={
+  getBucket:async id=>{assert.equal(id,"awin-bulk-private-snapshots");return {data:{id,public:options.publicBucket??false}};},
+  from:id=>{assert.equal(id,"awin-bulk-private-snapshots");return {createSignedUrl:async(k,ttl)=>{assert.equal(k,key);assert.equal(ttl,120);return {data:{signedUrl:options.signedUrl??signedUrl}};}};}
+ };
+ const sourceAllowed=async()=>{checks++;return !options.blocked&&!(options.revokeAfter&&checks>1);};
+ const fetcher=async(url,init)=>{reads++;assert.equal(String(url),signedUrl);assert.equal(init.redirect,"error");assert.equal(init.cache,"no-store");return new Response(options.body??bytes,{status:options.status??200,headers:options.headers});};
+ return {args:{storage,origin,manifest,targets:[target],sourceAllowed,fetcher},reads:()=>reads,checks:()=>checks};
+}
+test("private archive signed retrieval uses exact bucket and key and rechecks rights",async()=>{
+ const f=privateReplayFixture();
+ const result=await replayPrivateTyresUkArchive(f.args);
+ assert.equal(result.privateStorageReadVerified,true);
+ assert.equal(result.productionWriteAuthorized,false);
+ assert.equal(f.reads(),1);assert.equal(f.checks(),2);
+});
+test("unsafe signed storage links and public bucket rejected before network",async()=>{
+ for(const options of [
+ {signedUrl:"https://evil.invalid/archive?token=x"},
+ {signedUrl:"https://synthetic.supabase.co/storage/v1/object/sign/awin-bulk-private-snapshots/wrong?token=x"},
+ {publicBucket:true},{blocked:true}
+ ]){
+ const f=privateReplayFixture(options);
+ await assert.rejects(replayPrivateTyresUkArchive(f.args),/unsafe_storage_read_url|private_bucket_unavailable|source_control_blocked/);
+ assert.equal(f.reads(),0);
+ }
+});
+test("failed, oversized, modified archive or revoked rights cannot produce verification",async()=>{
+ for(const [options,error] of [
+ [{status:404},/archive_read_unavailable/],
+ [{headers:{"content-length":String(37*1024*1024)}},/archive_size_invalid/],
+ [{body:Buffer.from("tampered")},/archive_binding_invalid/],
+ [{revokeAfter:true},/source_control_blocked/]
+ ]){
+ const f=privateReplayFixture(options);
+ await assert.rejects(replayPrivateTyresUkArchive(f.args),error);
  }
 });
