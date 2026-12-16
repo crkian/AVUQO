@@ -124,7 +124,7 @@ begin
  insert into public.affiliate_programs values('awin','GB','12715','{"publication_approved":true,"owner_joined_accepted_attestation":{"membership_status":"accepted"}}');
  insert into public.system_controls values('source_ingestion',true),('global_emergency_stop',false);
  insert into public.feed_import_records values(rid,iid,'12715','uk-sku','Synthetic tyre',10,'GBP','review',null,'{"feed_id":"93988","tracking_link_verified":true}',null);
- p:='[{"sku":"uk-sku","title":"Synthetic tyre","price":12,"link":"https://www.awin1.com/pclick.php?m=12715&a=3135746&p=synthetic","image":"https://example.invalid/image","stock":"in_stock","images":[]}]';
+ p:='[{"sku":"uk-sku","title":"Synthetic tyre","price":12,"link":"https://www.awin1.com/pclick.php?m=12715&a=3135746&p=synthetic","image":"https://example.invalid/image","stock":"in_stock","images":[],"source_row_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]';
  if (select count(*) from public.recheck_tyres_uk_exact_private_batch(d,p))<>1 then raise exception 'Recheck failed'; end if;
  select fingerprint into h from avuqo_tyre_master_private.tyres_uk_recheck_evidence where record_id=rid::text;
  if h is null or (select price from public.feed_import_records where id=rid)<>12 or (select count(*) from public.awin_tyre_private_price_changes)<>1 then raise exception 'Capture or audit missing'; end if;
