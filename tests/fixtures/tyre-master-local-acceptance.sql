@@ -106,3 +106,39 @@ begin
 end;
 $receipt$;
 rollback;
+
+-- Synthetic reconciliation boundaries, never production supplier credentials.
+create table public.awin_tyre_live_observations(advertiser_id text,feed_id text,snapshot_sha256 text,row_count integer,observed_at timestamptz,provenance text);
+create table public.sources(connector_key text,status text,sync_enabled boolean,credential_status text,metadata jsonb);
+create table public.affiliate_programs(provider text,region text,external_account_id text,metadata jsonb);
+create table public.system_controls(control_key text,enabled boolean);
+create table public.feed_import_records(id uuid primary key,import_id uuid,merchant_id text,merchant_product_id text,title text,price numeric,currency text,status text,reviewed_at timestamptz,metadata jsonb,image_url text);
+create table public.awin_tyre_private_price_changes(record_id text,sku text,previous_price numeric,new_price numeric,snapshot_sha256 text,observed_at timestamptz);
+\ir ../../docs/tyres/sql/master-tyres-uk-recheck-evidence-candidate.sql
+begin;
+do $uk$
+declare d text:=repeat('c',64); t timestamptz:=now(); rid uuid:=gen_random_uuid(); iid uuid:=gen_random_uuid(); p jsonb; h text;
+begin
+ insert into public.awin_tyre_live_observations values('12715','93988',d,1,t,'current_authenticated_awin_full_download');
+ insert into public.sources values('awin','active',true,'ready','{"owner_attested_release_enabled":true}');
+ insert into public.affiliate_programs values('awin','GB','12715','{"publication_approved":true,"owner_joined_accepted_attestation":{"membership_status":"accepted"}}');
+ insert into public.system_controls values('source_ingestion',true),('global_emergency_stop',false);
+ insert into public.feed_import_records values(rid,iid,'12715','uk-sku','Synthetic tyre',10,'GBP','review',null,'{"feed_id":"93988","tracking_link_verified":true}',null);
+ p:='[{"sku":"uk-sku","title":"Synthetic tyre","price":12,"link":"https://www.awin1.com/pclick.php?m=12715&a=3135746&p=synthetic","image":"https://example.invalid/image","stock":"in_stock","images":[]}]';
+ if (select count(*) from public.recheck_tyres_uk_exact_private_batch(d,p))<>1 then raise exception 'Recheck failed'; end if;
+ select fingerprint into h from avuqo_tyre_master_private.tyres_uk_recheck_evidence where record_id=rid::text;
+ if h is null or (select price from public.feed_import_records where id=rid)<>12 or (select count(*) from public.awin_tyre_private_price_changes)<>1 then raise exception 'Capture or audit missing'; end if;
+ if (select count(*) from public.recheck_tyres_uk_exact_private_batch(d,p))<>1 then raise exception 'Exact retry failed'; end if;
+ if (select count(*) from avuqo_tyre_master_private.tyres_uk_recheck_evidence)<>1 or (select count(*) from public.awin_tyre_private_price_changes)<>1 then raise exception 'Duplicate capture or audit'; end if;
+ begin
+ perform public.recheck_tyres_uk_exact_private_batch(d,jsonb_set(p,'{0,price}','13'));
+ raise exception 'Conflicting capture admitted';
+ exception when raise_exception then
+ if sqlerrm<>'Conflicting tyre recheck evidence' then raise; end if;
+ end;
+ if (select price from public.feed_import_records where id=rid)<>12 or (select count(*) from public.awin_tyre_private_price_changes)<>1 then raise exception 'Conflict rollback failed'; end if;
+ if exists(select 1 from avuqo_tyre_master_private.source_receipts) then raise exception 'Capture bypassed receipt admission'; end if;
+ if exists(select 1 from unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r,'avuqo_tyre_master_private.capture_tyres_uk_recheck(text,text,text,text,timestamptz,jsonb)','EXECUTE') or has_table_privilege(r,'avuqo_tyre_master_private.tyres_uk_recheck_evidence','INSERT')) then raise exception 'Unexpected capture grant'; end if;
+end;
+$uk$;
+rollback;
