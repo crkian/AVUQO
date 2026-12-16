@@ -2030,3 +2030,7 @@ Commit 1e80ce1 passed quality 46984476180 and security 46984475944. Fixed circul
 ## 15 December 2026 | Tyre GTIN and reconstruction checkpoint
 
 15 December 2026: Pneus compact legacy snapshot sealed at 09:47:47 UTC; 20,037 memberships and receipt rows, 81 receipts sequences 0–80 verified at 12:35 UTC. All expected rows excluded in legacy evidence; no publication or storage savings inferred. GTIN checksum and technical conflict reconciliation candidate abf0730, regression tests dcc1a64; CI pending. No database writes, retention or new public offers. Master persistence, authenticated pricing and retailer association remain outstanding.
+
+## 16 December 2026 | Private master tyre catalogue candidate
+
+16 December 2026: private master tyre catalogue candidate includes reviewed exact identity/GTIN preparation, supplier SKU association, digest observation history, owner-only SQL atomic writer, synthetic native acceptance and two-session concurrency CI (2afb282). CI not yet accepted. No production schema installation or public offers. Source-ledger authentication, reviewed evidence binding, real concurrency acceptance, retailer price/offer admission and unified public search remain outstanding. All 26 advertisers, wider retail publication, category repair and navigation remain in scope.
