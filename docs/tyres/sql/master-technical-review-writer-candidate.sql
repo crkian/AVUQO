@@ -69,4 +69,35 @@ begin
 end;
 $fn$;
 revoke all on function avuqo_tyre_master_private.stage_technical_review(text,text,text,text,text,text,text,jsonb,jsonb,text) from public,anon,authenticated,service_role;
+-- Independent approver must explicitly approve this exact stored draft.
+create function avuqo_tyre_master_private.approve_technical_review(p_review uuid,p_approver text)
+returns uuid language plpgsql security invoker set search_path=pg_catalog as $approve$
+declare r record; validated uuid;
+begin
+ if p_review is null or p_approver is null or length(btrim(p_approver)) not between 1 and 1000 then return null; end if;
+ select * into r from avuqo_tyre_master_private.technical_reviews where review_id=p_review for update;
+ if not found or btrim(p_approver)=btrim(r.reviewer_ref) then return null; end if;
+ validated:=avuqo_tyre_master_private.stage_technical_review(r.import_id,r.advertiser_id,r.feed_id,r.sku,r.digest,r.identity_key,r.gtin,r.evidence->'technical',r.evidence->'references',r.reviewer_ref);
+ if validated is distinct from p_review then return null; end if;
+ if r.approved then
+  if r.approved_by is distinct from p_approver or r.approved_at is null then return null; end if;
+ else
+  update avuqo_tyre_master_private.technical_reviews set approved=true,approved_by=p_approver,approved_at=now() where review_id=p_review;
+ end if;
+ return p_review;
+end;
+$approve$;
+revoke all on function avuqo_tyre_master_private.approve_technical_review(uuid,text) from public,anon,authenticated,service_role;
+-- Require durable explicit approval metadata before allowing master linkage.
+create or replace function avuqo_tyre_master_private.link_approved_review(p_review uuid)
+returns uuid language plpgsql security invoker set search_path=pg_catalog as $review$
+declare r avuqo_tyre_master_private.technical_reviews%rowtype;
+begin
+ select * into r from avuqo_tyre_master_private.technical_reviews where review_id=p_review and approved for share;
+ if not found or r.approved_by is null or r.approved_at is null or btrim(r.approved_by)=btrim(r.reviewer_ref)
+ or r.approved_at<r.reviewed_at or r.approved_at>now() then return null; end if;
+ return avuqo_tyre_master_private.link_reviewed_candidate(r.identity_key,r.gtin,r.advertiser_id,r.feed_id,r.sku,r.digest);
+end;
+$review$;
+revoke all on function avuqo_tyre_master_private.link_approved_review(uuid) from public,anon,authenticated,service_role;
 commit;
