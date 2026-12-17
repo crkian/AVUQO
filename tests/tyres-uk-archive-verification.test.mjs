@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {gzipSync} from "node:zlib";
+import {capturePrivateTyresUkArchive} from "../lib/awin/tyres-uk-private-archive-capture.mjs";
 import {replayPrivateTyresUkArchive} from "../lib/awin/tyres-uk-private-archive-replay.mjs";
 import {verifyTyresUkArchive} from "../lib/awin/tyres-uk-archive-verification.mjs";
 import {verifiedTyresUkRow} from "../lib/awin/tyres-uk-current-row.mjs";
@@ -94,4 +95,46 @@ test("failed, oversized, modified archive or revoked rights cannot produce verif
  const f=privateReplayFixture(options);
  await assert.rejects(replayPrivateTyresUkArchive(f.args),error);
  }
+});
+
+function captureFixture(options={}){
+ const {bytes}=fixture();
+ const f=privateReplayFixture(options);
+ const originalFrom=f.args.storage.from;
+ let uploads=0,permissionChecks=0;
+ f.args.storage.from=id=>({...originalFrom(id),upload:async(key,body,settings)=>{
+  uploads++;assert.equal(key,"awin/12715/93988/"+f.args.manifest.digest+".csv");
+  assert.deepEqual(body,bytes);assert.equal(settings.upsert,false);assert.equal(settings.contentType,"text/csv");
+  return {error:options.uploadError??null};
+ }});
+ const retentionAllowed=async()=>{permissionChecks++;return !options.noRetention&&!(options.revokeBeforeUpload&&permissionChecks>1);};
+ return {args:{...f.args,bytes,retentionAllowed},uploads:()=>uploads,reads:f.reads};
+}
+test("archive capture performs immutable upload and independent readback",async()=>{
+ for(const uploadError of [null,{statusCode:"409"}]){
+ const f=captureFixture({uploadError});
+ const result=await capturePrivateTyresUkArchive(f.args);
+ assert.equal(result.duplicateObject,Boolean(uploadError));
+ assert.equal(result.privateStorageReadVerified,true);
+ assert.equal(result.productionWriteAuthorized,false);
+ assert.equal(f.uploads(),1);assert.equal(f.reads(),1);
+ }
+});
+test("capture refuses missing retention, changed rights, public bucket and incorrect bytes before upload",async()=>{
+ for(const options of [{noRetention:true},{revokeBeforeUpload:true},{publicBucket:true},{blocked:true}]){
+ const f=captureFixture(options);
+ await assert.rejects(capturePrivateTyresUkArchive(f.args),/archive_retention_blocked|private_bucket_unavailable/);
+ assert.equal(f.uploads(),0);
+ }
+ const f=captureFixture();
+ await assert.rejects(capturePrivateTyresUkArchive({...f.args,bytes:Buffer.from("wrong")}),/archive_binding_invalid/);
+ assert.equal(f.uploads(),0);
+});
+test("capture rejects unverified duplicate object and failed upload",async()=>{
+ const corrupt=captureFixture({uploadError:{statusCode:"409"},body:Buffer.from("wrong")});
+ await assert.rejects(capturePrivateTyresUkArchive(corrupt.args),/archive_binding_invalid/);
+ assert.equal(corrupt.reads(),1);
+ const denied=captureFixture({uploadError:{statusCode:"403"}});
+ await assert.rejects(capturePrivateTyresUkArchive(denied.args),/archive_upload_failed/);
+ assert.equal(denied.reads(),0);
 });
