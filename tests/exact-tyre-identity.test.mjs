@@ -139,3 +139,31 @@ test("master evidence refuses missing receipt or review and never reads invalid 
  assert.equal(await bindMasterEvidence("import-1",{...supplier,gtin:"bad"},never),null);
  assert.equal(await bindMasterEvidence("",supplier,never),null);
 });
+
+import {prepareTechnicalReviewDraft,TECHNICAL_FIELDS} from "../lib/tyres/master-technical-review.ts";
+function technicalDraft(){
+ const fieldReferences=Object.fromEntries([...TECHNICAL_FIELDS,"gtin"].map(field=>[field,{reference:"synthetic-evidence:"+field,method:"independent_technical_review"}]));
+ return {importId:"import-1",row:supplier,reviewerRef:"synthetic-reviewer",fieldReferences};
+}
+test("receipt-bound complete technical review is only an unapproved draft",async()=>{
+ const reader=evidenceReader();
+ const draft=await prepareTechnicalReviewDraft(technicalDraft(),reader.readReceipt);
+ assert.equal(draft.approved,false);
+ assert.deepEqual(draft.candidate,prepareMasterTyre(supplier));
+ assert.equal(Object.keys(draft.fieldReferences).length,14);
+});
+test("every technical field including negative flags and empty OE needs an explicit reference",async()=>{
+ for(const field of [...TECHNICAL_FIELDS,"gtin"]){
+  const input=technicalDraft();delete input.fieldReferences[field];
+  assert.equal(await prepareTechnicalReviewDraft(input,async()=>{throw Error("invalid draft read");}),null,field);
+ }
+ const input=technicalDraft();input.fieldReferences.xl.method="inferred_from_title";
+ assert.equal(await prepareTechnicalReviewDraft(input,evidenceReader().readReceipt),null);
+});
+test("review draft rejects unknown technical values, mismatched or incomplete receipts",async()=>{
+ const input=technicalDraft();
+ assert.equal(await prepareTechnicalReviewDraft({...input,row:{...supplier,evidence:{...base,runFlat:null}}},evidenceReader().readReceipt),null);
+ for(const change of [{completed:false},{authenticated:false},{digest:"b".repeat(64)},{sku:"other"},{advertiserId:"15236"},{feedId:"26513"},{importId:"wrong"}]){
+ assert.equal(await prepareTechnicalReviewDraft(input,evidenceReader(change).readReceipt),null);
+ }
+});
