@@ -171,3 +171,29 @@ begin
 end;
 $uk$;
 rollback;
+
+\ir ../../docs/tyres/sql/master-technical-review-writer-candidate.sql
+begin;
+do $technical$
+declare d text:=repeat('e',64); ev jsonb; refs jsonb; k text; rid uuid; mid uuid;
+begin
+ ev:='{"brand":"Michelin","model":"Pilot Sport 4","width":205,"profile":55,"rim":16,"load":"91","speed":"V","season":"summer","construction":"radial","xl":false,"runFlat":false,"oe":[],"suffix":"","verified":true}';
+ k:='["tyre-exact-v1","MICHELIN","PILOT SPORT 4",205,55,16,"91","V","summer","RADIAL",false,false,[],""]';
+ select jsonb_object_agg(f,jsonb_build_object('reference','synthetic:'||f,'method','manufacturer')) into refs
+ from unnest(array['brand','model','width','profile','rim','load','speed','season','construction','xl','runFlat','oe','suffix','gtin']) f;
+ if avuqo_tyre_master_private.stage_technical_review('review-import','12715','93988','test-sku',d,k,'04006381333931',ev,refs,'reviewer') is not null then raise exception 'Missing receipt admitted'; end if;
+ insert into avuqo_tyre_master_private.source_receipts values('review-import','12715','93988','test-sku',d,'synthetic-source',now(),now());
+ if avuqo_tyre_master_private.stage_technical_review('review-import','12715','93988','test-sku',d,k,'04006381333931',ev,refs-'runFlat','reviewer') is not null then raise exception 'Missing field reference admitted'; end if;
+ if avuqo_tyre_master_private.stage_technical_review('review-import','12715','93988','test-sku',d,k,'04006381333931',jsonb_set(ev,'{xl}','true'),refs,'reviewer') is not null then raise exception 'Mismatched identity admitted'; end if;
+ if avuqo_tyre_master_private.stage_technical_review('review-import','12715','93988','test-sku',d,k,'04006381333932',ev,refs,'reviewer') is not null then raise exception 'Invalid GTIN admitted'; end if;
+ rid:=avuqo_tyre_master_private.stage_technical_review('review-import','12715','93988','test-sku',d,k,'04006381333931',ev,refs,'reviewer');
+ if rid is null then raise exception 'Valid draft refused'; end if;
+ if rid is distinct from avuqo_tyre_master_private.stage_technical_review('review-import','12715','93988','test-sku',d,k,'04006381333931',ev,refs,'reviewer') then raise exception 'Draft retry failed'; end if;
+ if avuqo_tyre_master_private.link_approved_review(rid) is not null or avuqo_tyre_master_private.approve_technical_review(rid,'reviewer') is not null then raise exception 'Approval bypass'; end if;
+ if rid is distinct from avuqo_tyre_master_private.approve_technical_review(rid,'independent-approver') then raise exception 'Approval failed'; end if;
+ mid:=avuqo_tyre_master_private.link_approved_review(rid);
+ if mid is null or mid is distinct from avuqo_tyre_master_private.link_approved_review(rid) then raise exception 'Approved linkage failed'; end if;
+ if exists(select 1 from unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r,'avuqo_tyre_master_private.stage_technical_review(text,text,text,text,text,text,text,jsonb,jsonb,text)','EXECUTE') or has_function_privilege(r,'avuqo_tyre_master_private.approve_technical_review(uuid,text)','EXECUTE')) then raise exception 'Unexpected approval privilege'; end if;
+end;
+$technical$;
+rollback;
