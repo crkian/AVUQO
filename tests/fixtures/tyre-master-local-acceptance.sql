@@ -116,9 +116,10 @@ create table public.feed_import_records(id uuid primary key,import_id uuid,merch
 create table public.awin_tyre_private_price_changes(record_id text,sku text,previous_price numeric,new_price numeric,snapshot_sha256 text,observed_at timestamptz);
 \ir ../../docs/tyres/sql/master-tyres-uk-recheck-evidence-candidate.sql
 \ir ../../docs/tyres/sql/master-tyres-uk-receipt-admission-candidate.sql
+\ir ../../docs/tyres/sql/master-tyres-uk-verification-writer-candidate.sql
 begin;
 do $uk$
-declare d text:=repeat('c',64); t timestamptz:=now(); rid uuid:=gen_random_uuid(); iid uuid:=gen_random_uuid(); p jsonb; h text;
+declare d text:=repeat('c',64); t timestamptz:=now(); rid uuid:=gen_random_uuid(); iid uuid:=gen_random_uuid(); p jsonb; h text; captured jsonb;
 begin
  insert into public.awin_tyre_live_observations values('12715','93988',d,1,t,'current_authenticated_awin_full_download');
  insert into public.sources values('awin','active',true,'ready','{"owner_attested_release_enabled":true}');
@@ -140,6 +141,18 @@ begin
  if (select price from public.feed_import_records where id=rid)<>12 or (select count(*) from public.awin_tyre_private_price_changes)<>1 then raise exception 'Conflict rollback failed'; end if;
  if exists(select 1 from avuqo_tyre_master_private.source_receipts) then raise exception 'Capture bypassed receipt admission'; end if;
  if avuqo_tyre_master_private.admit_tyres_uk_receipt(d,rid::text,h) is not null then raise exception 'Unverified capture admitted'; end if;
+ select payload into captured from avuqo_tyre_master_private.tyres_uk_recheck_evidence where record_id=rid::text;
+ if avuqo_tyre_master_private.record_tyres_uk_archive_verification(d,rid::text,h,repeat('b',64),captured,'synthetic-verifier') is not null then raise exception 'Wrong raw row admitted by writer'; end if;
+ if avuqo_tyre_master_private.record_tyres_uk_archive_verification(d,rid::text,h,repeat('a',64),jsonb_set(captured,'{price}','99'),'synthetic-verifier') is not null then raise exception 'Altered replay admitted by writer'; end if;
+ update public.system_controls set enabled=true where control_key='global_emergency_stop';
+ if avuqo_tyre_master_private.record_tyres_uk_archive_verification(d,rid::text,h,repeat('a',64),captured,'synthetic-verifier') is not null then raise exception 'Writer bypassed emergency stop'; end if;
+ update public.system_controls set enabled=false where control_key='global_emergency_stop';
+ if avuqo_tyre_master_private.record_tyres_uk_archive_verification(d,rid::text,h,repeat('a',64),captured,'synthetic-verifier') is distinct from h then raise exception 'Valid replay attestation refused'; end if;
+ if avuqo_tyre_master_private.record_tyres_uk_archive_verification(d,rid::text,h,repeat('a',64),captured,'synthetic-verifier') is distinct from h then raise exception 'Verification retry failed'; end if;
+ if (select count(*) from avuqo_tyre_master_private.tyres_uk_verified_rows)<>1 or exists(select 1 from avuqo_tyre_master_private.source_receipts) then raise exception 'Verification duplicated or bypassed admission'; end if;
+ if exists(select 1 from unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r,'avuqo_tyre_master_private.record_tyres_uk_archive_verification(text,text,text,text,jsonb,text)','EXECUTE')) then raise exception 'Unexpected verification writer privilege'; end if;
+ -- Reset only synthetic test evidence to exercise the receipt gate independently.
+ delete from avuqo_tyre_master_private.tyres_uk_verified_rows where record_id=rid::text;
  insert into avuqo_tyre_master_private.tyres_uk_verified_rows values(d,rid::text,h,repeat('b',64),t,'synthetic-independent-verifier');
  if avuqo_tyre_master_private.admit_tyres_uk_receipt(d,rid::text,h) is not null then raise exception 'Wrong raw digest admitted'; end if;
  update avuqo_tyre_master_private.tyres_uk_verified_rows set raw_row_sha256=repeat('a',64),verified_at=t+interval '1 day';
