@@ -15,6 +15,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tyre_master_native:
+    name: Private master tyre native PostgreSQL acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run isolated master tyre fixture
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_tyre_master_ci_synthetic
+          sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS -u PGPASSWORD PGHOST=/var/run/postgresql PGDATABASE=avuqo_tyre_master_ci_synthetic psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/tyre-master-local-acceptance.sql
+
+      - name: Run concurrent master tyre supplier imports
+        run: sudo -u postgres bash tests/fixtures/tyre-master-concurrency.sh
+
+      - name: Verify consolidated dormant installation and repeat refusal
+        run: |
+          sudo -u postgres createdb -h /var/run/postgresql avuqo_tyre_master_install_ci_synthetic
+          run_fixture() {
+            sudo -u postgres env -u DATABASE_URL -u SUPABASE_DB_URL -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS -u PGPASSWORD PGHOST=/var/run/postgresql PGDATABASE=avuqo_tyre_master_install_ci_synthetic psql -X -v ON_ERROR_STOP=1 "$@"
+          }
+          if run_fixture -f docs/tyres/sql/master-private-dormant-install-candidate.sql; then
+            echo "Installation incorrectly accepted missing source prerequisites"
+            exit 1
+          fi
+          test "$(run_fixture -Atc "select to_regnamespace('avuqo_tyre_master_private') is null")" = t
+          run_fixture -f tests/fixtures/tyre-master-dormant-install-acceptance.sql
+          if run_fixture -f docs/tyres/sql/master-private-dormant-install-candidate.sql; then
+            echo "Installation incorrectly accepted existing master schema"
+            exit 1
+          fi
+          test "$(run_fixture -Atc "select count(*) from avuqo_tyre_master_private.masters")" = 0
+
   shopping_checkpoint_native:
     name: Shopping checkpoint native CTE acceptance
     runs-on: ubuntu-24.04
@@ -294,7 +329,7 @@ jobs:
       - name: Tyres UK current snapshot candidate-only validation tests
         run: node --experimental-strip-types --test tests/tyres-uk-server-candidates.test.mjs
       - name: Tyre catalogue rendering and evidence safety tests
-        run: node --experimental-strip-types --test tests/tyre-catalogue-presentation.test.mjs tests/tyre-showroom-release.test.mjs tests/tyre-comparison-contract.test.mjs tests/pneus-online-private-import.test.mjs tests/exact-tyre-identity.test.mjs
+        run: node --experimental-strip-types --test tests/tyre-catalogue-presentation.test.mjs tests/tyre-showroom-release.test.mjs tests/tyre-comparison-contract.test.mjs tests/pneus-online-private-import.test.mjs tests/exact-tyre-identity.test.mjs tests/tyres-uk-archive-verification.test.mjs
       - name: Offline Pneus compact snapshot replay and quarantine tests
         run: node --experimental-strip-types --test tests/pneus-compact-shadow.test.mjs
       - name: Marketing, tyre and 25-category product release contract tests
