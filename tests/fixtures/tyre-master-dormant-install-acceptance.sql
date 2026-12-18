@@ -55,13 +55,14 @@ begin
  if avuqo_tyre_master_private.link_approved_review(gen_random_uuid()) is not null then raise exception 'Unknown review admitted'; end if;
 end;
 $verify$;
--- Test default grants for future owner-created objects, then roll back probes.
+-- Future functions may inherit global PUBLIC EXECUTE; schema USAGE must remain denied.
+-- Every new private function must explicitly revoke EXECUTE. Do not alter global defaults.
 begin;
 create table avuqo_tyre_master_private.fixture_future_table(id integer);
 create function avuqo_tyre_master_private.fixture_future_function() returns integer language sql as $$ select 1 $$;
 do $defaults$
 begin
- if exists(select 1 from unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r,'avuqo_tyre_master_private.fixture_future_function()','EXECUTE') or has_table_privilege(r,'avuqo_tyre_master_private.fixture_future_table','SELECT,INSERT,UPDATE,DELETE')) then raise exception 'Unexpected default privileges'; end if;
+ if exists(select 1 from unnest(array['anon','authenticated','service_role']) r where (has_schema_privilege(r,'avuqo_tyre_master_private','USAGE') and has_function_privilege(r,'avuqo_tyre_master_private.fixture_future_function()','EXECUTE')) or has_table_privilege(r,'avuqo_tyre_master_private.fixture_future_table','SELECT,INSERT,UPDATE,DELETE')) then raise exception 'Unexpected default privileges'; end if;
 end;
 $defaults$;
 rollback;
